@@ -42,9 +42,10 @@ pipeline {
             }
             post {
                 success { 
-                    curl -X POST -H 'Content-type: application/json' --data '{"chat_id": "1002247585785", "text": "Шевцов Олег нафиг разломал"}' https://api.telegram.org/bot5933756043:AAE8JLL5KIzgrNBeTP5e-1bkbJy4YRoeGjs/sendMessage
+                    curl -X POST -H 'Content-type: application/json' --data '{"chat_id": "-1002247585785", "text": "Шевцов Олег нафиг разломал"}' https://api.telegram.org/bot5933756043:AAE8JLL5KIzgrNBeTP5e-1bkbJy4YRoeGjs/sendMessage
                 }
             }
-	}
+	    }
+    }
 }
-}
+
