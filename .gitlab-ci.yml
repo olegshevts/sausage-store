@@ -1,0 +1,11 @@
+stages:
+  - build
+  - notify
+
+build-code-job:
+  stage: build
+  include:
+    - frontend/.gitlab-ci.yml
+    - backend/.gitlab-ci.yml
+  script:
+    - echo "Running job"
