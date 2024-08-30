@@ -17,10 +17,12 @@ build-backend-code-job:  #
 
 telegram-notification-backend:
   stage: notify
-  only:
+  rules:
     - changes:
-      - backend/**/*
+        - backend/**/*
+      when: always
     - if: '$CI_COMMIT_MESSAGE =~ /send notification/'
+      when: always
 
   script:
     - |
