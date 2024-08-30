@@ -27,7 +27,7 @@ telegram-notification-backend:
 
   script:
     - |
-      MESSAGE="3..2..1.. URL: $CI_PROJECT_URL/-/jobs/$CI_JOB_ID/artifacts/file/frontend/dist/frontend"
-      curl -X POST -H 'Content-type: application/json' --data '{"chat_id": "-1002247585785", "text": "$MESSAGE"}' https://api.telegram.org/bot5933756043:AAE8JLL5KIzgrNBeTP5e-1bkbJy4YRoeGjs/sendMessage
+      MESSAGE="ШеВцОв ОЛеГ: кажется что-то собрал..  URL: $CI_PROJECT_URL/-/jobs/$CI_JOB_ID/artifacts/file/backend/target/sausage-store-0.0.1-SNAPSHOT.jar"
+      curl -X POST -H "Content-type: application/json" --data "{\"chat_id\": \"-1002247585785\", \"text\": \"$MESSAGE\"}" https://api.telegram.org/bot5933756043:AAE8JLL5KIzgrNBeTP5e-1bkbJy4YRoeGjs/sendMessage
   needs:
     - build-frontend-code-job
