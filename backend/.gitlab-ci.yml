@@ -12,6 +12,7 @@ build-backend-code-job:
   stage: build
   script:
     - cd backend
+    - mvn clean install -X
     - mvn package -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository -Dversion.application=${VERSION}
   artifacts:
     paths:
