@@ -9,9 +9,9 @@ stages:
 
 build-frontend-code-job:
   stage: build
-  rules:
-    - changes:
-        - frontend/**/*
+#  rules:
+#    - changes:
+#        - frontend/**/*
   script:
   - cd frontend
   - npm install
@@ -33,8 +33,8 @@ upload-frontend-release:
     - tar czvf sausage-store-${VERSION}.tar.gz frontend
     - >
       curl -v -u "${NEXUS_REPO_USER}:${NEXUS_REPO_PASS}" \
-      --upload-file sausage-store-${VERSION}.tar.gz \
-      ${NEXUS_REPO_URL}/${NEXUS_REPO_FRONTEND_NAME}/${VERSION}/sausage-store-${VERSION}.tar.gz
+      --upload-file "sausage-store-${VERSION}.tar.gz" \
+      "${NEXUS_REPO_URL}/${NEXUS_REPO_FRONTEND_NAME}/${VERSION}/sausage-store-${VERSION}.tar.gz"
 
 #telegram-notification-backend:
 #  stage: notify
