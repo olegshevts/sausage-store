@@ -25,7 +25,7 @@ deploy-backend-artifact:
     - cd backend
     - mvn deploy -DskipTests -Dversion.application=${CI_COMMIT_REF_NAME} \
                  -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository \
-                 -DaltDeploymentRepository=nexus::default::${NEXUS_URL}/repository/${BACKEND_REPO} \
+                 -DaltDeploymentRepository=nexus::default::https://nexus.praktikum-services.tech/repository/${BACKEND_REPO} \
                  -Dusername=${NEXUS_USER} \
                  -Dpassword=${NEXUS_PASSWORD}
   environment:
