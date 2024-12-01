@@ -31,6 +31,9 @@ upload-frontend-release:
   script:
     - cd frontend/dist
     - tar czvf sausage-store-${VERSION}.tar.gz frontend
+    - echo "NEXUS_REPO_URL: ${NEXUS_REPO_URL}"
+    - echo "NEXUS_REPO_FRONTEND_NAME: ${NEXUS_REPO_FRONTEND_NAME}"
+    - echo "VERSION: ${VERSION}"
     - >
       curl -v -u "${NEXUS_REPO_USER}:${NEXUS_REPO_PASS}" \
       --upload-file "sausage-store-${VERSION}.tar.gz" \
