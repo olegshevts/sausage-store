@@ -16,21 +16,24 @@ build-backend-code-job:
     paths:
       - backend/target/sausage-store-0.0.1-SNAPSHOT.jar
 
-# Шаг деплоя артефакта в Nexus
 deploy-backend-artifact:
   stage: deploy
   needs:
     - build-backend-code-job
   script:
     - cd backend
-    - mvn deploy -DskipTests -Dversion.application=${CI_COMMIT_REF_NAME} \
-                 -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository \
-                 -DaltDeploymentRepository=nexus::default::http://nexus.praktikum-services.tech/repository/${BACKEND_REPO} \
-                 -Dusername=${NEXUS_USER} \
-                 -Dpassword=${NEXUS_PASSWORD}
+    - mvn deploy:deploy-file -Dfile=target/sausage-store-0.0.1-SNAPSHOT.jar \
+                            -DrepositoryId=nexus \
+                            -Durl=${NEXUS_URL}/repository/${BACKEND_REPO} \
+                            -Dusername=${NEXUS_USER} \
+                            -Dpassword=${NEXUS_PASSWORD} \
+                            -DgroupId=com.example \
+                            -DartifactId=sausage-store \
+                            -Dversion=${CI_COMMIT_REF_NAME} \
+                            -Dpackaging=jar
   environment:
     name: repository
-    url: http://nexus.praktikum-services.tech
+    url: ${NEXUS_URL}
   needs:
     - build-backend-code-job
 
