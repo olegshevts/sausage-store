@@ -4,6 +4,7 @@ include:
 stages:
   - build
   - notify
+  - deploy
 
 build-code-job:
   stage: build
