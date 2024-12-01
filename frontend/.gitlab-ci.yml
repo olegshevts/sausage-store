@@ -1,3 +1,7 @@
+cache:
+  paths:
+    - .npm/ # для хранения зависимостей сборки фронтенда
+
 stages:
   - build
 #  - notify
