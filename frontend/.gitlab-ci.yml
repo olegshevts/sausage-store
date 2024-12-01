@@ -28,22 +28,22 @@ upload-frontend-release:
     - cd frontend/dist
     - tar czvf sausage-store-${VERSION}.tar.gz frontend
     - >
-   curl -v -u "${NEXUS_REPO_USER}:${NEXUS_REPO_PASS}"
-   --upload-file sausage-store-${VERSION}.tar.gz
-   ${NEXUS_REPO_URL}/${NEXUS_REPO_FRONTEND_NAME}/${VERSION}/sausage-store-${VERSION}.tar.gz
+      curl -v -u "${NEXUS_REPO_USER}:${NEXUS_REPO_PASS}" \
+      --upload-file sausage-store-${VERSION}.tar.gz \
+      ${NEXUS_REPO_URL}/${NEXUS_REPO_FRONTEND_NAME}/${VERSION}/sausage-store-${VERSION}.tar.gz
 
-telegram-notification-backend:
-  stage: notify
-  rules:
-    - changes:
-        - frontend/**/*
-      when: always
-    - if: '$CI_COMMIT_MESSAGE =~ /send notification/'
-      when: always
+#telegram-notification-backend:
+#  stage: notify
+#  rules:
+#    - changes:
+#        - frontend/**/*
+#      when: always
+#    - if: '$CI_COMMIT_MESSAGE =~ /send notification/'
+#      when: always
 
-  script:
-    - |
-      MESSAGE="ШеВцОв ОЛеГ: кажется что-то собрал..  URL: $CI_PROJECT_URL/-/jobs/$CI_JOB_ID/artifacts/$CI_COMMIT_SHA/download?job=$CI_JOB_ID"
-      curl -X POST -H "Content-type: application/json" --data "{\"chat_id\": \"-1002247585785\", \"text\": \"$MESSAGE\"}" https://api.telegram.org/bot5933756043:AAE8JLL5KIzgrNBeTP5e-1bkbJy4YRoeGjs/sendMessage
-  needs:
-    - build-frontend-code-job
+#  script:
+#    - |
+#      MESSAGE="ШеВцОв ОЛеГ: кажется что-то собрал..  URL: $CI_PROJECT_URL/-/jobs/$CI_JOB_ID/artifacts/$CI_COMMIT_SHA/download?job=$CI_JOB_ID"
+#      curl -X POST -H "Content-type: application/json" --data "{\"chat_id\": \"-1002247585785\", \"text\": \"$MESSAGE\"}" https://api.telegram.org/bot5933756043:AAE8JLL5KIzgrNBeTP5e-1bkbJy4YRoeGjs/sendMessage
+#  needs:
+#    - build-frontend-code-job
