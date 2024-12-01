@@ -30,7 +30,7 @@ deploy-backend-artifact:
                  -Dpassword=${NEXUS_PASSWORD}
   environment:
     name: repository
-    url: https://nexus.praktikum-services.tech/
+    url: https://nexus.praktikum-services.tech
   needs:
     - build-backend-code-job
 
