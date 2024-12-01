@@ -9,7 +9,7 @@ include:
 
 stages:
   - build
-  - notify
+#  - notify
   - release
 
 build-code-job:
@@ -19,8 +19,8 @@ build-code-job:
     - echo "Running job"
 
 
-notify-code-job:
-  stage: notify
+#notify-code-job:
+#  stage: notify
 
-  script:
-    - echo "Sending message to Telegram"
+#  script:
+#    - echo "Sending message to Telegram"

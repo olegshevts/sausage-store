@@ -1,3 +1,7 @@
+cache:
+  paths:
+    - ${CI_PROJECT_DIR}/.m2/repository # для хранения зависимостей бэкенда
+
 variables:
   VERSION: 1.0.${CI_PIPELINE_ID}
   MAVEN_REPO_PATH: ${CI_PROJECT_DIR}/.m2/repository
@@ -10,9 +14,9 @@ stages:
 # Шаг сборки бэкенда
 build-backend-code-job:
   stage: build
-  rules:
-    - changes:
-        - backend/**/*
+#  rules:
+#    - changes:
+#        - backend/**/*
   script:
     - cd backend
     - mvn package -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository
@@ -22,6 +26,7 @@ build-backend-code-job:
       - backend/target/sausage-store-${VERSION}.jar
       - ${CI_PROJECT_DIR}/.m2/
 
+# Шаг загрузки в репозиторий
 upload-backend-release:
   stage: release
   only:
