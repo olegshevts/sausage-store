@@ -1,16 +1,23 @@
+cache:
+  paths:
+    - ${CI_PROJECT_DIR}/.m2/repository # для хранения зависимостей бэкенда
+    - .npm/ # для хранения зависимостей сборки фронтенда
+
 include:
   - frontend/.gitlab-ci.yml
   - backend/.gitlab-ci.yml
+
 stages:
   - build
   - notify
-  - deploy
+  - release
 
 build-code-job:
   stage: build
 
   script:
     - echo "Running job"
+
 
 notify-code-job:
   stage: notify

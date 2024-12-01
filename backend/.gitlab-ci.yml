@@ -1,7 +1,11 @@
+variables:
+  VERSION: 1.0.${CI_PIPELINE_ID}
+  MAVEN_REPO_PATH: ${CI_PROJECT_DIR}/.m2/repository
+
 stages:
   - build
-  - notify
-  - deploy
+#  - notify
+  - release
 
 # Шаг сборки бэкенда
 build-backend-code-job:
@@ -11,31 +15,26 @@ build-backend-code-job:
         - backend/**/*
   script:
     - cd backend
-    - mvn package -DskipTests
+    - mvn package -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository
+                  -Dversion.application=${VERSION}
   artifacts:
     paths:
-      - backend/target/sausage-store-0.0.1-SNAPSHOT.jar
+      - backend/target/sausage-store-${VERSION}.jar
+      - ${CI_PROJECT_DIR}/.m2/
 
-deploy-backend-artifact:
-  stage: deploy
+upload-backend-release:
+  stage: release
+  only:
+    changes:
+      - backend/**/*
   needs:
     - build-backend-code-job
   script:
     - cd backend
-    - mvn deploy:deploy-file -Dfile=target/sausage-store-0.0.1-SNAPSHOT.jar \
-                            -DrepositoryId=nexus \
-                            -Durl=${NEXUS_URL}/repository/${BACKEND_REPO} \
-                            -Dusername=${NEXUS_USER} \
-                            -Dpassword=${NEXUS_PASSWORD} \
-                            -DgroupId=com.example \
-                            -DartifactId=sausage-store \
-                            -Dversion=${CI_COMMIT_REF_NAME} \
-                            -Dpackaging=jar
-  environment:
-    name: repository
-    url: ${NEXUS_URL}
-  needs:
-    - build-backend-code-job
+    - >
+   mvn deploy -DskipTests
+   -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository
+   -s settings.xml -Dversion.application=${VERSION} 
 
 # Шаг уведомления в Telegram
 telegram-notification-backend:
