@@ -81,7 +81,7 @@
         </plugins>
     </build>
 
-    <!-- Блок distributionManagement для Nexus -->
+    <!-- Блок distributionManagement для Nexus...почему эта хуйня не работает! --> 
     <distributionManagement>
         <repository>
             <id>sausage-store</id>
