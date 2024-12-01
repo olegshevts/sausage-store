@@ -11,6 +11,7 @@ stages:
   - build
   - module-pipelines
   - release
+  - deploy
 
 build-code-job:
   stage: build
