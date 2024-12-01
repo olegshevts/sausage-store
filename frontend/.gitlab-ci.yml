@@ -3,15 +3,15 @@ stages:
 #  - notify
   - release
 
-build-frontend-code-job:  # 
-  stage: build  
+build-frontend-code-job:
+  stage: build
   rules:
     - changes:
         - frontend/**/*
   script:
   - cd frontend
   - npm install
-  - npm run build 
+  - npm run build
 
   artifacts:
     paths:
