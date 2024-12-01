@@ -19,6 +19,8 @@ build-backend-code-job:
 # Шаг деплоя артефакта в Nexus
 deploy-backend-artifact:
   stage: deploy
+  needs:
+    - build-backend-code-job
   script:
     - cd backend
     - mvn deploy -DskipTests -Dversion.application=${CI_COMMIT_REF_NAME} \
