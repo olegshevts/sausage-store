@@ -11,13 +11,11 @@ stages:
 build-backend-code-job:
   stage: build
   script:
-    - cd backend
-    - mvn clean install -X
-    - mvn package -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository -Dversion.application=${VERSION}
+  - cd backend
+  - mvn package -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository -Dversion.application=${VERSION}
   artifacts:
     paths:
       - backend/target/sausage-store-${VERSION}.jar
-      - ${CI_PROJECT_DIR}/.m2/
 
 # Шаг загрузки в репозиторий
 upload-backend-release:
@@ -28,8 +26,8 @@ upload-backend-release:
   needs:
     - build-backend-code-job
   script:
-    - cd backend
-    - mvn deploy -DskipTests -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository -s settings.xml -Dversion.application=${VERSION}
+  - cd backend
+  - mvn deploy -DskipTests -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository -s settings.xml -Dversion.application=${VERSION}
 
 
 # Шаг уведомления в Telegram
