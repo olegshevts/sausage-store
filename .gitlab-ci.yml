@@ -18,7 +18,19 @@ build-code-job:
   script:
     - echo "Running job"
 
-
+upload-backend-release:
+  stage: release
+  only:
+    changes:
+      - backend/**/*
+  needs:
+    - build-backend-code-job
+  script:
+    - cd backend
+    - >
+   mvn deploy -DskipTests
+   -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository
+   -s settings.xml -Dversion.application=${VERSION}
 #notify-code-job:
 #  stage: notify
 
