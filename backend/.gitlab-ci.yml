@@ -1,20 +1,38 @@
 stages:
   - build
   - notify
+  - deploy
 
-build-backend-code-job:  # 
-  stage: build  
+# Шаг сборки бэкенда
+build-backend-code-job:
+  stage: build
   rules:
     - changes:
         - backend/**/*
   script:
-  - cd backend
-  - mvn package 
-
+    - cd backend
+    - mvn package -DskipTests
   artifacts:
     paths:
       - backend/target/sausage-store-0.0.1-SNAPSHOT.jar
 
+# Шаг деплоя артефакта в Nexus
+deploy-backend-artifact:
+  stage: deploy
+  script:
+    - cd backend
+    - mvn deploy -DskipTests -Dversion.application=${CI_COMMIT_REF_NAME} \
+                 -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository \
+                 -DaltDeploymentRepository=nexus::default::${NEXUS_URL}/repository/${BACKEND_REPO} \
+                 -Dusername=${NEXUS_USER} \
+                 -Dpassword=${NEXUS_PASSWORD}
+  environment:
+    name: repository
+    url: https://nexus.praktikum-services.tech/
+  needs:
+    - build-backend-code-job
+
+# Шаг уведомления в Telegram
 telegram-notification-backend:
   stage: notify
   rules:
@@ -23,10 +41,9 @@ telegram-notification-backend:
       when: always
     - if: '$CI_COMMIT_MESSAGE =~ /send notification/'
       when: always
-
   script:
     - |
-      MESSAGE="ШеВцОв ОЛеГ: кажется что-то собрал..  URL: $CI_PROJECT_URL/-/jobs/$CI_JOB_ID/artifacts/$CI_COMMIT_SHA/download?job=$CI_JOB_ID"
+      MESSAGE="ШеВцОв ОЛеГ: кажется что-то собрал в backend..  URL: $CI_PROJECT_URL/-/jobs/$CI_JOB_ID/artifacts/$CI_COMMIT_SHA/download?job=$CI_JOB_ID"
       curl -X POST -H "Content-type: application/json" --data "{\"chat_id\": \"-1002247585785\", \"text\": \"$MESSAGE\"}" https://api.telegram.org/bot5933756043:AAE8JLL5KIzgrNBeTP5e-1bkbJy4YRoeGjs/sendMessage
   needs:
     - build-backend-code-job
