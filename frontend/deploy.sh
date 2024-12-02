@@ -3,7 +3,7 @@
 set -xe
 
 # Определяем директорию для скачивания
-DEPLOY_DIR="/var/www-data/dist"
+DEPLOY_DIR="/var/www-data"
 ARCHIVE_PATH="/tmp/sausage-store-${VERSION}.tar.gz"
 
 sudo cp -rf sausage-store-frontend.service /etc/systemd/system/sausage-store-frontend.service
