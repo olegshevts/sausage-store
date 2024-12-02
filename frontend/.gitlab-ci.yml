@@ -21,9 +21,9 @@ build-frontend-code-job:
   - npm install
   - npm run build
 
-#  artifacts:
-#    paths:
-#      - frontend/dist/frontend
+  artifacts:
+    paths:
+      - frontend/dist/frontend
 
 upload-frontend-release:
   stage: release
@@ -33,12 +33,14 @@ upload-frontend-release:
   needs:
     - build-frontend-code-job
   script:
-#    - cd frontend/dist
+    - cd dist
     - tar czvf sausage-store-${VERSION}.tar.gz frontend
     - curl -v -u "${NEXUS_REPO_USER}:${NEXUS_REPO_PASS}" --upload-file "sausage-store-${VERSION}.tar.gz" ${NEXUS_REPO_URL}/${NEXUS_REPO_FRONTEND_NAME}/${VERSION}/sausage-store-${VERSION}.tar.gz
 
 deploy:
   stage: deploy
+  variables:
+    CI_DEBUG_TRACE: "true"
   before_script:
     #устанавливаем ssh-agent для удобства аутентификации по ssh
     - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
@@ -46,7 +48,10 @@ deploy:
     #сохраняем сгенеренный ранее приватный ключ для раннера
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
     - mkdir -p ~/.ssh
-    - chmod 600 ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+
   script:
      #выполняем простую команду для проверки
      - ssh student@std-ext-013-24.praktikum-services.tech "id" 
