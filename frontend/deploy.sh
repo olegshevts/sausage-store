@@ -11,7 +11,7 @@ mkdir -p ${DEPLOY_DIR}
 
 # Скачиваем артефакт с Nexus
 echo "Скачиваем артефакт фронтенда с Nexus..."
-curl -u ${NEXUS_REPO_USER}:${NEXUS_REPO_PASS} -o ${ARCHIVE_PATH} ${NEXUS_REPO_URL}/repository/${NEXUS_REPO_FRONTEND_NAME}/${VERSION}/sausage-store-${VERSION}.tar.gz
+curl -u ${NEXUS_REPO_USER}:${NEXUS_REPO_PASS} -o ${ARCHIVE_PATH}/sausage-store-${VERSION}.tar.gz ${NEXUS_REPO_URL}/repository/${NEXUS_REPO_FRONTEND_NAME}/${VERSION}/sausage-store-${VERSION}.tar.gz
 
 # Проверим, что файл был скачан
 if [ ! -f ${ARCHIVE_PATH} ]; then
