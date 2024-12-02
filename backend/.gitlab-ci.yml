@@ -44,4 +44,4 @@ deploy:
     - chmod 600 ~/.ssh
   script:
      #выполняем простую команду для проверки
-     - ssh ci-user@std-ext-013-24.praktikum-services.tech "id" 
+     - ssh student@std-ext-013-24.praktikum-services.tech "id" 
