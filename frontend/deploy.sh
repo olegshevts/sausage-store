@@ -4,7 +4,7 @@ set -xe
 
 # Определяем директорию для скачивания
 DEPLOY_DIR="/var/www-data"
-ARCHIVE_PATH="/tmp/sausage-store-${VERSION}.tar.gz"
+ARCHIVE_PATH="/tmp"
 
 # Убедимся, что нужная директория существует
 mkdir -p ${DEPLOY_DIR}
@@ -21,7 +21,7 @@ fi
 
 # Разархивируем архив в целевую директорию
 echo "Разархивируем файл в ${DEPLOY_DIR}..."
-tar -xvzf ${ARCHIVE_PATH} -C ${DEPLOY_DIR}
+tar -xvzf ${ARCHIVE_PATH}/sausage-store-${VERSION}.tar.gz -C ${DEPLOY_DIR}
 
 # Устанавливаем нужные права доступа
 echo "Устанавливаем права доступа..."
