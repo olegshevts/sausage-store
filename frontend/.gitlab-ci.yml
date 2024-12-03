@@ -53,6 +53,7 @@ deploy:
     - chmod 644 ~/.ssh/known_hosts
 
   script:
+     - scp ./frontend/deploy.sh ${DEV_USER}@${DEV_HOST}:/tmp/deploy.sh
      - ssh ${DEV_USER}@${DEV_HOST} "
           export NEXUS_REPO_FRONTEND_NAME=${NEXUS_REPO_FRONTEND_NAME}; 
           export VERSION=${VERSION}; 
@@ -60,7 +61,7 @@ deploy:
           export NEXUS_REPO_URL=${NEXUS_REPO_URL}; 
           export NEXUS_REPO_USER=${NEXUS_REPO_USER}; 
           export NEXUS_REPO_PASS=${NEXUS_REPO_PASS};
-          setsid /bin/bash -s < ./frontend/deploy.sh
+          setsid /bin/bash -s < /tmp/deploy.sh
       " 
      # запускаем frontend
      - cd /var/www-data/
