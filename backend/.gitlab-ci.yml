@@ -60,9 +60,7 @@ deploy:
     - curl -u ${NEXUS_REPO_USER}:${NEXUS_REPO_PASS} -o sausage-store-${VERSION}.jar ${NEXUS_REPO_URL}/${NEXUS_REPO_BACKEND_NAME}/com/yandex/practicum/devops/sausage-store/${VERSION}/sausage-store-${VERSION}.jar
     # запускаем бэкенд
     - java -jar sausage-store-${VERSION}.jar &
-
-  # хз откуда это взялось. взято из примера.
-   environment: # Используем специальную сущность, чтобы в GitLab была ссылка на наше новое развёрнутое приложение
+  environment: # Используем специальную сущность, чтобы в GitLab была ссылка на наше новое развёрнутое приложение
     name: review/$CI_COMMIT_REF_NAME
     url: http://${DEV_HOST}:8080
     auto_stop_in: 1h
