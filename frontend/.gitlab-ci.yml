@@ -59,7 +59,7 @@ deploy:
           export DEV_HOST=${DEV_HOST};
           export NEXUS_REPO_URL=${NEXUS_REPO_URL}; 
           export NEXUS_REPO_USER=${NEXUS_REPO_USER}; 
-          export "NEXUS_REPO_PASS=${NEXUS_REPO_PASS};
+          export NEXUS_REPO_PASS=${NEXUS_REPO_PASS};
           setsid /bin/bash -s < ./frontend/deploy.sh
       " 
      # запускаем frontend
