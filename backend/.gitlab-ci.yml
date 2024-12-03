@@ -13,7 +13,7 @@ stages:
   - release
   - deploy
 
-build-backend-code-job:   
+build-backend-code-job:
   stage: build
   rules:
     - changes:
@@ -38,10 +38,8 @@ upload-backend-release:
     - cd backend
     - mvn deploy -DskipTests -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository -s settings.xml -Dversion.application=${VERSION}
 
-deploy:
+backend-deploy:
   stage: deploy
-  needs: 
-    - upload-backend-release
   variables:
     CI_DEBUG_TRACE: "true"
   before_script:
