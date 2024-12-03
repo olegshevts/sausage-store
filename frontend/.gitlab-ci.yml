@@ -39,8 +39,6 @@ upload-frontend-release:
 
 deploy:
   stage: deploy
-  needs:
-    - upload-frontend-release
   variables:
     CI_DEBUG_TRACE: "true"
   before_script:
