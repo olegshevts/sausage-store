@@ -3,7 +3,7 @@ variables:
 
 cache:
   paths:
-    - frontend/dist/frontend
+    - frontend/dist
 
 stages:
   - build
@@ -33,12 +33,14 @@ upload-frontend-release:
   needs:
     - build-frontend-code-job
   script:
-#    - cd frontend/dist
+    - cd frontend/dist
     - tar czvf sausage-store-${VERSION}.tar.gz frontend
-    - curl -v -u "${NEXUS_REPO_USER}:${NEXUS_REPO_PASS}" --upload-file "sausage-store-${VERSION}.tar.gz" ${NEXUS_REPO_URL}/repository/${NEXUS_REPO_FRONTEND_NAME}/${VERSION}/sausage-store-${VERSION}.tar.gz
+    - curl -u "${NEXUS_REPO_USER}:${NEXUS_REPO_PASS}" --upload-file sausage-store-${VERSION}.tar.gz ${NEXUS_REPO_URL}/repository/${NEXUS_REPO_FRONTEND_NAME}/${VERSION}/sausage-store-${VERSION}.tar.gz
 
 deploy:
   stage: deploy
+  needs:
+    - upload-frontend-release
   variables:
     CI_DEBUG_TRACE: "true"
   before_script:
@@ -53,21 +55,14 @@ deploy:
     - chmod 644 ~/.ssh/known_hosts
 
   script:
-     - scp ./frontend/deploy.sh ${DEV_USER}@${DEV_HOST}:/tmp/deploy.sh
-     - ssh ${DEV_USER}@${DEV_HOST} "
-          export NEXUS_REPO_FRONTEND_NAME=${NEXUS_REPO_FRONTEND_NAME}; 
-          export VERSION=${VERSION}; 
-          export DEV_HOST=${DEV_HOST};
-          export NEXUS_REPO_URL=${NEXUS_REPO_URL}; 
-          export NEXUS_REPO_USER=${NEXUS_REPO_USER}; 
-          export NEXUS_REPO_PASS=${NEXUS_REPO_PASS};
-          setsid /bin/bash -s < /tmp/deploy.sh
-      " 
-     # запускаем frontend
-     - cd /var/www-data/
-#     - sudo su frontend -s /bin/sh -c "npm install"
-#     - sudo su frontend -s /bin/sh -c "npm run build"
-
+     - scp ./frontend/nginx.conf ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/sausage-store.conf
+     - ssh ${DEV_USER}@${DEV_HOST} "export "CURRENT_VERSION=${VERSION}"; export "VERSION=${VERSION}"; export "DEV_HOST=${DEV_HOST}"; export "NEXUS_REPO_URL=${NEXUS_REPO_URL}"; export "NEXUS_REPO_FRONTEND_NAME=${NEXUS_REPO_FRONTEND_NAME}"; export "NEXUS_REPO_USER=${NEXUS_REPO_USER}"; export "NEXUS_REPO_PASS=${NEXUS_REPO_PASS}"; setsid /bin/bash -s " < ./frontend/deploy.sh
+  environment: # Используем специальную сущность, чтобы можно было в GitLab иметь ссылку наше новое развернутое приложение
+    name: review/$CI_COMMIT_REF_NAME
+    url: http://${DEV_HOST}:80
+    auto_stop_in: 1h
+  rules: # Специальное условие, требующее ручного нажатия для установки на виртуальную машину нового обновления
+    - when: manual
 
 #telegram-notification-backend:
 #  stage: notify

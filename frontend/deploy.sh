@@ -1,33 +1,23 @@
-#!/bin/bash
-
+#! /bin/bash
 set -xe
 
-# Определяем директорию для скачивания
-DEPLOY_DIR="/var/www-data"
-ARCHIVE_PATH="/tmp"
+# Обновляем конфигурацию Nginx для работы с файлами фронтенда
+sudo cp -rf sausage-store.conf /etc/nginx/sites-enabled/sausage-store.conf
 
-# Убедимся, что нужная директория существует
-mkdir -p ${DEPLOY_DIR}
+# Удаляем старый архив
+sudo rm -rf /home/front-user/sausage-store-front.tar.gz
 
-# Скачиваем артефакт с Nexus
-echo "Скачиваем артефакт фронтенда с Nexus..."
-curl -u ${NEXUS_REPO_USER}:${NEXUS_REPO_PASS} -o ${ARCHIVE_PATH}/sausage-store-${VERSION}.tar.gz ${NEXUS_REPO_URL}/repository/${NEXUS_REPO_FRONTEND_NAME}/${VERSION}/sausage-store-${VERSION}.tar.gz
+# Скачиваем новую версию фронтенда
+cd /home/front-user
+curl -u ${NEXUS_REPO_USER}:${NEXUS_REPO_PASS} -o sausage-store-front.tar.gz ${NEXUS_REPO_URL}/repository/${NEXUS_REPO_FRONTEND_NAME}/${VERSION}/sausage-store-${VERSION}.tar.gz
 
-# Проверим, что файл был скачан
-if [ ! -f ${ARCHIVE_PATH} ]; then
-  echo "Ошибка скачивания архива с артефактом!"
-  exit 1
-fi
+sudo rm -rf /home/front-user/frontend
+tar -zxf ./sausage-store-front.tar.gz ||true
+sudo chown -R www-data:www-data ./frontend
+sudo mkdir -p /var/www-data/frontend
+sudo cp -rf ./frontend/* /var/www-data/frontend
 
-# Разархивируем архив в целевую директорию
-echo "Разархивируем файл в ${DEPLOY_DIR}..."
-tar -xvzf ${ARCHIVE_PATH}/sausage-store-${VERSION}.tar.gz -C ${DEPLOY_DIR}
-
-# Устанавливаем нужные права доступа
-echo "Устанавливаем права доступа..."
-chown -R frontend:frontend ${DEPLOY_DIR}
-
-# Удаляем временный архив
-rm -f ${ARCHIVE_PATH}
-
-echo "Деплой завершен успешно!"
+# Перезапускаем фронт
+sudo systemctl daemon-reload
+sudo systemctl enable nginx
+sudo systemctl restart nginx

@@ -1,13 +1,19 @@
 variables:
   VERSION: 1.0.${CI_PIPELINE_ID}
   MAVEN_REPO_PATH: ${CI_PROJECT_DIR}/.m2/repository
+  TEXT: ${NEXUS_REPO_URL}/repository/${NEXUS_REPO_BACKEND_NAME}/com/yandex/practicum/devops/sausage-store/${VERSION}/sausage-store-${VERSION}.jar
+  JAVA_OPTS: -XX:MaxRAMPercentage=90
+
+cache:
+  paths:
+    - ${CI_PROJECT_DIR}/.m2/repository
 
 stages:
   - build
   - release
   - deploy
 
-build-backend-code-job:  # 
+build-backend-code-job:   
   stage: build
   rules:
     - changes:
@@ -34,6 +40,8 @@ upload-backend-release:
 
 deploy:
   stage: deploy
+  needs: 
+    - upload-backend-release
   variables:
     CI_DEBUG_TRACE: "true"
   before_script:
@@ -54,3 +62,13 @@ deploy:
      - curl -u ${NEXUS_REPO_USER}:${NEXUS_REPO_PASS} -o sausage-store-${VERSION}.jar ${NEXUS_REPO_URL}/${NEXUS_REPO_BACKEND_NAME}/com/yandex/practicum/devops/sausage-store/${VERSION}/sausage-store-${VERSION}.jar
      # запускаем бэкенд
      - java -jar sausage-store-${VERSION}.jar &
+
+  # хз откуда это взялось. взято из примера.
+   environment: # Используем специальную сущность, чтобы в GitLab была ссылка на наше новое развёрнутое приложение
+    name: review/$CI_COMMIT_REF_NAME
+    url: http://${DEV_HOST}:8080
+    auto_stop_in: 1h
+  rules: # Специальное условие, требующее ручного нажатия для установки на виртуальную машину нового обновления
+    - when: manual
+
+
