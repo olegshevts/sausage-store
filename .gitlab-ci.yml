@@ -1,9 +1,17 @@
+cache:
+  paths:
+    - ${CI_PROJECT_DIR}/.m2/repository # для хранения зависимостей бэкенда
+    - .npm/ # для хранения зависимостей сборки фронтенда
+
 include:
   - frontend/.gitlab-ci.yml
   - backend/.gitlab-ci.yml
+
 stages:
   - build
-  - notify
+  - module-pipelines
+  - release
+  - deploy
 
 build-code-job:
   stage: build
@@ -11,8 +19,22 @@ build-code-job:
   script:
     - echo "Running job"
 
-notify-code-job:
-  stage: notify
+frontend:
+  stage: module-pipelines
+  trigger:
+    include:
+      - "/frontend/.gitlab-ci.yml"
+    strategy: depend # depend нужен, если какой-нибудь дочерний пайплайн свалился, мы знали, что общий пайплайн тоже идёт с ошибкой
+  only:
+    changes: # как только происходит изменение в папке frontend, запускается дочерний пайплайн, который лежит в этой папке
+      - frontend/**/*
 
-  script:
-    - echo "Sending message to Telegram"
+backend:
+  stage: module-pipelines
+  trigger:
+    include:
+      - "/backend/.gitlab-ci.yml"
+    strategy: depend
+  only:
+    changes:  # как только происходит изменение в папке backend, запускается дочерний пайплайн, который лежит в этой папке
+      - backend/**/*
