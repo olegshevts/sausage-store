@@ -1,22 +1,13 @@
 [Unit]
-Description=Sausage-store
+Description=Sausage Store Backend Service
 After=network.target
-
 [Service]
 User=backend
 Group=backend
 WorkingDirectory=/var/sausage-store/
-
 Environment=JAVA_HOME=/usr/lib/jvm/java-16-openjdk-amd64/
-Environment=LOG_PATH=/var/sausage-store/logs/
+Environment=LOG_PATH=/var/sausage-store/
 Environment=REPORT_PATH=/var/sausage-store/reports/
-Restart=always
-ExecStart=${JAVA_HOME}/bin/java \
--Dmyserver.bindAddr='127.0.0.1' \
--Dmyserver.bindPort='8080' \
--Dmyserver.hostName='Sausage-store' \
--jar /opt/sausage-store/bin/sausage-store.jar
-SuccessExitStatus=143
-
+ExecStart=/usr/lib/jvm/java-16-openjdk-amd64/bin/java -jar /opt/sausage-store/bin/sausage-store-backend.jar
 [Install]
 WantedBy=multi-user.target
