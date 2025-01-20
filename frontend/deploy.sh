@@ -5,13 +5,13 @@ set -xe
 sudo cp -rf sausage-store.conf /etc/nginx/sites-enabled/sausage-store.conf
 
 # Удаляем старый архив
-sudo rm -rf /home/front-user/sausage-store-front.tar.gz
+sudo rm -rf /home/student/sausage-store-front.tar.gz
 
 # Скачиваем новую версию фронтенда
-cd /home/front-user
+cd /home/student
 curl -u ${NEXUS_REPO_USER}:${NEXUS_REPO_PASS} -o sausage-store-front.tar.gz ${NEXUS_REPO_URL}/repository/${NEXUS_REPO_FRONTEND_NAME}/${VERSION}/sausage-store-${VERSION}.tar.gz
 
-sudo rm -rf /home/front-user/frontend
+sudo rm -rf /home/student/frontend
 tar -zxf ./sausage-store-front.tar.gz ||true
 sudo chown -R www-data:www-data ./frontend
 sudo mkdir -p /var/www-data/frontend
