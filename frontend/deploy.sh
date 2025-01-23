@@ -15,7 +15,6 @@ sudo rm -rf /home/student/frontend
 tar -zxf ./sausage-store-front.tar.gz ||true
 sudo chown -R www-data:www-data ./frontend
 sudo mkdir -p /var/www-data/frontend
-sudo chown -R www-data:www-data /var/www-data/frontend
 sudo cp -rf ./frontend/* /var/www-data/frontend
 
 # Перезапускаем фронт
