@@ -6,7 +6,7 @@ set -xe
 #sudo chown www-data:www-data /etc/nginx/sites-enabled/sausage-store.conf
 cd /home/student
 sudo cp -rf sausage-store-frontend.service /etc/systemd/system/sausage-store-frontend.service
-
+sudo chown www-data:www-data /etc/systemd/system/sausage-store-frontend.service
 
 
 # Удаляем старый архив
