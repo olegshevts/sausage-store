@@ -24,7 +24,7 @@ build-backend-code-job:
 
   artifacts:
     paths:
-      - backend/target/sausage-store-${VERSION}.jar
+      #- backend/target/sausage-store-${VERSION}.jar
       - ${CI_PROJECT_DIR}/.m2/
 
 upload-backend-release:
