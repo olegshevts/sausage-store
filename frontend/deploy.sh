@@ -3,6 +3,7 @@ set -xe
 
 # Обновляем конфигурацию Nginx для работы с файлами фронтенда
 sudo cp -rf sausage-store.conf /etc/nginx/sites-enabled/sausage-store.conf
+sudo chown www-data:www-data /etc/nginx/sites-enabled/sausage-store.conf
 
 # Удаляем старый архив
 sudo rm -rf /home/student/sausage-store-front.tar.gz
