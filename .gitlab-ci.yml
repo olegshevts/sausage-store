@@ -8,16 +8,16 @@ include:
   - backend/.gitlab-ci.yml
 
 stages:
-  - build
+  #- build
   - module-pipelines
-  - release
-  - deploy
+  #- release
+  #- deploy
 
-build-code-job:
-  stage: build
+#build-code-job:
+#  stage: build
 
-  script:
-    - echo "Running job"
+#  script:
+#    - echo "Running job"
 
 frontend:
   stage: module-pipelines
