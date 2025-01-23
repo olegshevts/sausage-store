@@ -7,7 +7,7 @@ cache:
 
 stages:
   - build
-  - notify
+  #- notify
   - release
   - deploy
 
