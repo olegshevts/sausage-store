@@ -2,8 +2,12 @@
 set -xe
 
 # Обновляем конфигурацию Nginx для работы с файлами фронтенда
-sudo cp -rf sausage-store.conf /etc/nginx/sites-enabled/sausage-store.conf
-sudo chown www-data:www-data /etc/nginx/sites-enabled/sausage-store.conf
+#sudo cp -rf sausage-store.conf /etc/nginx/sites-enabled/sausage-store.conf
+#sudo chown www-data:www-data /etc/nginx/sites-enabled/sausage-store.conf
+cd /home/student
+sudo cp -rf sausage-store-frontend.service /etc/systemd/system/sausage-store-frontend.service
+sudo setcap CAP_BIND_SERVICE=+eip /usr/bin/node
+
 
 # Удаляем старый архив
 sudo rm -rf /home/student/sausage-store-front.tar.gz
@@ -15,10 +19,11 @@ curl -u ${NEXUS_REPO_USER}:${NEXUS_REPO_PASS} -o sausage-store-front.tar.gz ${NE
 sudo rm -rf /home/student/frontend
 tar -zxf ./sausage-store-front.tar.gz ||true
 sudo chown -R www-data:www-data ./frontend
-sudo mkdir -p /var/www-data/frontend
-sudo cp -rf ./frontend/* /var/www-data/frontend
+sudo mkdir -p /var/www-data/dist/frontend
+sudo cp -rf ./frontend/* /var/www-data/dist/frontend
 
 # Перезапускаем фронт
 sudo systemctl daemon-reload
-sudo systemctl enable nginx
-sudo systemctl restart nginx
+sudo systemctl start sausage-store-frontend --now
+#sudo systemctl enable nginx
+#sudo systemctl restart nginx
