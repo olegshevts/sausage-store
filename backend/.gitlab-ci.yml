@@ -8,10 +8,10 @@ cache:
   paths:
     - ${CI_PROJECT_DIR}/.m2/repository
 
-stages:
-  - build
-  - release
-  - deploy
+#stages:
+#  - build
+#  - release
+#  - deploy
 
 build-backend-code-job:
   stage: build
