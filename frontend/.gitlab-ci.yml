@@ -6,10 +6,10 @@ cache:
     - frontend/dist
 
 stages:
-#  - build
-#  - notify
-#  - release
-#  - deploy
+  - build
+  - notify
+  - release
+  - deploy
 
 build-frontend-code-job:
   stage: build
