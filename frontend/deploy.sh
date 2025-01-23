@@ -6,7 +6,7 @@ set -xe
 #sudo chown www-data:www-data /etc/nginx/sites-enabled/sausage-store.conf
 cd /home/student
 sudo cp -rf sausage-store-frontend.service /etc/systemd/system/sausage-store-frontend.service
-sudo setcap CAP_BIND_SERVICE=+eip /usr/bin/node
+
 
 
 # Удаляем старый архив
