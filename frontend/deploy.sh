@@ -8,7 +8,7 @@ cd /home/student
 sudo cp -rf sausage-store-frontend.service /etc/systemd/system/sausage-store-frontend.service
 sudo chown www-data:www-data /etc/systemd/system/sausage-store-frontend.service
 
-sudo useradd --no-create-home --home-dir /var/www-data/ --shell /sbin/nologin frontend
+#sudo useradd --no-create-home --home-dir /var/www-data/ --shell /sbin/nologin frontend
 sudo chown -R frontend:frontend /var/www-data
 
 # Удаляем старый архив
