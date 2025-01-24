@@ -4,9 +4,9 @@ set -xe
 # Обновляем конфигурацию Nginx для работы с файлами фронтенда
 #sudo cp -rf sausage-store.conf /etc/nginx/sites-enabled/sausage-store.conf
 #sudo chown www-data:www-data /etc/nginx/sites-enabled/sausage-store.conf
-cd /home/student
+
 sudo cp -rf sausage-store-frontend.service /etc/systemd/system/sausage-store-frontend.service
-sudo chown frontend:frontend /etc/systemd/system/sausage-store-frontend.service
+#sudo chown frontend:frontend /etc/systemd/system/sausage-store-frontend.service
 
 #sudo useradd --no-create-home --home-dir /var/www-data/ --shell /sbin/nologin frontend
 sudo chown -R frontend:frontend /var/www-data
@@ -27,6 +27,7 @@ sudo cp -rf ./frontend/* /var/www-data/dist/frontend
 
 # Перезапускаем фронт
 sudo systemctl daemon-reload
+sudo systemctl enable sausage-store-frontend 
 sudo systemctl start sausage-store-frontend --now
 #sudo systemctl enable nginx
 #sudo systemctl restart nginx
