@@ -5,6 +5,7 @@ After=network.target
 User=frontend
 Group=frontend
 WorkingDirectory=/var/www-data/dist/frontend
+ExecStartPre=/sbin/setcap 'cap_net_bind_service=+ep' /usr/bin/http-server
 ExecStart=/usr/bin/http-server -p 80 --proxy http://localhost:8080
 [Install]
 WantedBy=multi-user.target
