@@ -26,7 +26,7 @@ sudo mkdir -p /var/www-data/dist/frontend
 sudo cp -rf ./frontend/* /var/www-data/dist/frontend
 
 # Перезапускаем фронт
-sudo setcap CAP_NET_SERVICE=+eip /usr/bin/node
+sudo setcap CAP_NET_BIND_SERVICE=+eip /usr/bin/node
 sudo systemctl daemon-reload
 sudo systemctl enable sausage-store-frontend 
 sudo systemctl start sausage-store-frontend --now
