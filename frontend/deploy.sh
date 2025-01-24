@@ -6,7 +6,7 @@ set -xe
 #sudo chown www-data:www-data /etc/nginx/sites-enabled/sausage-store.conf
 
 sudo cp -rf sausage-store-frontend.service /etc/systemd/system/sausage-store-frontend.service
-#sudo chown frontend:frontend /etc/systemd/system/sausage-store-frontend.service
+sudo chown frontend:frontend /etc/systemd/system/sausage-store-frontend.service
 
 #sudo useradd --no-create-home --home-dir /var/www-data/ --shell /sbin/nologin frontend
 sudo chown -R frontend:frontend /var/www-data
@@ -26,6 +26,7 @@ sudo mkdir -p /var/www-data/dist/frontend
 sudo cp -rf ./frontend/* /var/www-data/dist/frontend
 
 # Перезапускаем фронт
+sudo setcap cap_net_bind_service=+ep /usr/bin/http-server
 sudo systemctl daemon-reload
 sudo systemctl enable sausage-store-frontend 
 sudo systemctl start sausage-store-frontend --now
