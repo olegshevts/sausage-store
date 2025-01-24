@@ -32,3 +32,5 @@ sudo systemctl enable sausage-store-frontend
 sudo systemctl start sausage-store-frontend --now
 #sudo systemctl enable nginx
 #sudo systemctl restart nginx
+
+# Работающий вариант! 
