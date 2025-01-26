@@ -17,7 +17,7 @@ stages:
 build-backend-code-job:
   stage: build
   variables: 
-    SPRING_FLYWAY_ENABLED: "false"
+    #SPRING_FLYWAY_ENABLED: "false"
   rules:
     - changes:
         - backend/**/*
@@ -33,7 +33,7 @@ build-backend-code-job:
 upload-backend-release:
   stage: release
   variables: 
-    SPRING_FLYWAY_ENABLED: "false"
+    #PRING_FLYWAY_ENABLED: "false"
   only:
     changes:
       - backend/**/*
