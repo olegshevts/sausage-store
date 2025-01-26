@@ -58,19 +58,13 @@ deploy:
     - ssh-keyscan -H ${DEV_HOST} >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
   script:
-    # Выполнение миграции базы данных
-    - cd ./backend
-    #- mvn dependency:resolve
-    - mvn -Dflyway.url=jdbc:postgresql://${PSQL_HOST}:${PSQL_PORT}/${PSQL_DBNAME} -Dflyway.user=${PSQL_ADMIN} -Dflyway.password=${PSQL_PASSWORD} -Dflyway.locations=classpath:db/migration flyway:migrate
- 
     # Запуск скрипта деплоя
-    - cd ./backend
+    - cd backend
     - scp ./backend/sausage-store-backend.service ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/sausage-store-backend.service
     - ssh ${DEV_USER}@${DEV_HOST} "export "CURRENT_VERSION=${VERSION}"; export "VERSION=${VERSION}"; export "DEV_HOST=${DEV_HOST}";export "NEXUS_REPO_URL=${NEXUS_REPO_URL}"; export "NEXUS_REPO_BACKEND_NAME=${NEXUS_REPO_BACKEND_NAME}"; export "NEXUS_REPO_USER=${NEXUS_REPO_USER}"; export "NEXUS_REPO_PASS=${NEXUS_REPO_PASS}"; setsid /bin/bash -s " < ./backend/deploy.sh
-  artifacts:
-    paths:
-      - ./backend/sausage-store-backend.service
-      - ./backend/deploy.sh
+    # Выполнение миграции базы данных
+    #- mvn dependency:resolve
+    - mvn -Dflyway.url=jdbc:postgresql://${PSQL_HOST}:${PSQL_PORT}/${PSQL_DBNAME} -Dflyway.user=${PSQL_ADMIN} -Dflyway.password=${PSQL_PASSWORD} -Dflyway.locations=classpath:db/migration flyway:migrate
 
   environment: # Используем специальную сущность, чтобы в GitLab была ссылка на наше новое развёрнутое приложение
     name: review/$CI_COMMIT_REF_NAME
