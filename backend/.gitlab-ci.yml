@@ -16,14 +16,10 @@ stages:
 
 build-backend-code-job:
   stage: build
-  variables: 
+  #variables: 
     #SPRING_FLYWAY_ENABLED: "false"
   rules:
-    - changes:
-        - backend/**/*
-  script:
-  - cd backend
-  - mvn package -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository -Dversion.application=${VERSION}
+    - changes:package -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository -Dversion.application=${VERSION}
 
   artifacts:
     paths:
@@ -32,7 +28,7 @@ build-backend-code-job:
 
 upload-backend-release:
   stage: release
-  variables: 
+  #variables: 
     #PRING_FLYWAY_ENABLED: "false"
   only:
     changes:
