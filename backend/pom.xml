@@ -146,6 +146,10 @@
             <name>sausage-store</name>
             <url>${env.NEXUS_REPO_URL}/repository/${env.NEXUS_REPO_BACKEND_NAME}</url>
         </repository>
+        <repository>
+            <id>central</id>
+            <url>https://repo.maven.apache.org/maven2</url>
+        </repository>
     </distributionManagement>
   
 </project>
