@@ -65,7 +65,7 @@ deploy:
     # Выполнение миграции базы данных
     - cd backend
     - mvn dependency:resolve
-    - mvn flyway:migrate -Dflyway.url=jdbc:postgresql://${PSQL_HOST}:${PSQL_PORT}/${PSQL_DBNAME} -Dflyway.user=${PSQL_ADMIN} -Dflyway.password=${PSQL_PASSWORD} -Dflyway.locations=classpath:db/migration
+    - mvn flyway:migrate - X -Dflyway.url=jdbc:postgresql://${PSQL_HOST}:${PSQL_PORT}/${PSQL_DBNAME} -Dflyway.user=${PSQL_ADMIN} -Dflyway.password=${PSQL_PASSWORD} -Dflyway.locations=classpath:db/migration
 
   environment: # Используем специальную сущность, чтобы в GitLab была ссылка на наше новое развёрнутое приложение
     name: review/$CI_COMMIT_REF_NAME
