@@ -16,8 +16,8 @@ stages:
 
 build-backend-code-job:
   stage: build
-  #variables: 
-    #SPRING_FLYWAY_ENABLED: "false"
+  variables: 
+    SPRING_FLYWAY_ENABLED: "false"
   rules:
     - changes:
         - backend/**/*
@@ -32,8 +32,8 @@ build-backend-code-job:
 
 upload-backend-release:
   stage: release
-  #variables: 
-    #PRING_FLYWAY_ENABLED: "false"
+  variables: 
+    #SPRING_FLYWAY_ENABLED: "false"
   only:
     changes:
       - backend/**/*
@@ -46,7 +46,7 @@ upload-backend-release:
 deploy:
   stage: deploy
   variables:
-    CI_DEBUG_TRACE: "true"
+    #CI_DEBUG_TRACE: "true"
   before_script:
     # устанавливаем ssh-agent для удобства аутентификации по ssh
     - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
@@ -62,6 +62,7 @@ deploy:
     - cd backend
     - mvn dependency:resolve
     - mvn -Dflyway.url=jdbc:postgresql://${PSQL_HOST}:${PSQL_PORT}/${PSQL_DBNAME} -Dflyway.user=${PSQL_ADMIN} -Dflyway.password=${PSQL_PASSWORD} -Dflyway.locations=classpath:db/migration flyway:migrate
+ 
     # выполняем простую команду для проверки
     # - ssh student@std-ext-013-24.praktikum-services.tech "id"
 
