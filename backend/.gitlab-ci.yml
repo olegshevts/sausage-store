@@ -24,6 +24,7 @@ build-backend-code-job:
   script:
   - cd backend
   - rm -rf ${MAVEN_REPO_PATH}/*
+  - mvn dependency:purge-local-repository
   - mvn package -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository -Dversion.application=${VERSION}
 
   artifacts:
@@ -65,6 +66,7 @@ deploy:
     - ssh ${DEV_USER}@${DEV_HOST} "export "CURRENT_VERSION=${VERSION}"; export "VERSION=${VERSION}"; export "DEV_HOST=${DEV_HOST}";export "NEXUS_REPO_URL=${NEXUS_REPO_URL}"; export "NEXUS_REPO_BACKEND_NAME=${NEXUS_REPO_BACKEND_NAME}"; export "NEXUS_REPO_USER=${NEXUS_REPO_USER}"; export "NEXUS_REPO_PASS=${NEXUS_REPO_PASS}"; setsid /bin/bash -s " < ./backend/deploy.sh
     # Выполнение миграции базы данных
     - cd backend
+    - mvn clean compile
     - mvn dependency:resolve
     - mvn flyway:migrate -X -Dflyway.url=jdbc:postgresql://${PSQL_HOST}:${PSQL_PORT}/${PSQL_DBNAME} -Dflyway.user=${PSQL_ADMIN} -Dflyway.password=${PSQL_PASSWORD} -Dflyway.locations=classpath:db/migration
 
