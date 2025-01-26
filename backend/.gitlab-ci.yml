@@ -60,6 +60,7 @@ deploy:
   script:
     # Выполнение миграции базы данных
     - cd backend
+    - mvn dependency:resolve
     - mvn flyway:migrate -Dflyway.url=jdbc:postgresql://${PSQL_HOST}:${PSQL_PORT}/${PSQL_DBNAME} \
                          -Dflyway.user=${PSQL_ADMIN} \
                          -Dflyway.password=${PSQL_PASSWORD} \
