@@ -17,7 +17,7 @@ Environment=PSQL_HOST="rc1b-0cxy4gnjr4rhfrc1.mdb.yandexcloud.net"
 Environment=PSQL_DBNAME="std-ext-013-24"
 Environment=PSQL_PORT="6432"
 
-Environment=SPRING_DATASOURCE_URL="jdbc:postgresql://${PSQL_HOST}:${PSQL_PORT}/${PSQL_DBNAME}?ssl=true"
+Environment=SPRING_DATASOURCE_URL="jdbc:postgresql://${PSQL_HOST}:${PSQL_PORT}/${PSQL_DBNAME}?sslmode=verify-full&sslrootcert=/home/backend/.postgresql/root.crt&target_session_attrs=read-write"
 Environment=SPRING_DATASOURCE_USERNAME="${PSQL_USER}"
 Environment=SPRING_DATASOURCE_PASSWORD="${PSQL_PASSWORD}"
 
