@@ -15,16 +15,15 @@ stages:
   - deploy
 
 build-backend-code-job:
-  stage: build
-  variables: 
-    SPRING_FLYWAY_ENABLED: "false"
+  stage: build  
   rules:
     - changes:
         - backend/**/*
   script:
-  - cd backend
-  - mvn dependency:purge-local-repository
-  - mvn package -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository -Dversion.application=${VERSION}
+    - cd backend
+    - rm -rf ${MAVEN_REPO_PATH}/*
+    - export $SPRING_FLYWAY_ENABLED=false
+    - mvn package -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository -Dversion.application=${VERSION}
 
   artifacts:
     paths:
@@ -40,6 +39,7 @@ upload-backend-release:
   needs:
     - build-backend-code-job
   script:
+    - export $SPRING_FLYWAY_ENABLED=false
     - cd backend
     - mvn deploy -DskipTests -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository -s settings.xml -Dversion.application=${VERSION}
 
