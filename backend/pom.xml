@@ -133,7 +133,7 @@
                 <version>8.0.5</version>
                 <configuration>
                     <locations>
-                        <location>classpath:/backend/src/main/resources/db/migration</location>
+                        <location>classpath:db/migration</location>
                     </locations>
                 </configuration>
             </plugin>
