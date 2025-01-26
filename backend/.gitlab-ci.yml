@@ -15,7 +15,7 @@ stages:
   - deploy
 
 build-backend-code-job:
-  stage: build  
+  stage: build
   rules:
     - changes:
         - backend/**/*
@@ -31,8 +31,6 @@ build-backend-code-job:
 
 upload-backend-release:
   stage: release
-  variables: 
-    SPRING_FLYWAY_ENABLED: "false"
   only:
     changes:
       - backend/**/*
