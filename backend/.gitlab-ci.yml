@@ -61,7 +61,7 @@ deploy:
     # Выполнение миграции базы данных
     - mvn dependency:resolve
     - mvn -Dflyway.url=jdbc:postgresql://${PSQL_HOST}:${PSQL_PORT}/${PSQL_DBNAME} -Dflyway.user=${PSQL_ADMIN} -Dflyway.password=${PSQL_PASSWORD} -Dflyway.locations=classpath:db/migration flyway:migrate
-    #- cd backend
+    - cd backend
     # выполняем простую команду для проверки
     # - ssh student@std-ext-013-24.praktikum-services.tech "id"
 
