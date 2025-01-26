@@ -3,7 +3,7 @@ variables:
   MAVEN_REPO_PATH: ${CI_PROJECT_DIR}/.m2/repository
   TEXT: ${NEXUS_REPO_URL}/repository/${NEXUS_REPO_BACKEND_NAME}/com/yandex/practicum/devops/sausage-store/${VERSION}/sausage-store-${VERSION}.jar
   JAVA_OPTS: -XX:MaxRAMPercentage=90
-  SPRING_FLYWAY_ENABLED: "false"
+  
 
 cache:
   paths:
@@ -16,6 +16,8 @@ stages:
 
 build-backend-code-job:
   stage: build
+  variables: 
+    SPRING_FLYWAY_ENABLED: "false"
   rules:
     - changes:
         - backend/**/*
@@ -30,6 +32,8 @@ build-backend-code-job:
 
 upload-backend-release:
   stage: release
+  variables: 
+    SPRING_FLYWAY_ENABLED: "false"
   only:
     changes:
       - backend/**/*
