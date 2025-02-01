@@ -61,6 +61,11 @@ deploy:
     - echo "Checking backend directory:"
     - ls -l ./backend
   script:
+    # Передаем переменные 
+    - echo "SPRING_DATASOURCE_USERNAME=$SPRING_DATASOURCE_USERNAME" >> /home/${DEV_USER}/sausage-store.env
+    - echo "SPRING_DATASOURCE_PASSWORD=$SPRING_DATASOURCE_PASSWORD" >> /home/${DEV_USER}/sausage-store.env
+    - echo "PSQL_USER=${PSQL_USER}" >> /home/${DEV_USER}/sausage-store.env
+    - echo "PSQL_PASSWORD=${PSQL_PASSWORD}" >> /home/${DEV_USER}/sausage-store.env
     # Запуск скрипта деплоя
     - scp ./backend/sausage-store-backend.service ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/sausage-store-backend.service
     - ssh ${DEV_USER}@${DEV_HOST} "export "CURRENT_VERSION=${VERSION}"; export "VERSION=${VERSION}"; export "DEV_HOST=${DEV_HOST}";export "NEXUS_REPO_URL=${NEXUS_REPO_URL}"; export "NEXUS_REPO_BACKEND_NAME=${NEXUS_REPO_BACKEND_NAME}"; export "NEXUS_REPO_USER=${NEXUS_REPO_USER}"; export "NEXUS_REPO_PASS=${NEXUS_REPO_PASS}"; setsid /bin/bash -s " < ./backend/deploy.sh
