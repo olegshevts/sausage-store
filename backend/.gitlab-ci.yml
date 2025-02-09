@@ -66,6 +66,8 @@ deploy:
     - echo "SPRING_DATASOURCE_PASSWORD=$SPRING_DATASOURCE_PASSWORD" >> sausage-store.env
     - echo "PSQL_USER=${PSQL_USER}" >> sausage-store.env
     - echo "PSQL_PASSWORD=${PSQL_PASSWORD}" >> sausage-store.env
+    - echo "MONGO_USER=${MONGO_USER}" >> sausage-store.env
+    - echo "MONGO_PASSWORD=${MONGO_PASSWORD}" >> sausage-store.env
     # Копируем файл на сервер
     - scp sausage-store.env ${DEV_USER}@${DEV_HOST}:/tmp/sausage-store.env
     # Перемещаем файл в нужное место и устанавливаем права

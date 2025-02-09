@@ -16,11 +16,7 @@ Environment=PSQL_DBNAME="std-ext-013-24"
 Environment=PSQL_PORT="6432"
 
 Environment=SPRING_DATASOURCE_URL="jdbc:postgresql://${PSQL_HOST}:${PSQL_PORT}/${PSQL_DBNAME}?sslmode=verify-full&sslrootcert=/home/backend/.postgresql/root.crt&target_session_attrs=read-write"
-Environment=SPRING_DATASOURCE_USERNAME="${PSQL_USER}"
-Environment=SPRING_DATASOURCE_PASSWORD="${PSQL_PASSWORD}"
 
-Environment=MONGO_USER="${PSQL_USER}"
-Environment=MONGO_PASSWORD="${PSQL_USER}"
 Environment=MONGO_HOST="rs01/rc1d-w2zjaa7i05fb849h.mdb.yandexcloud.net"
 Environment=MONGO_DATABASE="std-ext-013-24"
 
