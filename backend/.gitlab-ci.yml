@@ -3,6 +3,7 @@ variables:
   MAVEN_REPO_PATH: ${CI_PROJECT_DIR}/.m2/repository
   TEXT: ${NEXUS_REPO_URL}/repository/${NEXUS_REPO_BACKEND_NAME}/com/yandex/practicum/devops/sausage-store/${VERSION}/sausage-store-${VERSION}.jar
   JAVA_OPTS: -XX:MaxRAMPercentage=90
+  
 
 cache:
   paths:
@@ -15,20 +16,25 @@ stages:
 
 build-backend-code-job:
   stage: build
+  variables: 
+    SPRING_FLYWAY_ENABLED: "false"
   rules:
     - changes:
         - backend/**/*
   script:
   - cd backend
+  - rm -rf ${MAVEN_REPO_PATH}/*
+  - mvn dependency:purge-local-repository
   - mvn package -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository -Dversion.application=${VERSION}
 
   artifacts:
     paths:
-      #- backend/target/sausage-store-${VERSION}.jar
       - ${CI_PROJECT_DIR}/.m2/
 
 upload-backend-release:
   stage: release
+  variables: 
+    SPRING_FLYWAY_ENABLED: "false"
   only:
     changes:
       - backend/**/*
@@ -52,13 +58,27 @@ deploy:
     - chmod 700 ~/.ssh
     - ssh-keyscan -H ${DEV_HOST} >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
+    - echo "Checking backend directory:"
+    - ls -l ./backend
   script:
-    # выполняем простую команду для проверки
-    # - ssh student@std-ext-013-24.praktikum-services.tech "id"
+    # Передаем переменные 
+    - echo "SPRING_DATASOURCE_USERNAME=$SPRING_DATASOURCE_USERNAME" >> sausage-store.env
+    - echo "SPRING_DATASOURCE_PASSWORD=$SPRING_DATASOURCE_PASSWORD" >> sausage-store.env
+    - echo "PSQL_USER=${PSQL_USER}" >> sausage-store.env
+    - echo "PSQL_PASSWORD=${PSQL_PASSWORD}" >> sausage-store.env
+    # Копируем файл на сервер
+    - scp sausage-store.env ${DEV_USER}@${DEV_HOST}:/tmp/sausage-store.env
+    # Перемещаем файл в нужное место и устанавливаем права
+    - ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/sausage-store.env /home/${DEV_USER}/sausage-store.env && sudo chown backend:backend /home/${DEV_USER}/sausage-store.env && sudo chmod 600 /home/${DEV_USER}/sausage-store.env"
+    # Запуск скрипта деплоя
     - scp ./backend/sausage-store-backend.service ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/sausage-store-backend.service
     - ssh ${DEV_USER}@${DEV_HOST} "export "CURRENT_VERSION=${VERSION}"; export "VERSION=${VERSION}"; export "DEV_HOST=${DEV_HOST}";export "NEXUS_REPO_URL=${NEXUS_REPO_URL}"; export "NEXUS_REPO_BACKEND_NAME=${NEXUS_REPO_BACKEND_NAME}"; export "NEXUS_REPO_USER=${NEXUS_REPO_USER}"; export "NEXUS_REPO_PASS=${NEXUS_REPO_PASS}"; setsid /bin/bash -s " < ./backend/deploy.sh
-    # запускаем бэкенд
-    #- java -jar sausage-store-${VERSION}.jar &
+    # Выполнение миграции базы данных
+    - cd backend
+    - mvn clean compile
+    - mvn dependency:resolve
+    - mvn flyway:migrate -Dflyway.url=jdbc:postgresql://${PSQL_HOST}:${PSQL_PORT}/${PSQL_DBNAME} -Dflyway.user=${PSQL_USER} -Dflyway.password=${PSQL_PASSWORD} -Dflyway.locations=classpath:db/migration
+
   environment: # Используем специальную сущность, чтобы в GitLab была ссылка на наше новое развёрнутое приложение
     name: review/$CI_COMMIT_REF_NAME
     url: http://${DEV_HOST}:8080
