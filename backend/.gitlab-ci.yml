@@ -62,8 +62,8 @@ deploy:
     - ls -l ./backend
   script:
     # Передаем переменные 
-    - echo "SPRING_DATASOURCE_USERNAME=$SPRING_DATASOURCE_USERNAME" >> sausage-store.env
-    - echo "SPRING_DATASOURCE_PASSWORD=$SPRING_DATASOURCE_PASSWORD" >> sausage-store.env
+    - echo "SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_USERNAME}" >> sausage-store.env
+    - echo "SPRING_DATASOURCE_PASSWORD=${SPRING_DATASOURCE_PASSWORD}" >> sausage-store.env
     - echo "PSQL_USER=${PSQL_USER}" >> sausage-store.env
     - echo "PSQL_PASSWORD=${PSQL_PASSWORD}" >> sausage-store.env
     - echo "MONGO_USER=${MONGO_USER}" >> sausage-store.env
