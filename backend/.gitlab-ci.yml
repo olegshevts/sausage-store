@@ -62,10 +62,12 @@ deploy:
     - ls -l ./backend
   script:
     # Передаем переменные 
-    - echo "SPRING_DATASOURCE_USERNAME=$SPRING_DATASOURCE_USERNAME" >> sausage-store.env
-    - echo "SPRING_DATASOURCE_PASSWORD=$SPRING_DATASOURCE_PASSWORD" >> sausage-store.env
+    - echo "SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_USERNAME}" >> sausage-store.env
+    - echo "SPRING_DATASOURCE_PASSWORD=${SPRING_DATASOURCE_PASSWORD}" >> sausage-store.env
     - echo "PSQL_USER=${PSQL_USER}" >> sausage-store.env
     - echo "PSQL_PASSWORD=${PSQL_PASSWORD}" >> sausage-store.env
+    - echo "MONGO_USER=${MONGO_USER}" >> sausage-store.env
+    - echo "MONGO_PASSWORD=${MONGO_PASSWORD}" >> sausage-store.env
     # Копируем файл на сервер
     - scp sausage-store.env ${DEV_USER}@${DEV_HOST}:/tmp/sausage-store.env
     # Перемещаем файл в нужное место и устанавливаем права
@@ -77,6 +79,7 @@ deploy:
     - cd backend
     - mvn clean compile
     - mvn dependency:resolve
+    #- mvn flyway:repair
     - mvn flyway:migrate -Dflyway.url=jdbc:postgresql://${PSQL_HOST}:${PSQL_PORT}/${PSQL_DBNAME} -Dflyway.user=${PSQL_USER} -Dflyway.password=${PSQL_PASSWORD} -Dflyway.locations=classpath:db/migration
 
   environment: # Используем специальную сущность, чтобы в GitLab была ссылка на наше новое развёрнутое приложение
