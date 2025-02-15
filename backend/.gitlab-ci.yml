@@ -16,38 +16,58 @@ stages:
 
 build-backend-code-job:
   stage: build
-  variables: 
-    SPRING_FLYWAY_ENABLED: "false"
+  image:
+    name: gcr.io/kaniko-project/executor:v1.9.0-debug
+    entrypoint: [""]
+  #variables: 
+  #  SPRING_FLYWAY_ENABLED: "false"
   rules:
     - changes:
         - backend/**/*
   script:
-  - cd backend
-  - rm -rf ${MAVEN_REPO_PATH}/*
-  - mvn dependency:purge-local-repository
-  - mvn package -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository -Dversion.application=${VERSION}
+  - echo "test"
+  - /kaniko/executor
+    --context "${CI_PROJECT_DIR}/backend"
+    --dockerfile "${CI_PROJECT_DIR}/backend/Dockerfile"
+    --destination "${CI_REGISTRY_IMAGE}/sausage-backend:$CI_COMMIT_SHA"
+    --build-arg VERSION=$VERSION
+    --cache=true
+  #- cd backend
+  #- rm -rf ${MAVEN_REPO_PATH}/*
+  #- mvn dependency:purge-local-repository
+  #- mvn package -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository -Dversion.application=${VERSION}
 
   artifacts:
     paths:
       - ${CI_PROJECT_DIR}/.m2/
 
 upload-backend-release:
+  variables:
+    GIT_STRATEGY: none
+  image:
+    name: gcr.io/go-containerregistry/crane:debug
+    entrypoint: [ "" ]
+  cache: [ ]
   stage: release
-  variables: 
-    SPRING_FLYWAY_ENABLED: "false"
+  #variables: 
+  #  SPRING_FLYWAY_ENABLED: "false"
   only:
     changes:
       - backend/**/*
   needs:
     - build-backend-code-job
+  before_script:
+    - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
+    - crane tag $CI_REGISTRY_IMAGE/sausage-backend:$CI_COMMIT_SHA $VERSION
     - cd backend
     - mvn deploy -DskipTests -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository -s settings.xml -Dversion.application=${VERSION}
 
 deploy:
   stage: deploy
-  variables:
-    CI_DEBUG_TRACE: "true"
+  image: alpine:3.18
+  #variables:
+  #  CI_DEBUG_TRACE: "true"
   before_script:
     # устанавливаем ssh-agent для удобства аутентификации по ssh
     - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
@@ -58,12 +78,12 @@ deploy:
     - chmod 700 ~/.ssh
     - ssh-keyscan -H ${DEV_HOST} >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
-    - echo "Checking backend directory:"
-    - ls -l ./backend
+    - envsubst < ./backend/deploy.sh|ssh ${DEV_USER}@${DEV_HOST} 
   script:
     # Передаем переменные 
     - echo "SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_USERNAME}" >> sausage-store.env
     - echo "SPRING_DATASOURCE_PASSWORD=${SPRING_DATASOURCE_PASSWORD}" >> sausage-store.env
+    - echo "SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}" >> sausage-store.env
     - echo "PSQL_USER=${PSQL_USER}" >> sausage-store.env
     - echo "PSQL_PASSWORD=${PSQL_PASSWORD}" >> sausage-store.env
     - echo "MONGO_USER=${MONGO_USER}" >> sausage-store.env
