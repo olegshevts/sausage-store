@@ -51,9 +51,9 @@ upload-backend-release:
   stage: release
   #variables: 
   #  SPRING_FLYWAY_ENABLED: "false"
-  only:
-    changes:
-      - backend/**/*
+  #only:
+  #  changes:
+  #    - backend/**/*
   needs:
     - build-backend-code-job
   before_script:
