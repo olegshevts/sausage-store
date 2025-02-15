@@ -66,8 +66,8 @@ upload-backend-release:
 deploy:
   stage: deploy
   image: alpine:3.18
-  #variables:
-  #  CI_DEBUG_TRACE: "true"
+  variables:
+    CI_DEBUG_TRACE: "true"
   before_script:
     # устанавливаем ssh-agent для удобства аутентификации по ssh
     - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
@@ -78,7 +78,7 @@ deploy:
     - chmod 700 ~/.ssh
     - ssh-keyscan -H ${DEV_HOST} >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
-    - envsubst < ./backend/deploy.sh|ssh ${DEV_USER}@${DEV_HOST} 
+    #- envsubst < ./backend/deploy.sh|ssh ${DEV_USER}@${DEV_HOST}  эта хуйня не работает!
   script:
     # Передаем переменные 
     - echo "SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_USERNAME}" >> sausage-store.env
@@ -89,18 +89,18 @@ deploy:
     - echo "MONGO_USER=${MONGO_USER}" >> sausage-store.env
     - echo "MONGO_PASSWORD=${MONGO_PASSWORD}" >> sausage-store.env
     # Копируем файл на сервер
-    - scp sausage-store.env ${DEV_USER}@${DEV_HOST}:/tmp/sausage-store.env
+    - scp sausage-store.env ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/sausage-store.env
     # Перемещаем файл в нужное место и устанавливаем права
-    - ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/sausage-store.env /home/${DEV_USER}/sausage-store.env && sudo chown backend:backend /home/${DEV_USER}/sausage-store.env && sudo chmod 600 /home/${DEV_USER}/sausage-store.env"
+    #- ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/sausage-store.env /home/${DEV_USER}/sausage-store.env && sudo chown backend:backend /home/${DEV_USER}/sausage-store.env && sudo chmod 600 /home/${DEV_USER}/sausage-store.env"
     # Запуск скрипта деплоя
-    - scp ./backend/sausage-store-backend.service ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/sausage-store-backend.service
-    - ssh ${DEV_USER}@${DEV_HOST} "export "CURRENT_VERSION=${VERSION}"; export "VERSION=${VERSION}"; export "DEV_HOST=${DEV_HOST}";export "NEXUS_REPO_URL=${NEXUS_REPO_URL}"; export "NEXUS_REPO_BACKEND_NAME=${NEXUS_REPO_BACKEND_NAME}"; export "NEXUS_REPO_USER=${NEXUS_REPO_USER}"; export "NEXUS_REPO_PASS=${NEXUS_REPO_PASS}"; setsid /bin/bash -s " < ./backend/deploy.sh
+    #- scp ./backend/sausage-store-backend.service ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/sausage-store-backend.service
+    #- ssh ${DEV_USER}@${DEV_HOST} "export "CURRENT_VERSION=${VERSION}"; export "VERSION=${VERSION}"; export "DEV_HOST=${DEV_HOST}";export "NEXUS_REPO_URL=${NEXUS_REPO_URL}"; export "NEXUS_REPO_BACKEND_NAME=${NEXUS_REPO_BACKEND_NAME}"; export "NEXUS_REPO_USER=${NEXUS_REPO_USER}"; export "NEXUS_REPO_PASS=${NEXUS_REPO_PASS}"; setsid /bin/bash -s " < ./backend/deploy.sh
     # Выполнение миграции базы данных
-    - cd backend
-    - mvn clean compile
-    - mvn dependency:resolve
+    #- cd backend
+    #- mvn clean compile
+    #- mvn dependency:resolve
     #- mvn flyway:repair
-    - mvn flyway:migrate -Dflyway.url=jdbc:postgresql://${PSQL_HOST}:${PSQL_PORT}/${PSQL_DBNAME} -Dflyway.user=${PSQL_USER} -Dflyway.password=${PSQL_PASSWORD} -Dflyway.locations=classpath:db/migration
+    #- mvn flyway:migrate -Dflyway.url=jdbc:postgresql://${PSQL_HOST}:${PSQL_PORT}/${PSQL_DBNAME} -Dflyway.user=${PSQL_USER} -Dflyway.password=${PSQL_PASSWORD} -Dflyway.locations=classpath:db/migration
 
   environment: # Используем специальную сущность, чтобы в GitLab была ссылка на наше новое развёрнутое приложение
     name: review/$CI_COMMIT_REF_NAME

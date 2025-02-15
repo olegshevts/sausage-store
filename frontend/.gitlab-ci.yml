@@ -69,7 +69,7 @@ deploy:
     - chmod 700 ~/.ssh
     - ssh-keyscan -H ${DEV_HOST} >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
-    - envsubst < ./frontend/deploy.sh|ssh ${DEV_USER}@${DEV_HOST}
+    #- envsubst < ./frontend/deploy.sh|ssh ${DEV_USER}@${DEV_HOST}
 
   script:
      - scp ./frontend/default.conf ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/default.conf

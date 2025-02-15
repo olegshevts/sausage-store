@@ -44,4 +44,5 @@ sudo docker run --rm -d --name sausage-frontend \
      -v "$(pwd)/default.conf:/etc/nginx/conf.d/default.conf" \
      --restart=on-failure:10 \
      --network=sausage_network \
+     -p 80:80 \
      "${CI_REGISTRY_IMAGE}"/sausage-frontend:${VERSION}
