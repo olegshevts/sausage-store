@@ -15,9 +15,9 @@ build-frontend-code-job:
   image: 
     name: gcr.io/kaniko-project/executor:v1.9.0-debug
     entrypoint: [""]
-  rules:
-    - changes:
-        - frontend/**/*
+  #rules:
+  #  - changes:
+  #      - frontend/**/*
   script:
   - echo "test"
   - /kaniko/executor
@@ -42,11 +42,11 @@ upload-frontend-release:
     entrypoint: [ "" ]
   cache: [ ]
   stage: release
-  rules:
-    - changes:
-      - frontend/**/*
-  needs:
-    - build-frontend-code-job
+  #rules:
+  #  - changes:
+  #    - frontend/**/*
+  #needs:
+  #  - build-frontend-code-job
   before_script:
     - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
