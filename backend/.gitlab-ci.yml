@@ -21,9 +21,9 @@ build-backend-code-job:
     entrypoint: [""]
   #variables: 
   #  SPRING_FLYWAY_ENABLED: "false"
-  #rules:
-  #  - changes:
-  #      - backend/**/*
+  rules:
+    - changes:
+       - backend/**/*
   script:
   - echo "test"
   - /kaniko/executor
@@ -51,11 +51,11 @@ upload-backend-release:
   stage: release
   #variables: 
   #  SPRING_FLYWAY_ENABLED: "false"
-  #only:
-  #  changes:
-  #    - backend/**/*
-  #needs:
-  #  - build-backend-code-job
+  only:
+    changes:
+      - backend/**/*
+  needs:
+    - build-backend-code-job
   before_script:
     - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
