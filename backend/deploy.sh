@@ -2,7 +2,7 @@
 set -xe
 
 # 🔹 Логинимся в Docker Registry
-sudo docker login -u ${CI_REGISTRY_USER} -p ${CI_REGISTRY_PASSWORD} ${CI_REGISTRY}
+sudo docker login -u "${CI_REGISTRY_USER}" -p "buBuBgyQ9syHJtuNc8zN" "${CI_REGISTRY}"
 
 # 🔹 Создаём сеть (если её ещё нет)
 if ! docker network inspect sausage_network >/dev/null 2>&1; then
