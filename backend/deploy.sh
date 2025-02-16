@@ -19,9 +19,6 @@ sudo docker rm -f sausage-backend || true
 
 # 🔹 Запускаем контейнер с переменными из .env
 sudo docker run --rm -d --name sausage-backend \
-     --env SPRING_DATASOURCE_URL="${SPRING_DATASOURCE_URL}" \
-     --env SPRING_DATASOURCE_USERNAME="${SPRING_DATASOURCE_USERNAME}" \
-     --env SPRING_DATASOURCE_PASSWORD="${SPRING_DATASOURCE_PASSWORD}" \
-     --env SPRING_DATA_MONGODB_URI="${SPRING_DATA_MONGODB_URI}" \
+     --env-file /home/student/sausage-store.env \
      --network=sausage_network \
      "${CI_REGISTRY_IMAGE}"/sausage-backend:${VERSION}
