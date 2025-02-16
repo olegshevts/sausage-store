@@ -98,7 +98,7 @@ deploy:
     # Выполнение миграции базы данных
     - cd backend
     - mvn clean compile
-    - mvn dependency:resolve
+    #- mvn dependency:resolve
     - mvn flyway:repair
     - mvn flyway:migrate -Dflyway.url=jdbc:postgresql://${PSQL_HOST}:${PSQL_PORT}/${PSQL_DBNAME} -Dflyway.user=${PSQL_USER} -Dflyway.password=${PSQL_PASSWORD} -Dflyway.locations=classpath:db/migration
 
