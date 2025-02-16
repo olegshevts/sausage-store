@@ -25,4 +25,4 @@ sudo docker rm -f sausage-backend || true
 sudo docker run --rm -d --name sausage-backend \
      --env-file /home/student/sausage-store.env \
      --network=sausage_network \
-     "${CI_REGISTRY_IMAGE}"/sausage-backend:${VERSION}
+     $(echo "$CI_REGISTRY_IMAGE")/sausage-backend:$(echo "$VERSION")
