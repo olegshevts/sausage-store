@@ -10,7 +10,7 @@ stages:
   - release
   - deploy
 
-build-frontend-code-job:
+build-frontend-docker:
   stage: build
   image: 
     name: gcr.io/kaniko-project/executor:v1.9.0-debug
@@ -19,9 +19,6 @@ build-frontend-code-job:
     - changes:
         - frontend/**/*
   script:
-  - cd frontend
-  - npm install
-  - npm run build
   - echo "test"
   - /kaniko/executor
       --context "${CI_PROJECT_DIR}/frontend"
@@ -29,34 +26,28 @@ build-frontend-code-job:
       --destination "${CI_REGISTRY_IMAGE}/sausage-frontend:$CI_COMMIT_SHA"
       --build-arg VERSION=$VERSION
       --cache=true
-  
-
   artifacts:
     paths:
       - frontend/dist/frontend
 
-upload-frontend-release:
+upload-frontend-docker:
   variables:
     GIT_STRATEGY: none
   image:
     name: gcr.io/go-containerregistry/crane:debug
     entrypoint: [ "" ]
-  cache: [ ]
   stage: release
   rules:
     - changes:
       - frontend/**/*
   needs:
-    - build-frontend-code-job
+    - build-frontend-docker
   before_script:
     - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
-    - cd frontend/dist
-    - tar czvf sausage-store-${VERSION}.tar.gz frontend
-    - curl -u "${NEXUS_REPO_USER}:${NEXUS_REPO_PASS}" --upload-file sausage-store-${VERSION}.tar.gz ${NEXUS_REPO_URL}/repository/${NEXUS_REPO_FRONTEND_NAME}/${VERSION}/sausage-store-${VERSION}.tar.gz
     - crane tag $CI_REGISTRY_IMAGE/sausage-frontend:$CI_COMMIT_SHA $VERSION
     
-deploy:
+deploy-docker:
   stage: deploy
   rules:
     - changes:
@@ -65,7 +56,7 @@ deploy:
     CI_DEBUG_TRACE: "true"
   before_script:
     #устанавливаем ssh-agent для удобства аутентификации по ssh
-    - command -v ssh-agent > /dev/null || ( apt update -y && apt install openssh-client -y )
+    - apk add --no-cache openssh-client bash gettext
     - eval $(ssh-agent -s)
     #сохраняем сгенеренный ранее приватный ключ для раннера
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
@@ -73,31 +64,27 @@ deploy:
     - chmod 700 ~/.ssh
     - ssh-keyscan -H ${DEV_HOST} >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
-    #- envsubst < ./frontend/deploy.sh|ssh ${DEV_USER}@${DEV_HOST}
 
   script:
-     - scp ./frontend/default.conf ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/default.conf
-     #- scp ./frontend/sausage-store-frontend.service ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/sausage-store-frontend.service
-     - ssh ${DEV_USER}@${DEV_HOST} "export "CURRENT_VERSION=${VERSION}"; export "VERSION=${VERSION}"; export "DEV_HOST=${DEV_HOST}"; export "NEXUS_REPO_URL=${NEXUS_REPO_URL}"; export "NEXUS_REPO_FRONTEND_NAME=${NEXUS_REPO_FRONTEND_NAME}"; export "NEXUS_REPO_USER=${NEXUS_REPO_USER}"; export "NEXUS_REPO_PASS=${NEXUS_REPO_PASS}"; setsid /bin/bash -s " < ./frontend/deploy.sh
+    - echo "SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_USERNAME}" >> sausage-frontend.env
+    - echo "SPRING_DATASOURCE_PASSWORD=${SPRING_DATASOURCE_PASSWORD}" >> sausage-frontend.env
+    - echo "SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}" >> sausage-frontend.env
+    - echo "PSQL_USER=${PSQL_USER}" >> sausage-frontend.env
+    - echo "PSQL_PASSWORD=${PSQL_PASSWORD}" >> sausage-frontend.env
+    - echo "MONGO_USER=${MONGO_USER}" >> sausage-frontend.env
+    - echo "MONGO_PASSWORD=${MONGO_PASSWORD}" >> sausage-frontend.env
+
+    - echo "CI_REGISTRY_USER=${CI_REGISTRY_USER}" >> sausage-frontend.env
+    - echo "CI_REGISTRY_PASSWORD=${CI_REGISTRY_PASSWORD}" >> sausage-frontend.env
+    - echo "CI_REGISTRY=${CI_REGISTRY}" >> sausage-frontend.env
+    - echo "VERSION=${VERSION}" >> sausage-frontend.env
+    - echo "CI_REGISTRY_IMAGE=${CI_REGISTRY_IMAGE}" >> sausage-frontend.env
+
+    - scp sausage-store.env ${DEV_USER}@${DEV_HOST}:/tmp/sausage-frontend.env
+    - ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/sausage-frontend.env /home/${DEV_USER}/sausage-frontend.env && sudo chown  ${DEV_USER}:${DEV_USER} /home/${DEV_USER}/sausage-frontend.env"
+    - scp ./frontend/default.conf ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/default.conf
+    - envsubst < ./frontend/deploy.sh|ssh ${DEV_USER}@${DEV_HOST}
   environment: # Используем специальную сущность, чтобы можно было в GitLab иметь ссылку наше новое развернутое приложение
     name: review/$CI_COMMIT_REF_NAME
     url: http://${DEV_HOST}:80
     auto_stop_in: 1h
-  #rules: # Специальное условие, требующее ручного нажатия для установки на виртуальную машину нового обновления
-  #  - when: manual
-
-#telegram-notification-backend:
-#  stage: notify
-#  rules:
-#    - changes:
-#        - frontend/**/*
-#      when: always
-#    - if: '$CI_COMMIT_MESSAGE =~ /send notification/'
-#      when: always
-
-#  script:
-#    - |
-#      MESSAGE="ШеВцОв ОЛеГ: кажется что-то собрал..  URL: $CI_PROJECT_URL/-/jobs/$CI_JOB_ID/artifacts/$CI_COMMIT_SHA/download?job=$CI_JOB_ID"
-#      curl -X POST -H "Content-type: application/json" --data "{\"chat_id\": \"-1002247585785\", \"text\": \"$MESSAGE\"}" https://api.telegram.org/bot5933756043:AAE8JLL5KIzgrNBeTP5e-1bkbJy4YRoeGjs/sendMessage
-#  needs:
-#    - build-frontend-code-job
