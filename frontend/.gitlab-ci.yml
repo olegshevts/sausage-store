@@ -11,9 +11,9 @@ build-frontend-docker:
   image: 
     name: gcr.io/kaniko-project/executor:v1.9.0-debug
     entrypoint: [""]
-  rules:
-    - changes:
-        - frontend/**/*
+  #rules:
+  #  - changes:
+  #      - frontend/**/*
   script:
   - echo "test"
   - /kaniko/executor
@@ -33,9 +33,9 @@ upload-frontend-docker:
     name: gcr.io/go-containerregistry/crane:debug
     entrypoint: [ "" ]
   stage: release
-  rules:
-    - changes:
-      - frontend/**/*
+  #rules:
+  #  - changes:
+  #    - frontend/**/*
   needs:
     - build-frontend-docker
   before_script:
@@ -45,9 +45,9 @@ upload-frontend-docker:
     
 deploy-docker:
   stage: deploy
-  rules:
-    - changes:
-      - frontend/**/*
+  #rules:
+  #  - changes:
+  #    - frontend/**/*
   variables:
     CI_DEBUG_TRACE: "true"
   before_script:
