@@ -15,9 +15,9 @@ build-frontend-code-job:
   image: 
     name: gcr.io/kaniko-project/executor:v1.9.0-debug
     entrypoint: [""]
-  #rules:
-  #  - changes:
-  #      - frontend/**/*
+  rules:
+    - changes:
+        - frontend/**/*
   script:
   - cd frontend
   - npm install
@@ -43,9 +43,9 @@ upload-frontend-release:
     entrypoint: [ "" ]
   cache: [ ]
   stage: release
-  #rules:
-  #  - changes:
-  #    - frontend/**/*
+  rules:
+    - changes:
+      - frontend/**/*
   needs:
     - build-frontend-code-job
   before_script:
