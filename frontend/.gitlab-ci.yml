@@ -1,10 +1,6 @@
 variables:
   VERSION: 1.0.${CI_PIPELINE_ID}
 
-cache:
-  paths:
-    - frontend/dist
-
 stages:
   - build
   - release
