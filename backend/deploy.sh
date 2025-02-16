@@ -6,6 +6,10 @@ if [ -f /home/student/sausage-store.env ]; then
     export $(grep -v '^#' /home/student/sausage-store.env | xargs)
 fi
 
+set -a
+source /home/student/sausage-store.env
+set +a
+
 # 🔹 Логинимся в Docker Registry
 sudo docker login -u "${CI_REGISTRY_USER}" -p "${CI_REGISTRY_PASSWORD}" "${CI_REGISTRY}"
 
