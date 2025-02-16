@@ -15,10 +15,13 @@ build-frontend-code-job:
   image: 
     name: gcr.io/kaniko-project/executor:v1.9.0-debug
     entrypoint: [""]
-  #rules:
-  #  - changes:
-  #      - frontend/**/*
+  rules:
+    - changes:
+        - frontend/**/*
   script:
+  - cd frontend
+  - npm install
+  - npm run build
   - echo "test"
   - /kaniko/executor
       --context "${CI_PROJECT_DIR}/frontend"
@@ -26,9 +29,7 @@ build-frontend-code-job:
       --destination "${CI_REGISTRY_IMAGE}/sausage-frontend:$CI_COMMIT_SHA"
       --build-arg VERSION=$VERSION
       --cache=true
-  #- cd frontend
-  #- npm install
-  #- npm run build
+  
 
   artifacts:
     paths:
@@ -42,26 +43,26 @@ upload-frontend-release:
     entrypoint: [ "" ]
   cache: [ ]
   stage: release
-  #rules:
-  #  - changes:
-  #    - frontend/**/*
-  #needs:
-  #  - build-frontend-code-job
+  rules:
+    - changes:
+      - frontend/**/*
+  needs:
+    - build-frontend-code-job
   before_script:
     - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
+    - cd frontend/dist
+    - tar czvf sausage-store-${VERSION}.tar.gz frontend
+    - curl -u "${NEXUS_REPO_USER}:${NEXUS_REPO_PASS}" --upload-file sausage-store-${VERSION}.tar.gz ${NEXUS_REPO_URL}/repository/${NEXUS_REPO_FRONTEND_NAME}/${VERSION}/sausage-store-${VERSION}.tar.gz
     - crane tag $CI_REGISTRY_IMAGE/sausage-frontend:$CI_COMMIT_SHA $VERSION
-    #- cd frontend/dist
-    #- tar czvf sausage-store-${VERSION}.tar.gz frontend
-    #- curl -u "${NEXUS_REPO_USER}:${NEXUS_REPO_PASS}" --upload-file sausage-store-${VERSION}.tar.gz ${NEXUS_REPO_URL}/repository/${NEXUS_REPO_FRONTEND_NAME}/${VERSION}/sausage-store-${VERSION}.tar.gz
-
+    
 deploy:
   stage: deploy
   variables:
     CI_DEBUG_TRACE: "true"
   before_script:
     #устанавливаем ssh-agent для удобства аутентификации по ssh
-    - 'command -v ssh-agent >/dev/null || ( apt update -y && apt install openssh-client -y )'
+    - command -v ssh-agent > /dev/null || ( apt update -y && apt install openssh-client -y )
     - eval $(ssh-agent -s)
     #сохраняем сгенеренный ранее приватный ключ для раннера
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
