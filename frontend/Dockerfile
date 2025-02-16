@@ -1,7 +1,7 @@
 # build
 FROM node:16.20.0-alpine3.18 as builder
 WORKDIR /usr/src/app
-COPY /var/www-data/ .
+COPY . .
 RUN npm install
 RUN npm run build
 

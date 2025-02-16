@@ -31,7 +31,7 @@ stages:
 #      - ${CI_PROJECT_DIR}/.m2/
 
 # 🔹 Сборка Docker-образа
-build:
+build-backend-docker:
   stage: build
   image:
     name: gcr.io/kaniko-project/executor:v1.9.0-debug
@@ -60,9 +60,11 @@ build:
 #    - mvn deploy -DskipTests -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository -s settings.xml -Dversion.application=${VERSION}
 
 # 🔹 Тегирование Docker-образа
-release:
+release-backend-docker:
   variables:
     GIT_STRATEGY: none
+  needs:
+    - build-backend-docker
   image:
     name: gcr.io/go-containerregistry/crane:debug
     entrypoint: [ "" ]
@@ -118,7 +120,9 @@ release:
   #  - when: manual
 
 # 🔹 Деплой Docker-контейнера на сервер
-deploy-backend:
+deploy-backend-docker:
+  needs:
+    - release-backend-docker
   stage: deploy
   image: alpine:3.18
   before_script:
