@@ -26,8 +26,8 @@ fi
 # 🔹 Останавливаем и удаляем старый контейнер (если запущен)
 sudo docker rm -f sausage-backend || true
 
-# 🔹 Запускаем контейнер с переменными из .env
-sudo docker run --rm -d --name sausage-backend \
+# 🔹 Запускаем контейнер с переменными из .env. Убрал --rm
+sudo docker run -d --name sausage-backend \
      --env-file /home/student/sausage-store.env \
      --network=sausage_network \
      $(echo "$CI_REGISTRY_IMAGE")/sausage-backend:$(echo "$VERSION")
