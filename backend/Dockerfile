@@ -1,10 +1,15 @@
 FROM maven:3.9.3-eclipse-temurin-20-alpine as builder
-ARG VERSION=${VERSION}
+#ARG VERSION=${VERSION}
+ARG VERSION
 WORKDIR /usr/src/app
 COPY ./src ./src
 COPY *.xml ./
+
 RUN wget -O  YandexInternalRootCA.crt https://storage.yandexcloud.net/cloud-certs/CA.pem \
     && mvn package -Dversion.application=${VERSION} -Dmaven.test.skip=true
+#ADD https://storage.yandexcloud.net/cloud-certs/CA.pem YandexInternalRootCA.crt
+#RUN mvn package -Dversion.application=${VERSION} -Dmaven.test.skip=true
+
 
 # шаг релиза
 FROM bellsoft/liberica-runtime-container:jre-17-slim-musl

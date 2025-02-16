@@ -4,7 +4,6 @@ variables:
   TEXT: ${NEXUS_REPO_URL}/repository/${NEXUS_REPO_BACKEND_NAME}/com/yandex/practicum/devops/sausage-store/${VERSION}/sausage-store-${VERSION}.jar
   JAVA_OPTS: -XX:MaxRAMPercentage=90
   
-
 cache:
   paths:
     - ${CI_PROJECT_DIR}/.m2/repository
@@ -14,72 +13,124 @@ stages:
   - release
   - deploy
 
-build-backend-code-job:
+
+#build-backend-code-job:
+#  stage: build
+#  variables: 
+#    SPRING_FLYWAY_ENABLED: "false"
+  #rules:
+  #  - changes:
+  #     - backend/**/*
+#  script:
+#  - cd backend
+#  - rm -rf ${MAVEN_REPO_PATH}/*
+#  - mvn dependency:purge-local-repository
+#  - mvn package -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository -Dversion.application=${VERSION}
+#  artifacts:
+#    paths:
+#      - ${CI_PROJECT_DIR}/.m2/
+
+# 🔹 Сборка Docker-образа
+build:
   stage: build
   image:
     name: gcr.io/kaniko-project/executor:v1.9.0-debug
     entrypoint: [""]
-  variables: 
-    SPRING_FLYWAY_ENABLED: "false"
-  rules:
-    - changes:
-       - backend/**/*
   script:
-  - cd backend
-  - rm -rf ${MAVEN_REPO_PATH}/*
-  #- mvn dependency:purge-local-repository
-  - mvn package -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository -Dversion.application=${VERSION}
-  - echo "test"
-  - /kaniko/executor
-    --context "${CI_PROJECT_DIR}/backend"
-    --dockerfile "${CI_PROJECT_DIR}/backend/Dockerfile"
-    --destination "${CI_REGISTRY_IMAGE}/sausage-backend:$CI_COMMIT_SHA"
-    --build-arg VERSION=$VERSION
-    --cache=true
-  artifacts:
-    paths:
-      - ${CI_PROJECT_DIR}/.m2/
+    - /kaniko/executor
+      --context "${CI_PROJECT_DIR}/backend"
+      --dockerfile "${CI_PROJECT_DIR}/backend/Dockerfile"
+      --destination "${CI_REGISTRY_IMAGE}/sausage-backend:$CI_COMMIT_SHA"
+      --build-arg VERSION=$VERSION
+      --cache=true
 
-upload-backend-release:
+#upload-backend-release:
+#  variables:
+#    GIT_STRATEGY: none
+#  stage: release
+#  variables: 
+#    SPRING_FLYWAY_ENABLED: "false"
+  #only:
+  #  changes:
+  #    - backend/**/*
+#  needs:
+#    - build-backend-code-job
+#  script:
+#    - cd backend
+#    - mvn deploy -DskipTests -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository -s settings.xml -Dversion.application=${VERSION}
+
+# 🔹 Тегирование Docker-образа
+release:
   variables:
     GIT_STRATEGY: none
   image:
     name: gcr.io/go-containerregistry/crane:debug
     entrypoint: [ "" ]
-  cache: [ ]
   stage: release
-  variables: 
-    SPRING_FLYWAY_ENABLED: "false"
-  only:
-    changes:
-      - backend/**/*
-  needs:
-    - build-backend-code-job
   before_script:
     - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
-    - cd backend
-    - mvn deploy -DskipTests -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository -s settings.xml -Dversion.application=${VERSION}
     - crane tag $CI_REGISTRY_IMAGE/sausage-backend:$CI_COMMIT_SHA $VERSION
     
-deploy:
+#deploy:
+#  stage: deploy
+#  variables:
+#    CI_DEBUG_TRACE: "true"
+#  before_script:
+    # устанавливаем ssh-agent для удобства аутентификации по ssh
+#    - command -v ssh-agent > /dev/null || ( apt update -y && apt install openssh-client -y )
+#    - eval $(ssh-agent -s)
+    # сохраняем сгенеренный ранее приватный ключ для раннера
+#    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+#    - mkdir -p ~/.ssh   
+#    - chmod 700 ~/.ssh
+#    - ssh-keyscan -H ${DEV_HOST} >> ~/.ssh/known_hosts
+#    - chmod 644 ~/.ssh/known_hosts
+#  script:
+#    # Передаем переменные 
+#    - echo "SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_USERNAME}" >> sausage-store.env
+#    - echo "SPRING_DATASOURCE_PASSWORD=${SPRING_DATASOURCE_PASSWORD}" >> sausage-store.env
+#    - echo "SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}" >> sausage-store.env
+#    - echo "PSQL_USER=${PSQL_USER}" >> sausage-store.env
+#    - echo "PSQL_PASSWORD=${PSQL_PASSWORD}" >> sausage-store.env
+#    - echo "MONGO_USER=${MONGO_USER}" >> sausage-store.env
+#    - echo "MONGO_PASSWORD=${MONGO_PASSWORD}" >> sausage-store.env
+#    - echo "SPRING_DATA_MONGODB_URI=${SPRING_DATA_MONGODB_URI}" >> sausage-store.env
+    # Копируем файл на сервер
+#    - scp sausage-store.env ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/sausage-store.env
+    # Перемещаем файл в нужное место и устанавливаем права
+#    - ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/sausage-store.env /home/${DEV_USER}/sausage-store.env && sudo chown backend:backend /home/${DEV_USER}/sausage-store.env && sudo chmod 600 /home/${DEV_USER}/sausage-store.env"
+    # Запуск скрипта деплоя
+#    - scp ./backend/sausage-store-backend.service ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/sausage-store-backend.service
+#    - ssh ${DEV_USER}@${DEV_HOST} "export "CURRENT_VERSION=${VERSION}"; export "VERSION=${VERSION}"; export "DEV_HOST=${DEV_HOST}";export "NEXUS_REPO_URL=${NEXUS_REPO_URL}"; export "NEXUS_REPO_BACKEND_NAME=${NEXUS_REPO_BACKEND_NAME}"; export "NEXUS_REPO_USER=${NEXUS_REPO_USER}"; export "NEXUS_REPO_PASS=${NEXUS_REPO_PASS}"; setsid /bin/bash -s " < ./backend/deploy.sh
+    # Выполнение миграции базы данных
+#    - cd backend
+#    - mvn clean compile
+#    - mvn dependency:resolve
+#    - mvn flyway:repair
+#    - mvn flyway:migrate -Dflyway.url=jdbc:postgresql://${PSQL_HOST}:${PSQL_PORT}/${PSQL_DBNAME} -Dflyway.user=${PSQL_USER} -Dflyway.password=${PSQL_PASSWORD} -Dflyway.locations=classpath:db/migration
+
+#  environment: # Используем специальную сущность, чтобы в GitLab была ссылка на наше новое развёрнутое приложение
+#    name: review/$CI_COMMIT_REF_NAME
+#    url: http://${DEV_HOST}:8080
+#    auto_stop_in: 1h
+  #rules: # Специальное условие, требующее ручного нажатия для установки на виртуальную машину нового обновления
+  #  - when: manual
+
+# 🔹 Деплой Docker-контейнера на сервер
+deploy-backend:
   stage: deploy
   image: alpine:3.18
-  variables:
-    CI_DEBUG_TRACE: "true"
   before_script:
-    # устанавливаем ssh-agent для удобства аутентификации по ssh
-    - command -v ssh-agent > /dev/null || ( apt update -y && apt install openssh-client -y )
+    - apk add openssh-client bash
     - eval $(ssh-agent -s)
-    # сохраняем сгенеренный ранее приватный ключ для раннера
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
-    - mkdir -p ~/.ssh   
+    - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
-    - ssh-keyscan -H ${DEV_HOST} >> ~/.ssh/known_hosts
+    - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
-    #- envsubst < ./backend/deploy.sh|ssh ${DEV_USER}@${DEV_HOST}  эта хуйня не работает!
   script:
-    # Передаем переменные 
+  # Передаем переменные 
     - echo "SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_USERNAME}" >> sausage-store.env
     - echo "SPRING_DATASOURCE_PASSWORD=${SPRING_DATASOURCE_PASSWORD}" >> sausage-store.env
     - echo "SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}" >> sausage-store.env
@@ -90,23 +141,6 @@ deploy:
     - echo "SPRING_DATA_MONGODB_URI=${SPRING_DATA_MONGODB_URI}" >> sausage-store.env
     # Копируем файл на сервер
     - scp sausage-store.env ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/sausage-store.env
-    # Перемещаем файл в нужное место и устанавливаем права
-    #- ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/sausage-store.env /home/${DEV_USER}/sausage-store.env && sudo chown backend:backend /home/${DEV_USER}/sausage-store.env && sudo chmod 600 /home/${DEV_USER}/sausage-store.env"
-    # Запуск скрипта деплоя
-    #- scp ./backend/sausage-store-backend.service ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/sausage-store-backend.service
-    - ssh ${DEV_USER}@${DEV_HOST} "export "CURRENT_VERSION=${VERSION}"; export "VERSION=${VERSION}"; export "DEV_HOST=${DEV_HOST}";export "NEXUS_REPO_URL=${NEXUS_REPO_URL}"; export "NEXUS_REPO_BACKEND_NAME=${NEXUS_REPO_BACKEND_NAME}"; export "NEXUS_REPO_USER=${NEXUS_REPO_USER}"; export "NEXUS_REPO_PASS=${NEXUS_REPO_PASS}"; setsid /bin/bash -s " < ./backend/deploy.sh
-    # Выполнение миграции базы данных
-    - cd backend
-    - mvn clean compile
-    - mvn dependency:resolve
-    - mvn flyway:repair
-    - mvn flyway:migrate -Dflyway.url=jdbc:postgresql://${PSQL_HOST}:${PSQL_PORT}/${PSQL_DBNAME} -Dflyway.user=${PSQL_USER} -Dflyway.password=${PSQL_PASSWORD} -Dflyway.locations=classpath:db/migration
-
-  environment: # Используем специальную сущность, чтобы в GitLab была ссылка на наше новое развёрнутое приложение
-    name: review/$CI_COMMIT_REF_NAME
-    url: http://${DEV_HOST}:8080
-    auto_stop_in: 1h
-  rules: # Специальное условие, требующее ручного нажатия для установки на виртуальную машину нового обновления
-    - when: manual
-
+    # Запуск деплой-скрипта на сервере
+    - envsubst < ./backend/deploy.sh | ssh ${DEV_USER}@${DEV_HOST}
 
