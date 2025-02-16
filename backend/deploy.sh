@@ -2,8 +2,8 @@
 set -xe
 
 # 🔹 Загружаем переменные из .env файла
-if [ -f /home/${DEPLOY_USER}/sausage-store.env ]; then
-    export $(grep -v '^#' /home/${DEPLOY_USER}/sausage-store.env | xargs)
+if [ -f /home/student/sausage-store.env ]; then
+    export $(grep -v '^#' /home/student/sausage-store.env | xargs)
 fi
 
 # 🔹 Логинимся в Docker Registry

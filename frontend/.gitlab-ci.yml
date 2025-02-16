@@ -58,6 +58,9 @@ upload-frontend-release:
     
 deploy:
   stage: deploy
+  rules:
+    - changes:
+      - frontend/**/*
   variables:
     CI_DEBUG_TRACE: "true"
   before_script:

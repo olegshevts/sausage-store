@@ -13,23 +13,6 @@ stages:
   - release
   - deploy
 
-
-#build-backend-code-job:
-#  stage: build
-#  variables: 
-#    SPRING_FLYWAY_ENABLED: "false"
-  #rules:
-  #  - changes:
-  #     - backend/**/*
-#  script:
-#  - cd backend
-#  - rm -rf ${MAVEN_REPO_PATH}/*
-#  - mvn dependency:purge-local-repository
-#  - mvn package -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository -Dversion.application=${VERSION}
-#  artifacts:
-#    paths:
-#      - ${CI_PROJECT_DIR}/.m2/
-
 # 🔹 Сборка Docker-образа
 build-backend-docker:
   stage: build
@@ -43,21 +26,6 @@ build-backend-docker:
       --destination "${CI_REGISTRY_IMAGE}/sausage-backend:$CI_COMMIT_SHA"
       --build-arg VERSION=$VERSION
       --cache=true
-
-#upload-backend-release:
-#  variables:
-#    GIT_STRATEGY: none
-#  stage: release
-#  variables: 
-#    SPRING_FLYWAY_ENABLED: "false"
-  #only:
-  #  changes:
-  #    - backend/**/*
-#  needs:
-#    - build-backend-code-job
-#  script:
-#    - cd backend
-#    - mvn deploy -DskipTests -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository -s settings.xml -Dversion.application=${VERSION}
 
 # 🔹 Тегирование Docker-образа
 release-backend-docker:
@@ -77,50 +45,6 @@ release-backend-docker:
   script:
     - crane tag $CI_REGISTRY_IMAGE/sausage-backend:$CI_COMMIT_SHA $VERSION
     
-#deploy:
-#  stage: deploy
-#  variables:
-#    CI_DEBUG_TRACE: "true"
-#  before_script:
-    # устанавливаем ssh-agent для удобства аутентификации по ssh
-#    - command -v ssh-agent > /dev/null || ( apt update -y && apt install openssh-client -y )
-#    - eval $(ssh-agent -s)
-    # сохраняем сгенеренный ранее приватный ключ для раннера
-#    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
-#    - mkdir -p ~/.ssh   
-#    - chmod 700 ~/.ssh
-#    - ssh-keyscan -H ${DEV_HOST} >> ~/.ssh/known_hosts
-#    - chmod 644 ~/.ssh/known_hosts
-#  script:
-#    # Передаем переменные 
-#    - echo "SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_USERNAME}" >> sausage-store.env
-#    - echo "SPRING_DATASOURCE_PASSWORD=${SPRING_DATASOURCE_PASSWORD}" >> sausage-store.env
-#    - echo "SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}" >> sausage-store.env
-#    - echo "PSQL_USER=${PSQL_USER}" >> sausage-store.env
-#    - echo "PSQL_PASSWORD=${PSQL_PASSWORD}" >> sausage-store.env
-#    - echo "MONGO_USER=${MONGO_USER}" >> sausage-store.env
-#    - echo "MONGO_PASSWORD=${MONGO_PASSWORD}" >> sausage-store.env
-#    - echo "SPRING_DATA_MONGODB_URI=${SPRING_DATA_MONGODB_URI}" >> sausage-store.env
-    # Копируем файл на сервер
-#    - scp sausage-store.env ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/sausage-store.env
-    # Перемещаем файл в нужное место и устанавливаем права
-#    - ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/sausage-store.env /home/${DEV_USER}/sausage-store.env && sudo chown backend:backend /home/${DEV_USER}/sausage-store.env && sudo chmod 600 /home/${DEV_USER}/sausage-store.env"
-    # Запуск скрипта деплоя
-#    - scp ./backend/sausage-store-backend.service ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/sausage-store-backend.service
-#    - ssh ${DEV_USER}@${DEV_HOST} "export "CURRENT_VERSION=${VERSION}"; export "VERSION=${VERSION}"; export "DEV_HOST=${DEV_HOST}";export "NEXUS_REPO_URL=${NEXUS_REPO_URL}"; export "NEXUS_REPO_BACKEND_NAME=${NEXUS_REPO_BACKEND_NAME}"; export "NEXUS_REPO_USER=${NEXUS_REPO_USER}"; export "NEXUS_REPO_PASS=${NEXUS_REPO_PASS}"; setsid /bin/bash -s " < ./backend/deploy.sh
-    # Выполнение миграции базы данных
-#    - cd backend
-#    - mvn clean compile
-#    - mvn dependency:resolve
-#    - mvn flyway:repair
-#    - mvn flyway:migrate -Dflyway.url=jdbc:postgresql://${PSQL_HOST}:${PSQL_PORT}/${PSQL_DBNAME} -Dflyway.user=${PSQL_USER} -Dflyway.password=${PSQL_PASSWORD} -Dflyway.locations=classpath:db/migration
-
-#  environment: # Используем специальную сущность, чтобы в GitLab была ссылка на наше новое развёрнутое приложение
-#    name: review/$CI_COMMIT_REF_NAME
-#    url: http://${DEV_HOST}:8080
-#    auto_stop_in: 1h
-  #rules: # Специальное условие, требующее ручного нажатия для установки на виртуальную машину нового обновления
-  #  - when: manual
 
 # 🔹 Деплой Docker-контейнера на сервер
 deploy-backend-docker:
@@ -151,6 +75,7 @@ deploy-backend-docker:
     - echo "CI_REGISTRY_USER=${CI_REGISTRY_USER}" >> sausage-store.env
     - echo "CI_REGISTRY_PASSWORD=${CI_REGISTRY_PASSWORD}" >> sausage-store.env
     - echo "CI_REGISTRY=${CI_REGISTRY}" >> sausage-store.env
+    - echo "VERSION=${VERSION}" >> sausage-store.env
     # Копируем файл на сервер
     - scp sausage-store.env ${DEV_USER}@${DEV_HOST}:/tmp/sausage-store.env
     - ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/sausage-store.env /home/${DEV_USER}/sausage-store.env && sudo chown  ${DEV_USER}:${DEV_USER} /home/${DEV_USER}/sausage-store.env"
