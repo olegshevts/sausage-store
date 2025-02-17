@@ -1,6 +1,6 @@
 FROM maven:3.9.3-eclipse-temurin-20-alpine as builder
-#ARG VERSION=${VERSION}
-ARG VERSION
+ARG VERSION=${VERSION}
+#ARG VERSION
 WORKDIR /usr/src/app
 COPY ./src ./src
 COPY *.xml ./
@@ -22,4 +22,4 @@ COPY --chown=jaruser:jaruser \
      --from=builder /usr/src/app/target/sausage-store-${VERSION}.jar ./sausage-store.jar
 EXPOSE 8080
 USER jaruser
-ENTRYPOINT ["java", "-jar", "-Dmyserver.bindPort=8080", "/app/sausage-store.jar"]
+ENTRYPOINT ["dumb-init", "java", "-jar", "-Dmyserver.bindPort=8080", "/app/sausage-store.jar"]
