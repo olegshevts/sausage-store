@@ -43,7 +43,7 @@ upload-frontend-docker:
   script:
     - crane tag $CI_REGISTRY_IMAGE/sausage-frontend:$CI_COMMIT_SHA $VERSION
     
-deploy-docker:
+deploy-frontend-docker:
   stage: deploy
   #rules:
   #  - changes:
