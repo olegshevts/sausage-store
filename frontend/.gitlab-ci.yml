@@ -26,7 +26,7 @@ build-frontend-docker:
     paths:
       - frontend/dist/frontend
 
-upload-frontend-docker:
+release-frontend-docker:
   variables:
     GIT_STRATEGY: none
   image:
@@ -45,6 +45,7 @@ upload-frontend-docker:
     
 deploy-frontend-docker:
   stage: deploy
+  image: alpine:3.18
   #rules:
   #  - changes:
   #    - frontend/**/*
@@ -52,7 +53,7 @@ deploy-frontend-docker:
     CI_DEBUG_TRACE: "true"
   before_script:
     #устанавливаем ssh-agent для удобства аутентификации по ssh
-    - apk add --no-cache openssh-client bash gettext
+    - apk --no-cache openssh-client bash gettext
     - eval $(ssh-agent -s)
     #сохраняем сгенеренный ранее приватный ключ для раннера
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
@@ -80,7 +81,4 @@ deploy-frontend-docker:
     - ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/sausage-frontend.env /home/${DEV_USER}/sausage-frontend.env && sudo chown  ${DEV_USER}:${DEV_USER} /home/${DEV_USER}/sausage-frontend.env"
     - scp ./frontend/default.conf ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/default.conf
     - envsubst < ./frontend/deploy.sh|ssh ${DEV_USER}@${DEV_HOST}
-  environment: # Используем специальную сущность, чтобы можно было в GitLab иметь ссылку наше новое развернутое приложение
-    name: review/$CI_COMMIT_REF_NAME
-    url: http://${DEV_HOST}:80
-    auto_stop_in: 1h
+
