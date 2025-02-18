@@ -30,7 +30,7 @@ sudo docker rm -f sausage-frontend || true
 sudo docker run -d --name sausage-frontend \
      --env-file /home/student/sausage-frontend.env \
      --network=sausage_network \
-     -v "$(pwd)/default.conf:/etc/nginx/conf.d/default.conf" \
+     -v "/home/student/default.conf:/etc/nginx/conf.d/default.conf" \
      -p 80:80 \
      $(echo "$CI_REGISTRY_IMAGE")/sausage-frontend:$(echo "$VERSION")
 
