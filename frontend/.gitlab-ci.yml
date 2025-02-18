@@ -12,8 +12,8 @@ build-frontend-docker:
     name: gcr.io/kaniko-project/executor:v1.9.0-debug
     entrypoint: [""]
   only:
-    - changes:
-        - frontend/**/*
+    changes:
+      - frontend/**/*
   script:
   - echo "test"
   - /kaniko/executor
@@ -34,7 +34,7 @@ release-frontend-docker:
     entrypoint: [ "" ]
   stage: release
   only:
-    - changes:
+    changes:
       - frontend/**/*
   needs:
     - build-frontend-docker
@@ -47,7 +47,7 @@ deploy-frontend-docker:
   stage: deploy
   image: alpine:3.18
   only:
-    - changes:
+    changes:
       - frontend/**/*
   variables:
     CI_DEBUG_TRACE: "true"
