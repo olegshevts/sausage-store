@@ -19,9 +19,9 @@ build-backend-docker:
   image:
     name: gcr.io/kaniko-project/executor:v1.9.0-debug
     entrypoint: [""]
-  only:
-    changes:
-      - backend/**/*
+  #only:
+  #  changes:
+  #    - backend/**/*
   script:
     - echo "test"
     - /kaniko/executor
@@ -37,9 +37,9 @@ release-backend-docker:
     GIT_STRATEGY: none
   needs:
     - build-backend-docker
-  only:
-    changes:
-      - backend/**/*
+  #only:
+  #  changes:
+  #    - backend/**/*
   image:
     name: gcr.io/go-containerregistry/crane:debug
     entrypoint: [ "" ]
@@ -55,9 +55,9 @@ release-backend-docker:
 deploy-backend-docker:
   #needs:
   #  - release-backend-docker
-  only:
-    changes:
-      - backend/**/*
+  #only:
+  #  changes:
+  #    - backend/**/*
   stage: deploy
   image: alpine:3.18
   before_script:
