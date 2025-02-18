@@ -33,3 +33,5 @@ sudo docker run -d --name sausage-backend \
      -p 8080:8080 \
      -e REPORT_PATH=/app/logs \
      $(echo "$CI_REGISTRY_IMAGE")/sausage-backend:$(echo "$VERSION")
+
+#test

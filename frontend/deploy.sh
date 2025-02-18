@@ -29,8 +29,10 @@ sudo docker rm -f sausage-frontend || true
 # 🔹 Запускаем контейнер с переменными из .env. Убрал --rm
 sudo docker run -d --name sausage-frontend \
      --env-file /home/student/sausage-frontend.env \
-     --restart=on-failure:10 \
+
      --network=sausage_network \
      -v "$(pwd)/default.conf:/etc/nginx/conf.d/default.conf" \
      -p 80:80 \
      $(echo "$CI_REGISTRY_IMAGE")/sausage-frontend:$(echo "$VERSION")
+
+#--restart=on-failure:10 \
