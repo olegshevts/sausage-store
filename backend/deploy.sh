@@ -1,14 +1,37 @@
 #! /bin/bash
-#Если свалится одна из команд, рухнет и весь скрипт
 set -xe
-#Перезаливаем дескриптор сервиса на ВМ для деплоя
-sudo cp -rf sausage-store-backend.service /etc/systemd/system/sausage-store-backend.service
-sudo rm -f /home/student/sausage-store.jar||true
-#Переносим артефакт в нужную папку
-curl -u ${NEXUS_REPO_USER}:${NEXUS_REPO_PASS} -o sausage-store.jar ${NEXUS_REPO_URL}/repository/${NEXUS_REPO_BACKEND_NAME}/com/yandex/practicum/devops/sausage-store/${VERSION}/sausage-store-${VERSION}.jar
-sudo cp -rf ./sausage-store.jar /opt/sausage-store/bin/sausage-store.jar
 
-# Инициализируем сервис файл и перезапускам приложение
-sudo systemctl daemon-reload
-sudo systemctl enable sausage-store-backend
-sudo systemctl restart sausage-store-backend
+# Загружаем переменные из файла в окружение
+if [ -f /home/student/sausage-store.env ]; then
+    set -a
+    source /home/student/sausage-store.env
+    set +a
+else
+    echo "Ошибка: файл /home/student/sausage-store.env не найден!"
+    exit 1
+fi
+
+# 🔹 Логинимся в Docker Registry
+sudo docker login -u "${CI_REGISTRY_USER}" -p "${CI_REGISTRY_PASSWORD}" "${CI_REGISTRY}"
+
+# Проверяем, что переменные загружены
+echo "CI_REGISTRY_IMAGE=$CI_REGISTRY_IMAGE"
+echo "VERSION=$VERSION"
+
+# 🔹 Создаём сеть (если её ещё нет)
+if ! docker network inspect sausage_network >/dev/null 2>&1; then
+    sudo docker network create -d bridge sausage_network
+fi
+
+# 🔹 Останавливаем и удаляем старый контейнер (если запущен)
+sudo docker rm -f sausage-backend || true
+
+# 🔹 Запускаем контейнер с переменными из .env. Убрал --rm
+sudo docker run -d --name sausage-backend \
+     --env-file /home/student/sausage-store.env \
+     --network=sausage_network \
+     -p 8080:8080 \
+     -e REPORT_PATH=/app/logs \
+     $(echo "$CI_REGISTRY_IMAGE")/sausage-backend:$(echo "$VERSION")
+
+#test

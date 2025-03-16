@@ -13,11 +13,6 @@ stages:
   - release
   - deploy
 
-#build-code-job:
-#  stage: build
-
-#  script:
-#    - echo "Running job"
 
 frontend:
   stage: module-pipelines
