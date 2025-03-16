@@ -78,7 +78,7 @@ deploy:
     - echo "REPORT_PORT=${REPORT_PORT}" >> sausage-store.env
     - echo "REPORTS_MONGODB_URI=${REPORTS_MONGODB_URI}" >> sausage-store.env
     # Копируем файл на сервер
-    - scp sausage-store.env ${DEV_USER}@${DEV_HOST}:/tmp/sausage-store.envs
+    - scp sausage-store.env ${DEV_USER}@${DEV_HOST}:/tmp/sausage-store.env
     - scp docker-compose.yml ${DEV_USER}@${DEV_HOST}:/tmp/docker-compose.yml
 
     - ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/docker-compose.yml /home/${DEV_USER}/docker-compose.yml && sudo chown  ${DEV_USER}:${DEV_USER} /home/${DEV_USER}/docker-compose.yml"
