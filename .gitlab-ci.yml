@@ -80,9 +80,9 @@ deploy:
     # Копируем файл на сервер
     - scp sausage-store.env ${DEV_USER}@${DEV_HOST}:/tmp/sausage-store.env
     #- scp ./deploy-backend.sh ${DEV_USER}@${DEV_HOST}:/tmp/deploy-backend.sh
-    #- scp ./docker-compose.yml ${DEV_USER}@${DEV_HOST}:/tmp/docker-compose.yml
+    - scp ./docker-compose.yml ${DEV_USER}@${DEV_HOST}:/tmp/docker-compose.yml
 
-    #- ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/docker-compose.yml /home/${DEV_USER}/docker-compose.yml && sudo chown  ${DEV_USER}:${DEV_USER} /home/${DEV_USER}/docker-compose.yml"
+    - ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/docker-compose.yml /home/${DEV_USER}/docker-compose.yml && sudo chown  ${DEV_USER}:${DEV_USER} /home/${DEV_USER}/docker-compose.yml"
     - ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/sausage-store.env /home/${DEV_USER}/sausage-store.env && sudo chown  ${DEV_USER}:${DEV_USER} /home/${DEV_USER}/sausage-store.env"
     #- ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/deploy-backend.sh /home/${DEV_USER}/deploy-backend.sh && sudo chown  ${DEV_USER}:${DEV_USER} /home/${DEV_USER}/deploy-backend.sh"
     #- ssh ${DEV_USER}@${DEV_HOST} "chmod +x /home/${DEV_USER}/deploy-backend.sh"
