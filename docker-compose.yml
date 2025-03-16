@@ -9,7 +9,7 @@ services:
     env_file: 
       - "/home/student/sausage-store.env"
     networks:
-      - sausage-store
+      - sausage_network 
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
       interval: 10s
@@ -25,7 +25,7 @@ services:
       PORT: "${REPORT_PORT}"
       DB: "${REPORTS_MONGODB_URI}"
     networks:
-      - sausage-store
+      - sausage_network 
 
   frontend:
     image: ${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}
@@ -37,10 +37,10 @@ services:
       - backend
       - backend-report
     networks:
-      - sausage-store
+      - sausage_network 
 
 networks:
-  sausage-store:
+  sausage_network:
     driver: bridge
   
 
