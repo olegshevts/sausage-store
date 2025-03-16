@@ -6,6 +6,7 @@ cache:
 include:
   - frontend/.gitlab-ci.yml
   - backend/.gitlab-ci.yml
+  - backend-report/.gitlab-ci.yml
 
 stages:
   - build
@@ -13,6 +14,25 @@ stages:
   - release
   - deploy
 
+backend:
+  stage: module-pipelines
+  trigger:
+    include:
+      - "/backend/.gitlab-ci.yml"
+    strategy: depend
+  only:
+    changes:  # как только происходит изменение в папке backend, запускается дочерний пайплайн, который лежит в этой папке
+      - backend/**/*
+
+backend-report:
+  stage: module-pipelines
+  trigger:
+    include:
+      - "/backend-report/.gitlab-ci.yml"
+    strategy: depend
+  only:
+    changes:
+      - backend-report/**/*
 
 frontend:
   stage: module-pipelines
@@ -24,12 +44,44 @@ frontend:
     changes: # как только происходит изменение в папке frontend, запускается дочерний пайплайн, который лежит в этой папке
       - frontend/**/*
 
-backend:
-  stage: module-pipelines
-  trigger:
-    include:
-      - "/backend/.gitlab-ci.yml"
-    strategy: depend
-  only:
-    changes:  # как только происходит изменение в папке backend, запускается дочерний пайплайн, который лежит в этой папке
-      - backend/**/*
+deploy:
+  stage: deploy
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache openssh-client
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    - ssh-keyscan -H ${DEV_HOST} >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+  script:
+    # Передаем переменные 
+    - echo "SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_USERNAME}" >> sausage-store.env
+    - echo "SPRING_DATASOURCE_PASSWORD=${SPRING_DATASOURCE_PASSWORD}" >> sausage-store.env
+    - echo "SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}" >> sausage-store.env
+    - echo "PSQL_USER=${PSQL_USER}" >> sausage-store.env
+    - echo "PSQL_PASSWORD=${PSQL_PASSWORD}" >> sausage-store.env
+    - echo "MONGO_USER=${MONGO_USER}" >> sausage-store.env
+    - echo "MONGO_PASSWORD=${MONGO_PASSWORD}" >> sausage-store.env
+    - echo "SPRING_DATA_MONGODB_URI=${SPRING_DATA_MONGODB_URI}" >> sausage-store.env
+    - echo "CI_REGISTRY_USER=${CI_REGISTRY_USER}" >> sausage-store.env
+    - echo "CI_REGISTRY_PASSWORD=${CI_REGISTRY_PASSWORD}" >> sausage-store.env
+    - echo "CI_REGISTRY=${CI_REGISTRY}" >> sausage-store.env
+    - echo "VERSION=${VERSION}" >> sausage-store.env
+    - echo "CI_REGISTRY_IMAGE=${CI_REGISTRY_IMAGE}" >> sausage-store.env
+    - echo "REPORT_PORT=${REPORT_PORT}" >> sausage-store.env
+    - echo "REPORTS_MONGODB_URI=${REPORTS_MONGODB_URI}" >> sausage-store.env
+    # Копируем файл на сервер
+    - scp sausage-store.env ${DEV_USER}@${DEV_HOST}:/tmp/sausage-store.env
+    - scp ./deploy-backend.sh ${DEV_USER}@${DEV_HOST}:/tmp/deploy-backend.sh
+
+    - ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/sausage-store.env /home/${DEV_USER}/sausage-store.env && sudo chown  ${DEV_USER}:${DEV_USER} /home/${DEV_USER}/sausage-store.env"
+    - ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/deploy-backend.sh /home/${DEV_USER}/deploy-backend.sh && sudo chown  ${DEV_USER}:${DEV_USER} /home/${DEV_USER}/deploy-backend.sh"
+    - ssh ${DEV_USER}@${DEV_HOST} "chmod +x /home/${DEV_USER}/deploy-backend.sh"
+
+    - ssh ${DEV_USER}@${DEV_HOST} "/home/${DEV_USER}/deploy-backend.sh"
+        
+# Запуск деплой-скрипта на сервере
+#    - envsubst < ./deploy-backend.sh | ssh ${DEV_USER}@${DEV_HOST}
+
+
