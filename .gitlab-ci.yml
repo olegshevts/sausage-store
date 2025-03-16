@@ -78,21 +78,12 @@ deploy:
     - echo "REPORT_PORT=${REPORT_PORT}" >> sausage-store.env
     - echo "REPORTS_MONGODB_URI=${REPORTS_MONGODB_URI}" >> sausage-store.env
     # Копируем файл на сервер
-    - scp sausage-store.env ${DEV_USER}@${DEV_HOST}:/tmp/sausage-store.env
-    #- scp ./deploy-backend.sh ${DEV_USER}@${DEV_HOST}:/tmp/deploy-backend.sh
-    - scp ./docker-compose.yml ${DEV_USER}@${DEV_HOST}:/tmp/docker-compose.yml
+    - scp sausage-store.env ${DEV_USER}@${DEV_HOST}:/tmp/sausage-store.envs
+    - scp docker-compose.yml ${DEV_USER}@${DEV_HOST}:/tmp/docker-compose.yml
 
     - ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/docker-compose.yml /home/${DEV_USER}/docker-compose.yml && sudo chown  ${DEV_USER}:${DEV_USER} /home/${DEV_USER}/docker-compose.yml"
     - ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/sausage-store.env /home/${DEV_USER}/sausage-store.env && sudo chown  ${DEV_USER}:${DEV_USER} /home/${DEV_USER}/sausage-store.env"
-    #- ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/deploy-backend.sh /home/${DEV_USER}/deploy-backend.sh && sudo chown  ${DEV_USER}:${DEV_USER} /home/${DEV_USER}/deploy-backend.sh"
-    #- ssh ${DEV_USER}@${DEV_HOST} "chmod +x /home/${DEV_USER}/deploy-backend.sh"
-    #- ssh ${DEV_USER}@${DEV_HOST} "/home/${DEV_USER}/deploy-backend.sh"
 
-    # Запуск деплой-скрипта на сервере
-    # - envsubst < ./deploy-backend.sh | ssh ${DEV_USER}@${DEV_HOST}
-
-    # Копируем docker-compose.yml на сервер
-    - scp ./docker-compose.yml ${DEV_USER}@${DEV_HOST}:/home/${DEV_USER}/docker-compose.yml
     # Запускаем `docker compose` на удалённой ВМ через Docker Context
     - docker compose -f /home/${DEV_USER}/docker-compose.yml pull
     - docker compose -f /home/${DEV_USER}/docker-compose.yml up -d
