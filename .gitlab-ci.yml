@@ -85,8 +85,8 @@ deploy:
     - ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/sausage-store.env /home/${DEV_USER}/sausage-store.env && sudo chown  ${DEV_USER}:${DEV_USER} /home/${DEV_USER}/sausage-store.env"
 
     # Запускаем `docker compose` на удалённой ВМ через Docker Context
-    - ssh ${DEV_USER}@${DEV_HOST} "docker compose -f /home/${DEV_USER}/docker-compose.yml pull"
-    - ssh ${DEV_USER}@${DEV_HOST} "docker compose -f /home/${DEV_USER}/docker-compose.yml up -d"
+    - ssh ${DEV_USER}@${DEV_HOST} "docker compose --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml pull"
+    - ssh ${DEV_USER}@${DEV_HOST} "docker compose --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml up -d"
 
 
 
