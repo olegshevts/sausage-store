@@ -46,7 +46,9 @@ frontend:
 
 deploy:
   stage: deploy
-  image: alpine:latest
+  image: docker:latest  # Гарантирует, что Docker установлен
+  services:
+    - docker:dind  # Запускает Docker-in-Docker для выполнения команд
   before_script:
     - apk add --no-cache openssh-client
     - eval $(ssh-agent -s)
@@ -55,6 +57,7 @@ deploy:
     - ssh-keyscan -H ${DEV_HOST} >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
     # Создаём Docker context для удалённого Docker-демона
+    - apk add --no-cache docker-cli
     - docker context create remote --docker "host=ssh://${DEV_USER}@${DEV_HOST}" || true
     - docker context use remote
   script:
