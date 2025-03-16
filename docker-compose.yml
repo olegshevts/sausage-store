@@ -10,12 +10,6 @@ services:
       - "/home/student/sausage-store.env"
     networks:
       - sausage_network 
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
-      interval: 10s
-      retries: 3
-      timeout: 5s
-      start_period: 30s
 
   backend-report:
     image: ${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}
