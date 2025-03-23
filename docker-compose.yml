@@ -19,7 +19,7 @@ services:
   backend-report:
     image: ${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}
     container_name: sausage-store-backend-report
-    #restart: always
+    restart: always
     environment:
       PORT: "${REPORT_PORT}"
       DB: "${REPORTS_MONGODB_URI}"
@@ -29,7 +29,7 @@ services:
   frontend:
     image: ${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}
     container_name: sausage-store-frontend
-    #restart: always
+    restart: always
     expose:
       - "80"
     #ports:
