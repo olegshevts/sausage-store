@@ -40,7 +40,7 @@ services:
       - VIRTUAL_PORT=80
     volumes:
       - /var/run/docker.sock:/tmp/docker.sock:ro
-      - ./frontend/nginx.tmpl:/etc/docker-gen/templates/nginx.tmpl:ro 
+      #- ./frontend/nginx.tmpl:/etc/docker-gen/templates/nginx.tmpl:ro 
     ports:
       - "80:80"
     networks:
