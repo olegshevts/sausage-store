@@ -28,8 +28,6 @@ services:
     container_name: sausage-store-frontend
     expose:
       - "80"
-    environment:
-      - VIRTUAL_HOST=std-ext-013-77.praktikum-services.tech
     depends_on:
       - backend
     networks:
@@ -43,7 +41,7 @@ services:
     volumes:
       - /var/run/docker.sock:/tmp/docker.sock:ro
     environment:
-      - DEFAULT_HOST=std-ext-013-77.praktikum-services.tech
+      - DEFAULT_HOST=frontend
     networks:
       - sausage_network   
 
