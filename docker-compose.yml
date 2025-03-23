@@ -9,6 +9,11 @@ services:
       - VIRTUAL_PORT=8080
     expose:
       - "8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
     #Используем expose: 8080 вместо ports: "8080:8080", чтобы не конфликтовать при масштабировании.
     #ports:
     #- "8080:8080"  # 👈 Добавляем проброс порта
