@@ -11,6 +11,6 @@ docker-compose down
 docker-compose pull
 
 # Запускаем новые контейнеры
-docker-compose up -d
+docker-compose up -d --scale web=5 
 
 echo "✅ Deployment успешно завершен!"
