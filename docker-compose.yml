@@ -49,8 +49,10 @@ services:
       - "80:80"
     volumes:
       - /var/run/docker.sock:/tmp/docker.sock:ro
+      - ./nginx.tmpl:/app/nginx.tmpl:ro
     environment:
       - DEFAULT_HOST=sausage-frontend.local
+      - TEMPLATE_FILE=/app/nginx.tmpl
     networks:
       - sausage_network 
 
