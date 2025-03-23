@@ -29,10 +29,12 @@ services:
 
   frontend:
     image: nginxproxy/nginx-proxy:1.5
+    container_name: sausage-store-frontend 
     environment:
       - DEFAULT_HOST=backend
     volumes:
       - /var/run/docker.sock:/tmp/docker.sock:ro
+      - ./frontend/nginx.tmpl:/app/nginx.tmpl:ro
     ports:
       - "80:80"
     networks:
