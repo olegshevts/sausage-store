@@ -3,9 +3,9 @@ version: "3.8"
 services:
   backend:
     image: ${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}
-    container_name: sausage-store-backend
+    #container_name: sausage-store-backend
     environment:
-      - VIRTUAL_HOST=sausage.local
+      - VIRTUAL_HOST=sausage-api.local
     expose:
       - "8080"
     #Используем expose: 8080 вместо ports: "8080:8080", чтобы не конфликтовать при масштабировании.
@@ -35,7 +35,7 @@ services:
     #ports:
     #  - "80:80"
     environment:
-      - VIRTUAL_HOST=sausage.local
+      - VIRTUAL_HOST=sausage-frontend.local
     depends_on:
       - backend
       - backend-report
@@ -50,7 +50,7 @@ services:
     volumes:
       - /var/run/docker.sock:/tmp/docker.sock:ro
     environment:
-      - DEFAULT_HOST=sausage.local
+      - DEFAULT_HOST=sausage-frontend.local
     networks:
       - sausage_network 
 

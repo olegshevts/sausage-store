@@ -88,7 +88,7 @@ deploy:
 
     # Запускаем `docker compose` на удалённой ВМ через Docker Context
     - ssh ${DEV_USER}@${DEV_HOST} "docker compose --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml pull"
-    - ssh ${DEV_USER}@${DEV_HOST} "docker compose --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml up -d --scale web=3 "
+    - ssh ${DEV_USER}@${DEV_HOST} "docker compose --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml up -d --scale backend=3"
 
 
 
