@@ -5,7 +5,8 @@ services:
     image: ${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}
     #container_name: sausage-store-backend
     environment:
-      - VIRTUAL_HOST=sausage-api.local
+      - VIRTUAL_HOST=backend
+      - VIRTUAL_PORT=8080
     expose:
       - "8080"
     #Используем expose: 8080 вместо ports: "8080:8080", чтобы не конфликтовать при масштабировании.
@@ -27,36 +28,16 @@ services:
       - sausage_network 
 
   frontend:
-    image: ${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}
-    container_name: sausage-store-frontend
-    #restart: always
-    expose:
-      - "80"
-    #ports:
-    #  - "80:80"
-    environment:
-      - VIRTUAL_HOST=sausage-frontend.local
-    depends_on:
-      - backend
-      - backend-report
-    networks:
-      - sausage_network 
-
-  loadbalancer:
     image: nginxproxy/nginx-proxy:1.5
-    container_name: sausage-store-loadbalancer
-    ports:
-      - "80:80"
+    environment:
+      - DEFAULT_HOST=backend
     volumes:
       - /var/run/docker.sock:/tmp/docker.sock:ro
-      - ./nginx.tmpl:/app/nginx.tmpl:ro
-    environment:
-      - DEFAULT_HOST=sausage-frontend.local
-      - TEMPLATE_FILE=/app/nginx.tmpl
+    ports:
+      - "80:80"
     networks:
-      - sausage_network 
+      - sausage_network
 
 networks:
   sausage_network:
     driver: bridge
-#test
