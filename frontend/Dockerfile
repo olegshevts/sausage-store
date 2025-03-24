@@ -8,5 +8,4 @@ RUN npm run build
 FROM nginx:stable-alpine3.17-slim
 WORKDIR /app
 COPY --from=builder /usr/src/app/dist/frontend /usr/share/nginx/html
-COPY nginx.tmpl /app/nginx.tmpl
 EXPOSE 80
