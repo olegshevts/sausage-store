@@ -32,7 +32,6 @@ services:
       - /var/run/docker.sock:/tmp/docker.sock:ro
     environment:
       - DEFAULT_HOST=backend
-      - ENABLE_IPV6=true
     networks:
       - sausage_network  
 
