@@ -8,6 +8,6 @@ RUN npm run build
 #FROM nginx:stable-alpine3.17-slim
 FROM nginxproxy/nginx-proxy:1.5
 #WORKDIR /app
-COPY ./nginx.tmpl /app/nginx.tmpl
+COPY ./nginx.tmpl /etc/docker-gen/templates/nginx.tmpl
 COPY --from=builder /usr/src/app/dist/frontend /usr/share/nginx/html
 #EXPOSE 80
