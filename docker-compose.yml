@@ -23,27 +23,20 @@ services:
     networks:
       - sausage_network 
 
-  frontend:
-    image: ${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}
-    container_name: sausage-store-frontend
-    expose:
-      - "80"
-    environment:
-      - VIRTUAL_HOST=frontend
-    depends_on:
-      - backend
-    networks:
-      - sausage_network
-
   nginx-proxy:
-    image: nginxproxy/nginx-proxy:1.5
+    #image: nginxproxy/nginx-proxy:1.5
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
     container_name: sausage-store-nginx-proxy
     ports:
       - "80:80"
     volumes:
       - /var/run/docker.sock:/tmp/docker.sock:ro
+      - ./frontend/nginx.tmpl:/app/nginx.tmpl:ro
     environment:
-      - DEFAULT_HOST=frontend
+      - DEFAULT_HOST=backend
+      - ENABLE_IPV6=true
     networks:
       - sausage_network   
 
