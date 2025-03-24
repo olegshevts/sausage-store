@@ -30,12 +30,11 @@ services:
       - "80:80"
     volumes:
       - /var/run/docker.sock:/tmp/docker.sock:ro
-      - ./frontend/nginx.tmpl:/app/nginx.tmpl:ro
     environment:
       - DEFAULT_HOST=backend
       - ENABLE_IPV6=true
     networks:
-      - sausage_network   
+      - sausage_network  
 
 networks:
   sausage_network:
