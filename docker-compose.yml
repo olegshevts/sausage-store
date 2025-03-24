@@ -24,10 +24,7 @@ services:
       - sausage_network 
 
   nginx-proxy:
-    #image: nginxproxy/nginx-proxy:1.5
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
+    image: ${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}
     container_name: sausage-store-nginx-proxy
     ports:
       - "80:80"
