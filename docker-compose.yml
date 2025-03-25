@@ -26,8 +26,12 @@ services:
   nginx-proxy:
     image: ${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}
     container_name: sausage-store-nginx-proxy
+    restart: always
     ports:
       - "80:80"
+    depends_on:
+      - backend
+      - backend-report
     volumes:
       - /var/run/docker.sock:/tmp/docker.sock:ro
     environment:
