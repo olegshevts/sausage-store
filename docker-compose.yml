@@ -1,10 +1,10 @@
 version: "3.8"
 
 services:
-  backend:
+  backend-blue:
     image: ${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}
     environment:
-      - VIRTUAL_HOST=backend
+      - VIRTUAL_HOST=blue
       - VIRTUAL_PORT=8080
     expose:
       - "8080"
@@ -12,16 +12,39 @@ services:
       - "/home/student/sausage-store.env"
     networks:
       - sausage_network 
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 15s
+
+  backend-green:
+    image: ${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}
+    environment:
+      - VIRTUAL_HOST=green
+      - VIRTUAL_PORT=8080
+    expose:
+      - "8080"
+    env_file: 
+      - "/home/student/sausage-store.env"
+    networks:
+      - sausage_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 15s
 
   backend-report:
     image: ${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}
     container_name: sausage-store-backend-report
-    #restart: always
     environment:
       PORT: "${REPORT_PORT}"
       DB: "${REPORTS_MONGODB_URI}"
     networks:
-      - sausage_network 
+      - sausage_network
 
   nginx-proxy:
     image: ${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}
@@ -30,14 +53,15 @@ services:
     ports:
       - "80:80"
     depends_on:
-      - backend
+      - blue
+      - green
       - backend-report
     volumes:
       - /var/run/docker.sock:/tmp/docker.sock:ro
     environment:
-      - DEFAULT_HOST=backend
+      - DEFAULT_HOST=blue  # начнем с blue как активного
     networks:
-      - sausage_network  
+      - sausage_network
 
 networks:
   sausage_network:
