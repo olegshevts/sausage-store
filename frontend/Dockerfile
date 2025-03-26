@@ -9,5 +9,5 @@ RUN npm run build
 FROM nginxproxy/nginx-proxy:1.5
 WORKDIR /app
 COPY nginx.tmpl ./nginx.tmpl
-COPY --from=builder /usr/src/app/dist/frontend ./frontend
+COPY --from=builder /usr/src/app/dist/frontend/. /usr/share/nginx/html/
 EXPOSE 80

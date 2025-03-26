@@ -2,14 +2,13 @@
 upstream {{ $host }} {
 {{ range $index, $value := $containers }}
     {{ with $address := index $value.Addresses 0 }}
-    server {{ $address.IP }}:{{ $address.Port }};
+    server {{ $value.Hostname }}:{{ $address.Port }};
     {{ end }}
 {{ end }}
 }
 
 server {
   listen 80;
-  server_name {{ $host }};
 
   location / {
     root   /usr/share/nginx/html;
