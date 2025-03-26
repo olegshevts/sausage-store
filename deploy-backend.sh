@@ -16,14 +16,14 @@ echo "🌀 Active backend: $ACTIVE"
 echo "🔄 Deploying new version to: $NEW"
 
 # Pull new image (если нужно)
-docker compose pull backend-$NEW
+docker compose pull --env-file /home/${DEV_USER}/sausage-store.env backend-$NEW
 
 # Stop previous $NEW if running
-docker compose stop backend-$NEW || true
+docker compose stop --env-file /home/${DEV_USER}/sausage-store.env backend-$NEW || true
 docker compose rm -f backend-$NEW || true
 
 # Run the new backend
-docker compose up -d backend-$NEW
+docker compose up -d --env-file /home/${DEV_USER}/sausage-store.env backend-$NEW
 
 # Wait for healthcheck to pass (timeout 60s)
 echo "⏳ Waiting for backend-$NEW to become healthy..."
@@ -47,9 +47,9 @@ fi
 echo "🔁 Switching traffic to backend-$NEW"
 
 # Recreate nginx-proxy to apply label changes
-docker compose stop backend-$OLD
+docker compose stop --env-file /home/${DEV_USER}/sausage-store.env backend-$OLD
 docker compose rm -f backend-$OLD
 
-docker compose up -d nginx-proxy
+docker compose up -d --env-file /home/${DEV_USER}/sausage-store.env  nginx-proxy
 
 echo "✅ Blue-Green deployment complete. Now serving from backend-$NEW."
