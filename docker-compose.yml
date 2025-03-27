@@ -53,8 +53,8 @@ services:
     ports:
       - "80:80"
     depends_on:
-      - blue
-      - green
+      - backend-blue
+      - backend-green
       - backend-report
     volumes:
       - /var/run/docker.sock:/tmp/docker.sock:ro
