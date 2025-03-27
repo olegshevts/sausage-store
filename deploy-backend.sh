@@ -2,11 +2,8 @@
 
 set -e
 
-COMPOSE_FILE="/home/student/docker-compose.yml"
-ENV_FILE="/home/student/sausage-store.env"
-
-# Определяем активный и новый backend
-ACTIVE=$(docker ps --filter "label=role=backend" --filter "label=active=true" --format '{{.Names}}' | head -n1)
+# Определяем активный backend (тот, который сейчас работает — либо blue, либо green)
+ACTIVE=$(docker ps --filter "name=backend-" --format "{{.Names}}" | grep -E 'backend-(blue|green)' | head -n1)
 
 if [[ "$ACTIVE" == *blue* ]]; then
   NEW="green"
@@ -19,54 +16,49 @@ fi
 echo "🌀 Active backend: $ACTIVE"
 echo "🔄 Deploying new version to: $NEW"
 
-# Подтянуть новый образ (если обновился)
-docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" pull backend-$NEW
+# Подтягиваем новый образ (если используется CI_REGISTRY)
+docker compose pull backend-$NEW
 
-# Остановить и удалить старый NEW (на случай повторного запуска)
-docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" stop backend-$NEW || true
-docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" rm -f backend-$NEW || true
+# Останавливаем и удаляем старый backend-$NEW (если существует)
+docker compose stop backend-$NEW || true
+docker compose rm -f backend-$NEW || true
 
-# Запустить новый backend
-docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d backend-$NEW
+# Запускаем новый backend
+docker compose up -d backend-$NEW
 
-# Проверить, что контейнер запустился
-CONTAINER_ID=$(docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" ps -q backend-$NEW)
+# Получаем имя контейнера по имени сервиса
+CONTAINER_ID=$(docker ps --filter "name=backend-$NEW" --format "{{.ID}}" | head -n1)
 
-if [[ -z "$CONTAINER_ID" ]]; then
-  echo "❌ Failed to get container ID for backend-$NEW"
-  docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" ps
+if [ -z "$CONTAINER_ID" ]; then
+  echo "❌ Не найден контейнер backend-$NEW"
   exit 1
 fi
 
-# Ожидание healthcheck
-echo "⏳ Waiting for backend-$NEW to become healthy..."
+# Ждём пока контейнер станет healthy
+echo "⏳ Waiting for $CONTAINER_ID to become healthy..."
 
 for i in {1..30}; do
-  STATUS=$(docker inspect --format='{{.State.Health.Status}}' "$CONTAINER_ID" || echo "none")
-  echo "   ⏱️ Status: $STATUS"
+  STATUS=$(docker inspect --format='{{.State.Health.Status}}' "$CONTAINER_ID" 2>/dev/null || echo "not-found")
   if [ "$STATUS" == "healthy" ]; then
-    echo "✅ backend-$NEW is healthy!"
+    echo "✅ $CONTAINER_ID is healthy!"
     break
   fi
   sleep 2
 done
 
 if [ "$STATUS" != "healthy" ]; then
-  echo "❌ backend-$NEW failed to become healthy. Aborting."
-  docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" logs backend-$NEW
+  echo "❌ $CONTAINER_ID failed to become healthy. Aborting."
+  docker logs "$CONTAINER_ID"
   exit 1
 fi
 
-# Переключить трафик
-echo "🔁 Switching traffic to backend-$NEW"
+# Останавливаем старый backend
+echo "🧹 Stopping old backend: $OLD"
+docker compose stop backend-$OLD || true
+docker compose rm -f backend-$OLD || true
 
-# Остановить старый backend
-docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" stop backend-$OLD || true
-docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" rm -f backend-$OLD || true
+# Перезапускаем nginx-proxy (чтобы применились изменения)
+echo "🔁 Restarting nginx-proxy..."
+docker compose up -d nginx-proxy
 
-# Перезапустить nginx-proxy, чтобы обновились маршруты
-docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d nginx-proxy
-
-echo "🎉 Blue-Green deployment complete. Now serving from backend-$NEW."
-echo "🚀 Deployment finished successfully."
-exit 0
+echo "✅ Blue-Green deployment complete. Now serving from backend-$NEW"
