@@ -37,14 +37,14 @@ services:
       retries: 3
       start_period: 15s
 
-  #backend-report:
-  #  image: ${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}
-  #  container_name: sausage-store-backend-report
-  #  environment:
-  #    PORT: "${REPORT_PORT}"
-  #    DB: "${REPORTS_MONGODB_URI}"
-  #  networks:
-  #    - sausage_network
+  backend-report:
+    image: ${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}
+    container_name: sausage-store-backend-report
+    environment:
+      PORT: "${REPORT_PORT}"
+      DB: "${REPORTS_MONGODB_URI}"
+    networks:
+      - sausage_network
 
   nginx-proxy:
     image: ${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}
@@ -55,7 +55,7 @@ services:
     depends_on:
       - backend-blue
       - backend-green
-      #- backend-report
+      - backend-report
     volumes:
       - /var/run/docker.sock:/tmp/docker.sock:ro
     environment:
