@@ -31,6 +31,7 @@ docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d backend-$NEW --re
 
 # Найдём имя контейнера по сервису
 CONTAINER_ID=$(docker ps --filter "name=backend-$NEW" --format "{{.ID}}" | head -n1)
+echo "DEBUG: CONTAINER_ID=$CONTAINER_ID"
 
 if [ -z "$CONTAINER_ID" ]; then
   echo "❌ Не удалось найти контейнер для backend-$NEW"
@@ -52,7 +53,7 @@ done
 if [ "$STATUS" != "healthy" ]; then
   echo "❌ Контейнер $CONTAINER_ID не стал healthy. Прерываем деплой."
   #docker logs "$CONTAINER_ID"
-  echo "❌ Контейнер $container_id не стал healthy. Прерываем деплой."
+  echo "❌ Контейнер $CONTAINER_ID не стал healthy. Прерываем деплой."
   exit 1
 fi
 
