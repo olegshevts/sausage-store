@@ -2,6 +2,8 @@
 
 set -e
 
+ENV_FILE="--env-file /home/student/sausage-store.env"
+
 ACTIVE=$(docker ps --filter "label=role=backend" --filter "label=active=true" --format '{{.Names}}' | head -n1)
 
 if [[ "$ACTIVE" == *blue* ]]; then
@@ -16,14 +18,14 @@ echo "🌀 Active backend: $ACTIVE"
 echo "🔄 Deploying new version to: $NEW"
 
 # Pull new image (если нужно)
-docker compose pull --env-file /home/${DEV_USER}/sausage-store.env backend-$NEW
+docker compose $ENV_FILE pull backend-$NEW
 
 # Stop previous $NEW if running
-docker compose stop --env-file /home/${DEV_USER}/sausage-store.env backend-$NEW || true
-docker compose rm -f backend-$NEW || true
+docker compose $ENV_FILE stop backend-$NEW || true
+docker compose $ENV_FILE rm -f backend-$NEW || true
 
 # Run the new backend
-docker compose up -d --env-file /home/${DEV_USER}/sausage-store.env backend-$NEW
+docker compose $ENV_FILE up -d backend-$NEW
 
 # Wait for healthcheck to pass (timeout 60s)
 echo "⏳ Waiting for backend-$NEW to become healthy..."
@@ -39,7 +41,7 @@ done
 
 if [ "$STATUS" != "healthy" ]; then
   echo "❌ backend-$NEW failed to become healthy. Aborting."
-  docker compose logs backend-$NEW
+  docker compose $ENV_FILE logs backend-$NEW
   exit 1
 fi
 
@@ -47,9 +49,9 @@ fi
 echo "🔁 Switching traffic to backend-$NEW"
 
 # Recreate nginx-proxy to apply label changes
-docker compose stop --env-file /home/${DEV_USER}/sausage-store.env backend-$OLD
-docker compose rm -f backend-$OLD
+docker compose $ENV_FILE stop backend-$OLD
+docker compose $ENV_FILE rm -f backend-$OLD
 
-docker compose up -d --env-file /home/${DEV_USER}/sausage-store.env  nginx-proxy
+docker compose $ENV_FILE up -d nginx-proxy
 
 echo "✅ Blue-Green deployment complete. Now serving from backend-$NEW."
