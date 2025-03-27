@@ -5,12 +5,10 @@ set -e
 COMPOSE_FILE="/home/student/docker-compose.yml"
 ENV_FILE="/home/student/sausage-store.env"
 
-echo "🔍 Определяем активный backend..."
+# Определяем активный и новый backend
+ACTIVE=$(docker ps --filter "label=role=backend" --filter "label=active=true" --format '{{.Names}}' | head -n1)
 
-# Определяем, какой backend сейчас активен (по DEFAULT_HOST)
-ACTIVE_HOST=$(grep DEFAULT_HOST "$COMPOSE_FILE" | awk -F= '{print $2}' | tr -d '[:space:]')
-
-if [[ "$ACTIVE_HOST" == "blue" ]]; then
+if [[ "$ACTIVE" == *blue* ]]; then
   NEW="green"
   OLD="blue"
 else
@@ -18,24 +16,34 @@ else
   OLD="green"
 fi
 
-echo "🌀 Active backend: $ACTIVE_HOST"
+echo "🌀 Active backend: $ACTIVE"
 echo "🔄 Deploying new version to: $NEW"
 
-# Stop previous $NEW if running
+# Подтянуть новый образ (если обновился)
+docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" pull backend-$NEW
+
+# Остановить и удалить старый NEW (на случай повторного запуска)
 docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" stop backend-$NEW || true
 docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" rm -f backend-$NEW || true
 
-# Pull and run new backend
-docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" pull backend-$NEW
+# Запустить новый backend
 docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d backend-$NEW
 
-# Получаем container ID
+# Проверить, что контейнер запустился
 CONTAINER_ID=$(docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" ps -q backend-$NEW)
 
+if [[ -z "$CONTAINER_ID" ]]; then
+  echo "❌ Failed to get container ID for backend-$NEW"
+  docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" ps
+  exit 1
+fi
+
+# Ожидание healthcheck
 echo "⏳ Waiting for backend-$NEW to become healthy..."
 
 for i in {1..30}; do
-  STATUS=$(docker inspect --format='{{.State.Health.Status}}' "$CONTAINER_ID" 2>/dev/null || echo "none")
+  STATUS=$(docker inspect --format='{{.State.Health.Status}}' "$CONTAINER_ID" || echo "none")
+  echo "   ⏱️ Status: $STATUS"
   if [ "$STATUS" == "healthy" ]; then
     echo "✅ backend-$NEW is healthy!"
     break
@@ -49,16 +57,14 @@ if [ "$STATUS" != "healthy" ]; then
   exit 1
 fi
 
-echo "🧹 Останавливаем старый backend: $OLD"
+# Переключить трафик
+echo "🔁 Switching traffic to backend-$NEW"
+
+# Остановить старый backend
 docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" stop backend-$OLD || true
 docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" rm -f backend-$OLD || true
 
-echo "🔧 Обновляем DEFAULT_HOST на: $NEW"
-
-# Обновляем DEFAULT_HOST в docker-compose.yml
-sed -i "s/DEFAULT_HOST=$OLD/DEFAULT_HOST=$NEW/" "$COMPOSE_FILE"
-
-echo "🔁 Перезапускаем nginx-proxy..."
+# Перезапустить nginx-proxy, чтобы обновились маршруты
 docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d nginx-proxy
 
-echo "✅ Blue-Green Deployment завершён. Активный backend: $NEW"
+echo "🎉 Blue-Green deployment complete. Now serving from backend-$NEW."
