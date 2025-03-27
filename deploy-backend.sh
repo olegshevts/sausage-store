@@ -27,7 +27,7 @@ docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" stop backend-$NEW || tr
 docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" rm -f backend-$NEW || true
 
 # Запустить новый backend
-docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d backend-$NEW
+docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d backend-$NEW --remove-orphans
 
 # Найдём имя контейнера по сервису
 CONTAINER_ID=$(docker ps --filter "name=backend-$NEW" --format "{{.ID}}" | head -n1)
@@ -40,7 +40,7 @@ fi
 # Ждём, пока healthcheck станет healthy
 echo "⏳ Ожидание, пока $CONTAINER_ID станет healthy..."
 
-for i in {1..30}; do
+for i in {1..60}; do
   STATUS=$(docker inspect --format='{{.State.Health.Status}}' "$CONTAINER_ID" 2>/dev/null || echo "not-found")
   if [ "$STATUS" == "healthy" ]; then
     echo "✅ Контейнер $CONTAINER_ID здоров!"
