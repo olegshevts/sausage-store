@@ -3,7 +3,6 @@ version: "3.8"
 services:
   backend-blue:
     image: ${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}
-    container_name: sausage-store-backend-blue
     environment:
       - VIRTUAL_HOST=blue
       - VIRTUAL_PORT=8080
@@ -22,7 +21,6 @@ services:
 
   backend-green:
     image: ${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}
-    container_name: sausage-store-backend-green
     environment:
       - VIRTUAL_HOST=green
       - VIRTUAL_PORT=8080
