@@ -68,3 +68,5 @@ docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" rm -f backend-$OLD || t
 docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d nginx-proxy
 
 echo "🎉 Blue-Green deployment complete. Now serving from backend-$NEW."
+echo "🚀 Deployment finished successfully."
+exit 0
