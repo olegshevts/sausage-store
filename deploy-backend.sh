@@ -40,7 +40,7 @@ fi
 # Ждём, пока healthcheck станет healthy
 echo "⏳ Ожидание, пока $CONTAINER_ID станет healthy..."
 
-for i in {1..60}; do
+for i in {1..30}; do
   STATUS=$(docker inspect --format='{{.State.Health.Status}}' "$CONTAINER_ID" 2>/dev/null || echo "not-found")
   if [ "$STATUS" == "healthy" ]; then
     echo "✅ Контейнер $CONTAINER_ID здоров!"
@@ -51,7 +51,8 @@ done
 
 if [ "$STATUS" != "healthy" ]; then
   echo "❌ Контейнер $CONTAINER_ID не стал healthy. Прерываем деплой."
-  docker logs "$CONTAINER_ID"
+  #docker logs "$CONTAINER_ID"
+  echo "❌ Контейнер $container_id не стал healthy. Прерываем деплой."
   exit 1
 fi
 
