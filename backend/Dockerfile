@@ -9,7 +9,8 @@ RUN wget -O  YandexInternalRootCA.crt https://storage.yandexcloud.net/cloud-cert
 
 
 # шаг релиза
-FROM bellsoft/liberica-runtime-container:jre-17-slim-musl
+#FROM bellsoft/liberica-runtime-container:jre-17-slim-musl
+FROM bellsoft/liberica-runtime-alpine:17.0.10 as runtime
 ARG VERSION=${VERSION}
 WORKDIR /app
 # 🛠 УСТАНОВКА curl
