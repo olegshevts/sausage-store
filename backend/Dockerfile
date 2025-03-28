@@ -9,12 +9,15 @@ RUN wget -O  YandexInternalRootCA.crt https://storage.yandexcloud.net/cloud-cert
 
 
 # шаг релиза
-#FROM bellsoft/liberica-runtime-container:jre-17-slim-musl
-FROM bellsoft/liberica-runtime-alpine:17.0.10 as runtime
+FROM bellsoft/liberica-runtime-container:jre-17-slim-musl
 ARG VERSION=${VERSION}
 WORKDIR /app
-# 🛠 УСТАНОВКА curl
-RUN apk add --no-cache curl
+
+# 🔽 Копируем curl и его зависимости вручную
+COPY --from=builder /usr/bin/curl /usr/bin/curl
+COPY --from=builder /lib/ld-musl-x86_64.so.1 /lib/ld-musl-x86_64.so.1
+COPY --from=builder /lib/libc.musl-x86_64.so.1 /lib/libc.musl-x86_64.so.1
+
 COPY --from=builder /usr/src/app/YandexInternalRootCA.crt .
 RUN keytool -importcert -file YandexInternalRootCA.crt \
     -alias yandex -cacerts -storepass changeit -noprompt \
