@@ -22,7 +22,7 @@ COPY --chown=jaruser:jaruser \
      --from=builder /usr/src/app/target/sausage-store-${VERSION}.jar ./sausage-store.jar
 
 # Добавляем healthcheck
-HEALTHCHECK CMD curl --fail -s http://localhost:8080/actuator/health || exit 1
+#HEALTHCHECK CMD curl --fail -s http://localhost:8080/actuator/health || exit 1
 
 EXPOSE 8080
 USER jaruser
