@@ -137,6 +137,8 @@ deploy:
     #- docker --context remote compose --env-file sausage-store.env -f docker-compose.yml rm -f backend-report || true
     - docker --context remote stop sausage-store-backend-report || true
     - docker --context remote rm -f sausage-store-backend-report || true
+    - docker --context remote stop sausage-store-nginx-proxy || true
+    - docker --context remote rm -f sausage-store-nginx-proxy || true
 
     # Перезапуск nginx-proxy
     - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml up -d nginx-proxy
