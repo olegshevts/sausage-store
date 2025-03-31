@@ -46,55 +46,58 @@ frontend:
 
 deploy:
   stage: deploy
-  image: docker:latest  # Гарантирует, что Docker установлен
+  image: docker:latest
   services:
-    - docker:dind  # Запускает Docker-in-Docker для выполнения команд
+    - docker:dind
   before_script:
     - apk add --no-cache openssh-client
+    - apk add --no-cache docker-cli  # ← оставляем по твоей просьбе
     - eval $(ssh-agent -s)
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
     - mkdir -p ~/.ssh && chmod 700 ~/.ssh
     - ssh-keyscan -H ${DEV_HOST} >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
   script:
-    # Передаем переменные 
-    - echo "SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_USERNAME}" >> sausage-store.env
-    - echo "SPRING_DATASOURCE_PASSWORD=${SPRING_DATASOURCE_PASSWORD}" >> sausage-store.env
-    - echo "SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}" >> sausage-store.env
-    - echo "PSQL_USER=${PSQL_USER}" >> sausage-store.env
-    - echo "PSQL_PASSWORD=${PSQL_PASSWORD}" >> sausage-store.env
-    - echo "MONGO_USER=${MONGO_USER}" >> sausage-store.env
-    - echo "MONGO_PASSWORD=${MONGO_PASSWORD}" >> sausage-store.env
-    - echo "SPRING_DATA_MONGODB_URI=${SPRING_DATA_MONGODB_URI}" >> sausage-store.env
-    - echo "CI_REGISTRY_USER=${CI_REGISTRY_USER}" >> sausage-store.env
-    - echo "CI_REGISTRY_PASSWORD=${CI_REGISTRY_PASSWORD}" >> sausage-store.env
-    - echo "CI_REGISTRY=${CI_REGISTRY}" >> sausage-store.env
-    - echo "VERSION=${VERSION}" >> sausage-store.env
-    - echo "CI_REGISTRY_IMAGE=${CI_REGISTRY_IMAGE}" >> sausage-store.env
-    - echo "REPORT_PORT=${REPORT_PORT}" >> sausage-store.env
-    - echo "REPORTS_MONGODB_URI=${REPORTS_MONGODB_URI}" >> sausage-store.env
-    - echo "REPORT_PATH=reports" >> sausage-store.env
-    - echo "MONGO_HOST=${MONGO_HOST}" >> sausage-store.env
-    - echo "MONGO_DATABASE=${MONGO_DATABASE}" >> sausage-store.env
-    # Копируем файл на сервер
+    # Сохраняем переменные окружения в env-файл
+    - |
+      cat <<EOF > sausage-store.env
+      SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD=${SPRING_DATASOURCE_PASSWORD}
+      SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}
+      PSQL_USER=${PSQL_USER}
+      PSQL_PASSWORD=${PSQL_PASSWORD}
+      MONGO_USER=${MONGO_USER}
+      MONGO_PASSWORD=${MONGO_PASSWORD}
+      SPRING_DATA_MONGODB_URI=${SPRING_DATA_MONGODB_URI}
+      CI_REGISTRY_USER=${CI_REGISTRY_USER}
+      CI_REGISTRY_PASSWORD=${CI_REGISTRY_PASSWORD}
+      CI_REGISTRY=${CI_REGISTRY}
+      VERSION=${VERSION}
+      CI_REGISTRY_IMAGE=${CI_REGISTRY_IMAGE}
+      REPORT_PORT=${REPORT_PORT}
+      REPORTS_MONGODB_URI=${REPORTS_MONGODB_URI}
+      REPORT_PATH=reports
+      MONGO_HOST=${MONGO_HOST}
+      MONGO_DATABASE=${MONGO_DATABASE}
+      EOF
+
+    # Отправляем файлы на сервер
     - scp sausage-store.env ${DEV_USER}@${DEV_HOST}:/tmp/sausage-store.env
     - scp docker-compose.yml ${DEV_USER}@${DEV_HOST}:/tmp/docker-compose.yml
-    - ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/docker-compose.yml /home/${DEV_USER}/docker-compose.yml && sudo chown  ${DEV_USER}:${DEV_USER} /home/${DEV_USER}/docker-compose.yml"
-    - ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/sausage-store.env /home/${DEV_USER}/sausage-store.env && sudo chown  ${DEV_USER}:${DEV_USER} /home/${DEV_USER}/sausage-store.env"
-    # Создаём Docker context для удалённого Docker-демона
-    - apk add --no-cache docker-cli
+    - ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/docker-compose.yml /home/${DEV_USER}/docker-compose.yml && sudo chown ${DEV_USER}:${DEV_USER} /home/${DEV_USER}/docker-compose.yml"
+    - ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/sausage-store.env /home/${DEV_USER}/sausage-store.env && sudo chown ${DEV_USER}:${DEV_USER} /home/${DEV_USER}/sausage-store.env"
+
+    # Создаём docker context
     - docker context create remote --docker "host=ssh://${DEV_USER}@${DEV_HOST}" || true
     - docker context use remote
-    # Авторизуемся в GitLab Container Registry перед `docker compose pull`
-    - ssh ${DEV_USER}@${DEV_HOST} "docker login -u ${CI_REGISTRY_USER} -p ${CI_REGISTRY_PASSWORD} ${CI_REGISTRY}"
-    # Путь к compose и env на сервере
-    - export COMPOSE_FILE="/home/student/docker-compose.yml"
-    - export ENV_FILE="/home/student/sausage-store.env"
 
-    # Определение активного контейнера
+    # Логинимся в GitLab Registry через контекст
+    - docker --context remote login -u "${CI_REGISTRY_USER}" -p "${CI_REGISTRY_PASSWORD}" "${CI_REGISTRY}"
+
+    # Определяем активный backend из переменной окружения DEFAULT_HOST контейнера nginx-proxy
     - |
-      ACTIVE=$(docker ps --filter "label=role=backend" --filter "label=active=true" --format '{{.Names}}' | head -n1)
-      if echo "$ACTIVE" | grep -q blue; then
+      ACTIVE=$(docker --context remote inspect sausage-store-nginx-proxy --format '{{ range .Config.Env }}{{ println . }}{{ end }}' | grep DEFAULT_HOST | cut -d= -f2)
+      if [ "$ACTIVE" == "blue" ]; then
         NEW="green"
         OLD="blue"
       else
@@ -104,20 +107,20 @@ deploy:
       echo "🌀 Active backend: $ACTIVE"
       echo "🔄 Deploying new version to: $NEW"
 
-    # Подтягиваем образы
-    - docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" pull backend-$NEW backend-report nginx-proxy
+    # Обновляем образы
+    - docker compose --context remote --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml pull backend-$NEW backend-report nginx-proxy
 
-    # Перезапускаем backend-$NEW (в случае, если уже запущен)
-    - docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" stop backend-$NEW || true
-    - docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" rm -f backend-$NEW || true
-    - docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d backend-$NEW
+    # Перезапуск backend-$NEW
+    - docker compose --context remote --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml stop backend-$NEW || true
+    - docker compose --context remote --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml rm -f backend-$NEW || true
+    - docker compose --context remote --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml up -d backend-$NEW
 
-    # Ждём, пока контейнер станет healthy
+    # Проверка здоровья нового контейнера
     - |
-      CONTAINER_ID=$(docker ps --filter "name=backend-$NEW" --format "{{.ID}}" | head -n1)
+      CONTAINER_ID=$(docker --context remote ps --filter "name=backend-$NEW" --format "{{.ID}}" | head -n1)
       echo "⏳ Ожидание, пока $CONTAINER_ID станет healthy..."
       for i in $(seq 1 30); do
-        STATUS=$(docker inspect --format='{{.State.Health.Status}}' "$CONTAINER_ID" 2>/dev/null || echo "not-found")
+        STATUS=$(docker --context remote inspect --format='{{.State.Health.Status}}' "$CONTAINER_ID" 2>/dev/null || echo "not-found")
         echo "STATUS: $STATUS"
         if [ "$STATUS" = "healthy" ]; then
           echo "✅ Контейнер $CONTAINER_ID здоров!"
@@ -127,28 +130,21 @@ deploy:
       done
       if [ "$STATUS" != "healthy" ]; then
         echo "❌ Контейнер $CONTAINER_ID не стал healthy. Прерываем деплой."
-        docker logs "$CONTAINER_ID" || true
+        docker --context remote logs "$CONTAINER_ID" || true
         exit 1
       fi
 
-    # Переключение трафика: останавливаем старый backend
-    - docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" stop backend-$OLD || true
-    - docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" rm -f backend-$OLD || true
+    # Остановка старого backend-а
+    - docker compose --context remote --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml stop backend-$OLD || true
+    - docker compose --context remote --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml rm -f backend-$OLD || true
 
-    # Перезапуск nginx-proxy (чтобы обновить маршруты)
-    - docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d nginx-proxy
+    # Перезапуск nginx-proxy
+    - docker compose --context remote --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml up -d nginx-proxy
 
-    # Запуск фронтенда и backend-report (на всякий случай)
-    - docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d backend-report
+    # Страховочный запуск frontend и backend-report
+    - docker compose --context remote --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml up -d backend-report
 
     - echo "🎉 Blue-Green deployment complete. Now serving from backend-$NEW."
 
   only:
     - main
-    
-    #- scp deploy.sh ${DEV_USER}@${DEV_HOST}:/tmp/deploy.sh
-    #- ssh ${DEV_USER}@${DEV_HOST} "chmod +x /tmp/deploy.sh && /tmp/deploy.sh"
-    # Запускаем `docker compose` на удалённой ВМ через Docker Context
-    #- ssh ${DEV_USER}@${DEV_HOST} "docker compose --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml pull"
-    #- ssh ${DEV_USER}@${DEV_HOST} "docker compose --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml up -d --scale backend=2"
-
