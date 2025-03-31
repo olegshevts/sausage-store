@@ -133,13 +133,13 @@ deploy:
     - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml stop backend-$OLD || true
     - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml rm -f backend-$OLD || true
 
-    - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml stop sausage-store-backend-report || true
-    - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml rm -f sausage-store-backend-report || true
+    - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml stop backend-report || true
+    - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml rm -f backend-report || true
 
     # Перезапуск nginx-proxy
-    - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml up -d sausage-store-nginx-proxy
+    - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml up -d nginx-proxy
 
     # Страховочный запуск frontend и backend-report
-    - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml up -d sausage-store-backend-report
+    - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml up -d backend-report
 
     - echo "🎉 Blue-Green deployment complete. Now serving from backend-$NEW."
