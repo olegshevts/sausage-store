@@ -145,6 +145,3 @@ deploy:
     - docker compose --context remote --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml up -d backend-report
 
     - echo "🎉 Blue-Green deployment complete. Now serving from backend-$NEW."
-
-  only:
-    - main
