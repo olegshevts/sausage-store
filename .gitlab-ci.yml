@@ -73,6 +73,7 @@ deploy:
     - echo "VERSION=${VERSION}" >> sausage-store.env
     - echo "CI_REGISTRY_IMAGE=${CI_REGISTRY_IMAGE}" >> sausage-store.env
     - echo "REPORT_PORT=${REPORT_PORT}" >> sausage-store.env
+    - echo "REPORT_PATH=reports" >> sausage-store.env
     - echo "REPORTS_MONGODB_URI=${REPORTS_MONGODB_URI}" >> sausage-store.env
 
     # Отправляем файлы на сервер
