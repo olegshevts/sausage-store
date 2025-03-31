@@ -59,27 +59,21 @@ deploy:
     - chmod 644 ~/.ssh/known_hosts
   script:
     # Сохраняем переменные окружения в env-файл
-    - |
-      cat <<EOF > sausage-store.env
-      SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_USERNAME}
-      SPRING_DATASOURCE_PASSWORD=${SPRING_DATASOURCE_PASSWORD}
-      SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}
-      PSQL_USER=${PSQL_USER}
-      PSQL_PASSWORD=${PSQL_PASSWORD}
-      MONGO_USER=${MONGO_USER}
-      MONGO_PASSWORD=${MONGO_PASSWORD}
-      SPRING_DATA_MONGODB_URI=${SPRING_DATA_MONGODB_URI}
-      CI_REGISTRY_USER=${CI_REGISTRY_USER}
-      CI_REGISTRY_PASSWORD=${CI_REGISTRY_PASSWORD}
-      CI_REGISTRY=${CI_REGISTRY}
-      VERSION=${VERSION}
-      CI_REGISTRY_IMAGE=${CI_REGISTRY_IMAGE}
-      REPORT_PORT=${REPORT_PORT}
-      REPORTS_MONGODB_URI=${REPORTS_MONGODB_URI}
-      REPORT_PATH=reports
-      MONGO_HOST=${MONGO_HOST}
-      MONGO_DATABASE=${MONGO_DATABASE}
-      EOF
+    - echo "SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_USERNAME}" >> sausage-store.env
+    - echo "SPRING_DATASOURCE_PASSWORD=${SPRING_DATASOURCE_PASSWORD}" >> sausage-store.env
+    - echo "SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}" >> sausage-store.env
+    - echo "PSQL_USER=${PSQL_USER}" >> sausage-store.env
+    - echo "PSQL_PASSWORD=${PSQL_PASSWORD}" >> sausage-store.env
+    - echo "MONGO_USER=${MONGO_USER}" >> sausage-store.env
+    - echo "MONGO_PASSWORD=${MONGO_PASSWORD}" >> sausage-store.env
+    - echo "SPRING_DATA_MONGODB_URI=${SPRING_DATA_MONGODB_URI}" >> sausage-store.env
+    - echo "CI_REGISTRY_USER=${CI_REGISTRY_USER}" >> sausage-store.env
+    - echo "CI_REGISTRY_PASSWORD=${CI_REGISTRY_PASSWORD}" >> sausage-store.env
+    - echo "CI_REGISTRY=${CI_REGISTRY}" >> sausage-store.env
+    - echo "VERSION=${VERSION}" >> sausage-store.env
+    - echo "CI_REGISTRY_IMAGE=${CI_REGISTRY_IMAGE}" >> sausage-store.env
+    - echo "REPORT_PORT=${REPORT_PORT}" >> sausage-store.env
+    - echo "REPORTS_MONGODB_URI=${REPORTS_MONGODB_URI}" >> sausage-store.env
 
     # Отправляем файлы на сервер
     #- scp sausage-store.env ${DEV_USER}@${DEV_HOST}:/tmp/sausage-store.env
