@@ -82,10 +82,10 @@ deploy:
       EOF
 
     # Отправляем файлы на сервер
-    - scp sausage-store.env ${DEV_USER}@${DEV_HOST}:/tmp/sausage-store.env
-    - scp docker-compose.yml ${DEV_USER}@${DEV_HOST}:/tmp/docker-compose.yml
-    - ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/docker-compose.yml /home/${DEV_USER}/docker-compose.yml && sudo chown ${DEV_USER}:${DEV_USER} /home/${DEV_USER}/docker-compose.yml"
-    - ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/sausage-store.env /home/${DEV_USER}/sausage-store.env && sudo chown ${DEV_USER}:${DEV_USER} /home/${DEV_USER}/sausage-store.env"
+    #- scp sausage-store.env ${DEV_USER}@${DEV_HOST}:/tmp/sausage-store.env
+    #- scp docker-compose.yml ${DEV_USER}@${DEV_HOST}:/tmp/docker-compose.yml
+    #- ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/docker-compose.yml /home/${DEV_USER}/docker-compose.yml && sudo chown ${DEV_USER}:${DEV_USER} /home/${DEV_USER}/docker-compose.yml"
+    #- ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/sausage-store.env /home/${DEV_USER}/sausage-store.env && sudo chown ${DEV_USER}:${DEV_USER} /home/${DEV_USER}/sausage-store.env"
 
     # Создаём docker context
     - docker context create remote --docker "host=ssh://${DEV_USER}@${DEV_HOST}" || true
@@ -108,12 +108,12 @@ deploy:
       echo "🔄 Deploying new version to: $NEW"
 
     # Обновляем образы
-    - docker --context remote compose --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml pull backend-$NEW backend-report nginx-proxy
+    - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml pull backend-$NEW backend-report nginx-proxy
 
     # Перезапуск backend-$NEW
-    - docker --context remote compose --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml stop backend-$NEW || true
-    - docker --context remote compose --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml rm -f backend-$NEW || true
-    - docker --context remote compose --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml up -d backend-$NEW
+    - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml stop backend-$NEW || true
+    - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml rm -f backend-$NEW || true
+    - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml up -d backend-$NEW
 
     # Проверка здоровья нового контейнера
     - |
@@ -135,13 +135,13 @@ deploy:
       fi
 
     # Остановка старого backend-а
-    - docker --context remote compose --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml stop backend-$OLD || true
-    - docker --context remote compose --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml rm -f backend-$OLD || true
+    - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml stop backend-$OLD || true
+    - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml rm -f backend-$OLD || true
 
     # Перезапуск nginx-proxy
-    - docker --context remote compose --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml up -d nginx-proxy
+    - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml up -d nginx-proxy
 
     # Страховочный запуск frontend и backend-report
-    - docker --context remote compose --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml up -d backend-report
+    - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml up -d backend-report
 
     - echo "🎉 Blue-Green deployment complete. Now serving from backend-$NEW."
