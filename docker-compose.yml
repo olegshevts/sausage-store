@@ -9,7 +9,7 @@ services:
     expose:
       - "8080"
     env_file: 
-      - "/sausage-store.env"
+      - "sausage-store.env"
     #env_file: 
     #  - "/home/student/sausage-store.env"
     networks:
@@ -30,7 +30,7 @@ services:
     expose:
       - "8080"
     env_file: 
-      - "/sausage-store.env"
+      - "sausage-store.env"
     #env_file: 
     #  - "/home/student/sausage-store.env"
     networks:
