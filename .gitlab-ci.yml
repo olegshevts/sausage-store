@@ -108,12 +108,12 @@ deploy:
       echo "🔄 Deploying new version to: $NEW"
 
     # Обновляем образы
-    - docker compose --context remote --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml pull backend-$NEW backend-report nginx-proxy
+    - docker --context remote compose --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml pull backend-$NEW backend-report nginx-proxy
 
     # Перезапуск backend-$NEW
-    - docker compose --context remote --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml stop backend-$NEW || true
-    - docker compose --context remote --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml rm -f backend-$NEW || true
-    - docker compose --context remote --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml up -d backend-$NEW
+    - docker --context remote compose --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml stop backend-$NEW || true
+    - docker --context remote compose --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml rm -f backend-$NEW || true
+    - docker --context remote compose --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml up -d backend-$NEW
 
     # Проверка здоровья нового контейнера
     - |
@@ -135,13 +135,13 @@ deploy:
       fi
 
     # Остановка старого backend-а
-    - docker compose --context remote --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml stop backend-$OLD || true
-    - docker compose --context remote --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml rm -f backend-$OLD || true
+    - docker --context remote compose --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml stop backend-$OLD || true
+    - docker --context remote compose --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml rm -f backend-$OLD || true
 
     # Перезапуск nginx-proxy
-    - docker compose --context remote --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml up -d nginx-proxy
+    - docker --context remote compose --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml up -d nginx-proxy
 
     # Страховочный запуск frontend и backend-report
-    - docker compose --context remote --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml up -d backend-report
+    - docker --context remote compose --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml up -d backend-report
 
     - echo "🎉 Blue-Green deployment complete. Now serving from backend-$NEW."
