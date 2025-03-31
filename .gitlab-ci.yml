@@ -56,10 +56,6 @@ deploy:
     - mkdir -p ~/.ssh && chmod 700 ~/.ssh
     - ssh-keyscan -H ${DEV_HOST} >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
-    # Создаём Docker context для удалённого Docker-демона
-    - apk add --no-cache docker-cli
-    - docker context create remote --docker "host=ssh://${DEV_USER}@${DEV_HOST}" || true
-    - docker context use remote
   script:
     # Передаем переменные 
     - echo "SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_USERNAME}" >> sausage-store.env
@@ -83,18 +79,76 @@ deploy:
     # Копируем файл на сервер
     - scp sausage-store.env ${DEV_USER}@${DEV_HOST}:/tmp/sausage-store.env
     - scp docker-compose.yml ${DEV_USER}@${DEV_HOST}:/tmp/docker-compose.yml
-    # Авторизуемся в GitLab Container Registry перед `docker compose pull`
-    - ssh ${DEV_USER}@${DEV_HOST} "docker login -u ${CI_REGISTRY_USER} -p ${CI_REGISTRY_PASSWORD} ${CI_REGISTRY}"
-
     - ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/docker-compose.yml /home/${DEV_USER}/docker-compose.yml && sudo chown  ${DEV_USER}:${DEV_USER} /home/${DEV_USER}/docker-compose.yml"
     - ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/sausage-store.env /home/${DEV_USER}/sausage-store.env && sudo chown  ${DEV_USER}:${DEV_USER} /home/${DEV_USER}/sausage-store.env"
+    # Создаём Docker context для удалённого Docker-демона
+    - apk add --no-cache docker-cli
+    - docker context create remote --docker "host=ssh://${DEV_USER}@${DEV_HOST}" || true
+    - docker context use remote
+    # Авторизуемся в GitLab Container Registry перед `docker compose pull`
+    - ssh ${DEV_USER}@${DEV_HOST} "docker login -u ${CI_REGISTRY_USER} -p ${CI_REGISTRY_PASSWORD} ${CI_REGISTRY}"
+    # Путь к compose и env на сервере
+    - export COMPOSE_FILE="/home/student/docker-compose.yml"
+    - export ENV_FILE="/home/student/sausage-store.env"
+
+    # Определение активного контейнера
+    - |
+      ACTIVE=$(docker ps --filter "label=role=backend" --filter "label=active=true" --format '{{.Names}}' | head -n1)
+      if echo "$ACTIVE" | grep -q blue; then
+        NEW="green"
+        OLD="blue"
+      else
+        NEW="blue"
+        OLD="green"
+      fi
+      echo "🌀 Active backend: $ACTIVE"
+      echo "🔄 Deploying new version to: $NEW"
+
+    # Подтягиваем образы
+    - docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" pull backend-$NEW backend-report nginx-proxy
+
+    # Перезапускаем backend-$NEW (в случае, если уже запущен)
+    - docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" stop backend-$NEW || true
+    - docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" rm -f backend-$NEW || true
+    - docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d backend-$NEW
+
+    # Ждём, пока контейнер станет healthy
+    - |
+      CONTAINER_ID=$(docker ps --filter "name=backend-$NEW" --format "{{.ID}}" | head -n1)
+      echo "⏳ Ожидание, пока $CONTAINER_ID станет healthy..."
+      for i in $(seq 1 30); do
+        STATUS=$(docker inspect --format='{{.State.Health.Status}}' "$CONTAINER_ID" 2>/dev/null || echo "not-found")
+        echo "STATUS: $STATUS"
+        if [ "$STATUS" = "healthy" ]; then
+          echo "✅ Контейнер $CONTAINER_ID здоров!"
+          break
+        fi
+        sleep 2
+      done
+      if [ "$STATUS" != "healthy" ]; then
+        echo "❌ Контейнер $CONTAINER_ID не стал healthy. Прерываем деплой."
+        docker logs "$CONTAINER_ID" || true
+        exit 1
+      fi
+
+    # Переключение трафика: останавливаем старый backend
+    - docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" stop backend-$OLD || true
+    - docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" rm -f backend-$OLD || true
+
+    # Перезапуск nginx-proxy (чтобы обновить маршруты)
+    - docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d nginx-proxy
+
+    # Запуск фронтенда и backend-report (на всякий случай)
+    - docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d backend-report
+
+    - echo "🎉 Blue-Green deployment complete. Now serving from backend-$NEW."
+
+  only:
+    - main
     
-    - scp deploy-backend.sh ${DEV_USER}@${DEV_HOST}:/tmp/deploy-backend.sh
-    - ssh ${DEV_USER}@${DEV_HOST} "chmod +x /tmp/deploy-backend.sh && /tmp/deploy-backend.sh"
-    
+    #- scp deploy.sh ${DEV_USER}@${DEV_HOST}:/tmp/deploy.sh
+    #- ssh ${DEV_USER}@${DEV_HOST} "chmod +x /tmp/deploy.sh && /tmp/deploy.sh"
     # Запускаем `docker compose` на удалённой ВМ через Docker Context
     #- ssh ${DEV_USER}@${DEV_HOST} "docker compose --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml pull"
     #- ssh ${DEV_USER}@${DEV_HOST} "docker compose --env-file /home/${DEV_USER}/sausage-store.env -f /home/${DEV_USER}/docker-compose.yml up -d --scale backend=2"
-
-
 
