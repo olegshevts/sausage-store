@@ -8,8 +8,8 @@ services:
       - VIRTUAL_PORT=8080
     expose:
       - "8080"
-    env_file: 
-      - "/home/student/sausage-store.env"
+    #env_file: 
+    #  - "/home/student/sausage-store.env"
     networks:
       - sausage_network 
     healthcheck:
@@ -27,8 +27,8 @@ services:
       - VIRTUAL_PORT=8080
     expose:
       - "8080"
-    env_file: 
-      - "/home/student/sausage-store.env"
+    #env_file: 
+    #  - "/home/student/sausage-store.env"
     networks:
       - sausage_network
     healthcheck:
