@@ -14,6 +14,40 @@ stages:
   - release
   - deploy
 
+deploy_k8s:
+  stage: deploy
+  image: bitnami/kubectl:latest
+  environment:
+    name: production
+    url: https://std-ext-013-24.k8s.praktikum-services.tech
+  rules:
+    - changes:
+        - kubernetes/**/*
+  before_script:
+    - mkdir -p ~/.kube
+    - echo "$KUBECONFIG_PROD" > ~/.kube/config
+  script:
+    - echo "Applying backend"
+    - kubectl apply -f kubernetes/backend/secrets.yaml
+    - kubectl apply -f kubernetes/backend/configmap.yaml
+    - kubectl apply -f kubernetes/backend/deployment.yaml
+    - kubectl apply -f kubernetes/backend/service.yaml
+
+    - echo "Applying backend-report"
+    - kubectl apply -f kubernetes/backend-report/secrets.yaml
+    - kubectl apply -f kubernetes/backend-report/configmap.yaml
+    - kubectl apply -f kubernetes/backend-report/deployment.yaml
+
+    - echo "Applying frontend"
+    - kubectl apply -f kubernetes/frontend/secrets.yaml
+    - kubectl apply -f kubernetes/frontend/configmap.yaml
+    - kubectl apply -f kubernetes/frontend/deployment.yaml
+    - kubectl apply -f kubernetes/frontend/service.yaml
+    - kubectl apply -f kubernetes/frontend/ingress.yaml
+
+  after_script:
+    - rm -f ~/.kube/config
+
 backend:
   stage: module-pipelines
   trigger:

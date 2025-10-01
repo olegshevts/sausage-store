@@ -6,8 +6,15 @@ RUN npm install
 RUN npm run build
 
 #FROM nginx:stable-alpine3.17-slim
-FROM nginxproxy/nginx-proxy:1.5
+#FROM nginxproxy/nginx-proxy:1.5
+#WORKDIR /app
+#COPY nginx.tmpl ./nginx.tmpl
+#COPY --from=builder /usr/src/app/dist/frontend/. /usr/share/nginx/html/
+#EXPOSE 80
+
+FROM nginx:latest
 WORKDIR /app
 COPY nginx.tmpl ./nginx.tmpl
 COPY --from=builder /usr/src/app/dist/frontend/. /usr/share/nginx/html/
-EXPOSE 80
+EXPOSE 8080
+
