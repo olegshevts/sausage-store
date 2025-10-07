@@ -10,10 +10,10 @@ spec:
   ingressClassName: "nginx"
   tls:
     - hosts:
-        - "shevtsov-oleg-013.k8s.praktikum-services.tech"
+        - "std-ext-013-24.k8s.praktikum-services.tech"
       secretName: domain-name-secret
   rules:
-    - host: "shevtsov-oleg-013.k8s.praktikum-services.tech"
+    - host: "std-ext-013-24.k8s.praktikum-services.tech"
       http:
         paths:
           - path: /
@@ -22,4 +22,4 @@ spec:
               service:
                 name: frontend
                 port:
-                  number: 8080
+                  number: 80
