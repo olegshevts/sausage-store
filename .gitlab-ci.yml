@@ -31,8 +31,12 @@ deploy_k8s:
     - curl -L -o /usr/local/bin/kubectl "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl"
     - chmod +x /usr/local/bin/kubectl
     - mkdir -p ~/.kube
-    - echo "$KUBECONFIG_PROD" | base64 -d > ~/.kube/config
-    - kubectl config use-context std-ext-013-24@yc-managed-k8s --kubeconfig=~/.kube/config
+    - echo "$KUBECONFIG_PROD" | base64 -d > ~/.kube/kubeconfig.yaml
+    - kubectl config use-context std-ext-013-24@yc-managed-k8s --kubeconfig=~/.kube/kubeconfig.yaml
+    # проверка этого гребаного kubeconfig
+    - echo "=== KUBECONFIG CONTENT ==="
+    - cat ~/.kube/kubeconfig.yaml
+    - echo "=========================="
 
   script:
   # Deploy
