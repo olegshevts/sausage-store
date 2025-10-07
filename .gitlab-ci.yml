@@ -52,7 +52,7 @@ deploy_k8s:
     - kubectl rollout status deploy/frontend -n ${K8S_NAMESPACE} --timeout=180s
 
   after_script:
-    - shred -u ~/.kube/config  rm -f ~/.kube/config
+    - shred -u ~/.kube/config || rm -f ~/.kube/config
 
 backend:
   stage: module-pipelines
