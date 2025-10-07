@@ -1,4 +1,4 @@
-# frontend/ingress.yaml>
+# frontend/ingress.yaml>>
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
