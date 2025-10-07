@@ -32,7 +32,8 @@ deploy_k8s:
     - chmod +x /usr/local/bin/kubectl
     - mkdir -p ~/.kube
     - echo "$KUBECONFIG_PROD" | base64 -d > ~/.kube/config
-    - kubectl config current-context
+    - kubectl config get-context
+    - kubectl config use-context std-ext-013-24@yc-managed-k8s
 
   script:
   # Deploy
