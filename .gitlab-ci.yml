@@ -41,21 +41,23 @@ deploy_k8s:
     - kubectl config get-contexts --kubeconfig=/root/.kube/kubeconfig.yaml
 
   script:
-  # Deploy
-    - echo "Deploying backend..."
-    - envsubst < kubernetes/backend/deployment.yaml | kubectl apply -n ${K8S_NAMESPACE} -f -
-    - envsubst < kubernetes/backend/service.yaml | kubectl apply -n ${K8S_NAMESPACE} -f -
-    - kubectl rollout status deploy/backend -n ${K8S_NAMESPACE} --timeout=180s
+  # Deploy backend
+  - echo "Deploying backend..."
+  - envsubst < kubernetes/backend/deployment.yaml | kubectl apply -f -
+  - envsubst < kubernetes/backend/service.yaml | kubectl apply -f -
+  - kubectl rollout status deploy/backend --timeout=180s
 
-    - echo "Deploying backend-report..."
-    - envsubst < kubernetes/backend-report/deployment.yaml | kubectl apply -n ${K8S_NAMESPACE} -f -
-    - kubectl rollout status deploy/backend-report -n ${K8S_NAMESPACE} --timeout=180s
+  # Deploy backend-report
+  - echo "Deploying backend-report..."
+  - envsubst < kubernetes/backend-report/deployment.yaml | kubectl apply -f -
+  - kubectl rollout status deploy/backend-report --timeout=180s
 
-    - echo "Deploying frontend..."
-    - envsubst < kubernetes/frontend/deployment.yaml | kubectl apply -n ${K8S_NAMESPACE} -f -
-    - envsubst < kubernetes/frontend/service.yaml | kubectl apply -n ${K8S_NAMESPACE} -f -
-    - envsubst < kubernetes/frontend/ingress.yaml | kubectl apply -n ${K8S_NAMESPACE} -f -
-    - kubectl rollout status deploy/frontend -n ${K8S_NAMESPACE} --timeout=180s
+  # Deploy frontend
+  - echo "Deploying frontend..."
+  - envsubst < kubernetes/frontend/deployment.yaml | kubectl apply -f -
+  - envsubst < kubernetes/frontend/service.yaml | kubectl apply -f -
+  - envsubst < kubernetes/frontend/ingress.yaml | kubectl apply -f -
+  - kubectl rollout status deploy/frontend --timeout=180s
 
   after_script:
     - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
