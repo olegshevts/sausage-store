@@ -32,11 +32,12 @@ deploy_k8s:
     - chmod +x /usr/local/bin/kubectl
     - mkdir -p ~/.kube
     - echo "$KUBECONFIG_PROD" | base64 -d > ~/.kube/kubeconfig.yaml
-    - kubectl config use-context std-ext-013-24@yc-managed-k8s --kubeconfig=~/.kube/kubeconfig.yaml
     # проверка этого гребаного kubeconfig
     - echo "=== KUBECONFIG CONTENT ==="
     - cat ~/.kube/kubeconfig.yaml
     - echo "=========================="
+    - kubectl config use-context std-ext-013-24@yc-managed-k8s --kubeconfig=~/.kube/kubeconfig.yaml
+
 
   script:
   # Deploy
@@ -56,7 +57,7 @@ deploy_k8s:
     - kubectl rollout status deploy/frontend -n ${K8S_NAMESPACE} --timeout=180s
 
   after_script:
-    - shred -u ~/.kube/config || rm -f ~/.kube/config
+    - shred -u ~/.kube/kubeconfig.yaml || rm -f ~/.kube/kubeconfig.yaml
 
 backend:
   stage: module-pipelines
