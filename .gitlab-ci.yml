@@ -33,12 +33,13 @@ deploy_k8s:
     - cp kubectl /usr/local/bin/ 
     - mkdir -p /root/.kube/
     - echo "$KUBECONFIG_PROD" > /root/.kube/kubeconfig.yaml
+    - export KUBECONFIG=/root/.kube/kubeconfig.yaml
     # проверка этого гребаного kubeconfig
-    - echo "=== KUBECONFIG CONTENT ==="
-    - cat /root/.kube/kubeconfig.yaml
-    - echo "=========================="
+    #- echo "=== KUBECONFIG CONTENT ==="
+    #- cat /root/.kube/kubeconfig.yaml
+    #- echo "=========================="
     ###
-    - export KUBERNETES_SERVICE_HOST=""
+    - unset KUBERNETES_SERVICE_HOST
     - kubectl config use-context std-ext-013-24@yc-managed-k8s --kubeconfig=/root/.kube/kubeconfig.yaml
     - kubectl config set-context --current --namespace=std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml
     - kubectl config get-contexts --kubeconfig=/root/.kube/kubeconfig.yaml
