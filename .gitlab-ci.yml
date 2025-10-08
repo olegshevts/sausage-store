@@ -56,6 +56,15 @@ deploy_k8s:
     - echo "Frontend Image ${IMAGE_FRONTEND}"
   script:
   # Deploy backend
+  - echo "Ensuring docker-config-secret exists..."
+  - |
+    kubectl get secret docker-config-secret -n std-ext-013-24 >/dev/null 2>&1 || \
+    kubectl create secret docker-registry docker-config-secret \
+      --docker-server=gitlab.praktikum-services.ru:5050 \
+      --docker-username=$CI_REGISTRY_USER \
+      --docker-password=$CI_REGISTRY_PASSWORD \
+      --docker-email=$GITLAB_USER_EMAIL \
+      -n std-ext-013-24
   - echo "Deploying backend..."
   - envsubst < kubernetes/backend/deployment.yaml | kubectl apply -f -
   - envsubst < kubernetes/backend/service.yaml | kubectl apply -f -
