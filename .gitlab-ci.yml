@@ -53,7 +53,7 @@ deploy_k8s:
   # Deploy backend
   - echo "Deploying backend..."
   - kubectl apply -f kubernetes/backend/deployment.yaml
-  - kubectl apply -f kubernetes/backend/service.yam
+  - kubectl apply -f kubernetes/backend/service.yaml
   - kubectl rollout status deploy/backend --timeout=180s
 
   # Deploy backend-report
