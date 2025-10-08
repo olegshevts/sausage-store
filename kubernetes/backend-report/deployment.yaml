@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
         - name: backend-report
-          image: "${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}"
+          image: "${IMAGE_BACKEND_REPORT}"
           imagePullPolicy: IfNotPresent
           ports:
             - name: backend-report

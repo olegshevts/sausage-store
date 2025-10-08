@@ -1,3 +1,6 @@
+variables:
+  VERSION: 1.0.${CI_PIPELINE_ID}
+
 cache:
   paths:
     - ${CI_PROJECT_DIR}/.m2/repository # для хранения зависимостей бэкенда
@@ -48,12 +51,15 @@ deploy_k8s:
     - kubectl auth whoami || echo "no auth"
     - echo "USING CONFIG FROM:"
     - kubectl config view --minify --output 'jsonpath={..user}' --kubeconfig=/root/.kube/kubeconfig.yaml
-
+    ###
+    - export IMAGE_BACKEND="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}"
+    - export IMAGE_BACKEND_REPORT="${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}"
+    - export IMAGE_FRONTEND="${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}"
   script:
   # Deploy backend
   - echo "Deploying backend..."
-  - kubectl apply -f kubernetes/backend/deployment.yaml
-  - kubectl apply -f kubernetes/backend/service.yaml
+  - envsubst < kubernetes/backend/deployment.yaml | kubectl apply -f -
+  - envsubst < kubernetes/backend/service.yaml | kubectl apply -f -
   - echo "Checking backend pods status..."
   - kubectl get pods -l app=backend -o wide
   - kubectl describe pod -l app=backend
@@ -61,14 +67,14 @@ deploy_k8s:
 
   # Deploy backend-report
   - echo "Deploying backend-report..."
-  - kubectl apply -f kubernetes/backend-report/deployment.yaml
+  - envsubst < kubernetes/backend-report/deployment.yaml | kubectl apply -f -
   - kubectl rollout status deploy/backend-report --timeout=180s
 
   # Deploy frontend
   - echo "Deploying frontend..."
-  - kubectl apply -f kubernetes/frontend/deployment.yaml
-  - kubectl apply -f kubernetes/frontend/service.yaml
-  - kubectl apply -f kubernetes/frontend/ingress.yaml
+  - envsubst < kubernetes/frontend/deployment.yaml | kubectl apply -f -
+  - envsubst < kubernetes/frontend/service.yaml | kubectl apply -f -
+  - envsubst < kubernetes/frontend/ingress.yaml | kubectl apply -f -
   - kubectl rollout status deploy/frontend --timeout=180s
 
   after_script:
