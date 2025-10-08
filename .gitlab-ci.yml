@@ -23,9 +23,9 @@ deploy_k8s:
   environment:
     name: production
     url: https://std-ext-013-24.k8s.praktikum-services.tech
-  rules:
-    - changes:
-        - kubernetes/**/*
+  #rules:
+  #  - changes:
+  #      - kubernetes/**/*
   before_script:
     - apk add --no-cache curl ca-certificates bash gettext
     - curl -L -o /usr/local/bin/kubectl "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl"
@@ -43,20 +43,20 @@ deploy_k8s:
   script:
   # Deploy backend
   - echo "Deploying backend..."
-  - envsubst < kubernetes/backend/deployment.yaml | kubectl apply -f -
-  - envsubst < kubernetes/backend/service.yaml | kubectl apply -f -
+  - kubectl apply -f kubernetes/backend/deployment.yaml
+  - kubectl apply -f kubernetes/backend/service.yam
   - kubectl rollout status deploy/backend --timeout=180s
 
   # Deploy backend-report
   - echo "Deploying backend-report..."
-  - envsubst < kubernetes/backend-report/deployment.yaml | kubectl apply -f -
+  - kubectl apply -f kubernetes/backend-report/deployment.yaml
   - kubectl rollout status deploy/backend-report --timeout=180s
 
   # Deploy frontend
   - echo "Deploying frontend..."
-  - envsubst < kubernetes/frontend/deployment.yaml | kubectl apply -f -
-  - envsubst < kubernetes/frontend/service.yaml | kubectl apply -f -
-  - envsubst < kubernetes/frontend/ingress.yaml | kubectl apply -f -
+  - kubectl apply -f kubernetes/frontend/deployment.yaml
+  - kubectl apply -f kubernetes/frontend/service.yaml
+  - kubectl apply -f kubernetes/frontend/ingress.yaml
   - kubectl rollout status deploy/frontend --timeout=180s
 
   after_script:
