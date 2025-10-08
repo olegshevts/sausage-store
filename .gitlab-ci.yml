@@ -37,10 +37,6 @@ deploy_k8s:
     - mkdir -p /root/.kube/
     - echo "$KUBECONFIG_PROD" > /root/.kube/kubeconfig.yaml
     - export KUBECONFIG=/root/.kube/kubeconfig.yaml
-    # проверка этого гребаного kubeconfig
-    #- echo "=== KUBECONFIG CONTENT ==="
-    #- cat /root/.kube/kubeconfig.yaml
-    #- echo "=========================="
     ###
     - unset KUBERNETES_SERVICE_HOST
     - kubectl config use-context std-ext-013-24@yc-managed-k8s --kubeconfig=/root/.kube/kubeconfig.yaml
@@ -53,11 +49,11 @@ deploy_k8s:
     - kubectl config view --minify --output 'jsonpath={..user}' --kubeconfig=/root/.kube/kubeconfig.yaml
     ###
     - export IMAGE_BACKEND="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}"
-    - echo "Backend Image: ${IMAGE_BACKEND}"
+    - echo "Backend Image ${IMAGE_BACKEND}"
     - export IMAGE_BACKEND_REPORT="${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}"
-    - echo "Backend-report Image: ${IMAGE_BACKEND_REPORT}"
+    - echo "Backend-report Image ${IMAGE_BACKEND_REPORT}"
     - export IMAGE_FRONTEND="${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}"
-    - echo "Frontend Image: ${IMAGE_FRONTEND}"
+    - echo "Frontend Image ${IMAGE_FRONTEND}"
   script:
   # Deploy backend
   - echo "Deploying backend..."
