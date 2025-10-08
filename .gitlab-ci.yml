@@ -54,6 +54,9 @@ deploy_k8s:
   - echo "Deploying backend..."
   - kubectl apply -f kubernetes/backend/deployment.yaml
   - kubectl apply -f kubernetes/backend/service.yaml
+  - echo "Checking backend pods status..."
+  - kubectl get pods -l app=backend -o wide
+  - kubectl describe pod -l app=backend
   - kubectl rollout status deploy/backend --timeout=180s
 
   # Deploy backend-report

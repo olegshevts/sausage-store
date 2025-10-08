@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: nginx
-          image: "${CI_REGISTRY_IMAGE}/sausage-frontend:latest"
+          image: "${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}"
           imagePullPolicy: IfNotPresent
           env:
           - name: DB_HOST
