@@ -59,10 +59,11 @@ deploy_k8s:
   - echo "Deploying backend..."
   - envsubst < kubernetes/backend/deployment.yaml | kubectl apply -f -
   - envsubst < kubernetes/backend/service.yaml | kubectl apply -f -
-  - echo "Checking backend pods status..."
-  - kubectl get pods -l app=backend -o wide
-  - kubectl describe pod -l app=backend
   - kubectl rollout status deploy/backend --timeout=180s
+  # Debug
+  - echo "=== Debugging backend pods ==="
+  - kubectl get pods -l app=backend -n std-ext-013-24 -o wide
+  - kubectl describe pods -l app=backend -n std-ext-013-24 | tail -n 30
 
   # Deploy backend-report
   - echo "Deploying backend-report..."

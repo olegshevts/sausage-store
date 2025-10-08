@@ -24,14 +24,6 @@ spec:
           ports:
             - name: backend
               containerPort: 8080
-          #env:
-          #  - name: VAULT_HOST
-          #    value: "<student vault host>"
-          #  - name: VAULT_TOKEN
-          #    valueFrom:
-          #      secretKeyRef:
-          #        name: vault
-          #        key: vault_token
           livenessProbe:
             httpGet:
               path: /actuator/health
