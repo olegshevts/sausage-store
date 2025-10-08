@@ -36,9 +36,12 @@ deploy_k8s:
     - echo "=== KUBECONFIG CONTENT ==="
     - cat /root/.kube/kubeconfig.yaml
     - echo "=========================="
+    ###
+    - export KUBERNETES_SERVICE_HOST=""
     - kubectl config use-context std-ext-013-24@yc-managed-k8s --kubeconfig=/root/.kube/kubeconfig.yaml
-    - kubectl config set-context --current --kubeconfig=/root/.kube/kubeconfig.yaml
+    - kubectl config set-context --current --namespace=std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml
     - kubectl config get-contexts --kubeconfig=/root/.kube/kubeconfig.yaml
+    ###
     - echo "WHOAMI:"
     - kubectl auth whoami || echo "no auth"
     - echo "USING CONFIG FROM:"
