@@ -48,11 +48,11 @@ deploy_k8s:
     - echo "USING CONFIG FROM:"
     - kubectl config view --minify --output 'jsonpath={..user}' --kubeconfig=/root/.kube/kubeconfig.yaml
     ###
-    - export IMAGE_BACKEND="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}"
+    - export IMAGE_BACKEND="${CI_REGISTRY_IMAGE}/sausage-backend:${CI_COMMIT_SHA}"
     - echo "Backend Image ${IMAGE_BACKEND}"
-    - export IMAGE_BACKEND_REPORT="${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}"
+    - export IMAGE_BACKEND_REPORT="${CI_REGISTRY_IMAGE}/sausage-backend-report:${$CI_COMMIT_SHA}"
     - echo "Backend-report Image ${IMAGE_BACKEND_REPORT}"
-    - export IMAGE_FRONTEND="${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}"
+    - export IMAGE_FRONTEND="${CI_REGISTRY_IMAGE}/sausage-frontend:${$CI_COMMIT_SHA}"
     - echo "Frontend Image ${IMAGE_FRONTEND}"
   script:
   # Deploy backend
