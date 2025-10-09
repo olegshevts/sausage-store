@@ -62,14 +62,17 @@ deploy_k8s:
     # Deploy 
     - echo "Ensuring docker-config-secret exists..."
     - |
-      kubectl get secret docker-config-secret -n std-ext-013-24 --ignore-not-found
-      kubectl create secret docker-registry docker-config-secret \
-        --docker-server=gitlab.praktikum-services.ru:5050 \
-        --docker-username=$CI_REGISTRY_USER \
-        --docker-password=$CI_REGISTRY_PASSWORD \
-        --docker-email=$GITLAB_USER_EMAIL \
-        -n std-ext-013-24
-      kubectl get secret docker-config-secret -n std-ext-013-24
+      if ! kubectl get secret docker-config-secret -n std-ext-013-24 >/dev/null 2>&1; then
+        echo "Creating docker-config-secret..."
+        kubectl create secret docker-registry docker-config-secret \
+          --docker-server=gitlab.praktikum-services.ru:5050 \
+          --docker-username=$CI_REGISTRY_USER \
+          --docker-password=$CI_REGISTRY_PASSWORD \
+          --docker-email=$GITLAB_USER_EMAIL \
+          -n std-ext-013-24
+      else
+        echo "docker-config-secret already exists, skipping creation."
+      fi
 
     #- echo "Deploying backend..."
     #- envsubst < kubernetes/backend/deployment.yaml | kubectl apply -f -
