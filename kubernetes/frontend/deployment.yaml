@@ -19,12 +19,6 @@ spec:
         - name: nginx
           image: "${IMAGE_FRONTEND}"
           imagePullPolicy: IfNotPresent
-          env:
-          - name: frontend
-            valueFrom:
-              secretKeyRef:
-                name: nginx
-                key: host
           ports:
             - containerPort: 80
           resources:
