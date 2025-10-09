@@ -19,9 +19,9 @@ stages:
 
 deploy_k8s:
   stage: deploy
-  needs:
-    - build-backend-docker 
-    - build-frontend-docker
+  #needs:
+  #  - build-backend-docker 
+  #  - build-frontend-docker
   image: alpine:3.20
   variables:
     KUBECTL_VERSION: "v1.28.3"
