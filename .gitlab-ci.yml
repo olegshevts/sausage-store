@@ -19,6 +19,10 @@ stages:
 
 deploy_k8s:
   stage: deploy
+  needs:
+    - build-backend-docker 
+    - build-frontend-docker
+    - build-backend-report-docker 
   image: alpine:3.20
   variables:
     KUBECTL_VERSION: "v1.28.3"
@@ -48,11 +52,11 @@ deploy_k8s:
     - echo "USING CONFIG FROM:"
     - kubectl config view --minify --output 'jsonpath={..user}' --kubeconfig=/root/.kube/kubeconfig.yaml
     ###
-    - export IMAGE_BACKEND="${CI_REGISTRY_IMAGE}/sausage-backend:${CI_COMMIT_SHA}"
+    - export IMAGE_BACKEND="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}"
     - echo "Backend Image ${IMAGE_BACKEND}"
-    - export IMAGE_BACKEND_REPORT="${CI_REGISTRY_IMAGE}/sausage-backend-report:${CI_COMMIT_SHA}"
+    - export IMAGE_BACKEND_REPORT="${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}"
     - echo "Backend-report Image ${IMAGE_BACKEND_REPORT}"
-    - export IMAGE_FRONTEND="${CI_REGISTRY_IMAGE}/sausage-frontend:${CI_COMMIT_SHA}"
+    - export IMAGE_FRONTEND="${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}"
     - echo "Frontend Image ${IMAGE_FRONTEND}"
   script:
   # Deploy backend
