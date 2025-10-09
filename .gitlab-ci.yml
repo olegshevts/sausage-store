@@ -59,7 +59,7 @@ deploy_k8s:
     - export IMAGE_FRONTEND="${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}"
     - echo "Frontend Image ${IMAGE_FRONTEND}"
   script:
-  # Deploy backend
+    # Deploy backend
     - echo "Ensuring docker-config-secret exists..."
     - |
       kubectl get secret docker-config-secret -n std-ext-013-24 >/dev/null 2>&1 || \
@@ -72,7 +72,7 @@ deploy_k8s:
   
     #- echo "Deploying backend..."
     #- envsubst < kubernetes/backend/deployment.yaml | kubectl apply -f -
-   #- envsubst < kubernetes/backend/service.yaml | kubectl apply -f -
+    #- envsubst < kubernetes/backend/service.yaml | kubectl apply -f -
     #- kubectl rollout status deploy/backend --timeout=180s || true
   
     # Debug
