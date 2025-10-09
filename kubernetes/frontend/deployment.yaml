@@ -25,11 +25,6 @@ spec:
               secretKeyRef:
                 name: nginx
                 key: host
-          volumeMounts:
-            - name: nginx-config-volume
-              mountPath: /etc/nginx/nginx.conf
-              subPath: nginx.conf
-              readOnly: true
           ports:
             - containerPort: 80
           resources:
@@ -39,10 +34,3 @@ spec:
             limits:
               memory: "128Mi"
               cpu: "200m"
-      volumes:
-        - name: nginx-config-volume
-          configMap:
-            name: nginx-conf
-            items:
-              - key: nginx.conf
-                path: nginx.conf
