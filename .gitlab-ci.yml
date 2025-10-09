@@ -20,11 +20,12 @@ stages:
 deploy_k8s:
   stage: deploy
   needs:
-    - build-backend-docker
+    - build-backend-docker 
     - build-frontend-docker
   image: alpine:3.20
   variables:
     KUBECTL_VERSION: "v1.28.3"
+    K8S_NAMESPACE: "default"
   environment:
     name: production
     url: https://std-ext-013-24.k8s.praktikum-services.tech
@@ -34,28 +35,33 @@ deploy_k8s:
   before_script:
     # 1. Устанавливаем curl и kubectl
     - apk add --no-cache curl ca-certificates bash gettext
-    - curl -L -o /usr/local/bin/kubectl "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl"
-    - chmod +x /usr/local/bin/kubectl
+    - curl -LO https://storage.googleapis.com/kubernetes-release/release/`curl -s https://storage.googleapis.com/kubernetes-release/release/stable.txt`/bin/linux/amd64/kubectl
+    - chmod +x kubectl 
+    - cp kubectl /usr/local/bin/ 
     # 2. Настраиваем kubeconfig
-    - mkdir -p /root/.kube
+    - mkdir -p /root/.kube/
     - echo "$KUBECONFIG_PROD" > /root/.kube/kubeconfig.yaml
     - export KUBECONFIG=/root/.kube/kubeconfig.yaml
     - unset KUBERNETES_SERVICE_HOST
-    # 3. Проверяем подключение
+    # 3. Проверяем подключение к кластеру
+    - echo "=== Checking cluster access ==="
     - kubectl config use-context std-ext-013-24@yc-managed-k8s --kubeconfig=/root/.kube/kubeconfig.yaml
     - kubectl config set-context --current --namespace=std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml
-    - kubectl get nodes -o wide
-    # 4. Подставляем версии образов
+    - kubectl config get-contexts --kubeconfig=/root/.kube/kubeconfig.yaml
+    - kubectl delete all --all -n std-ext-013-24
+    - kubectl get all -n std-ext-013-24
+    - kubectl describe quota -n std-ext-013-24
     - export IMAGE_BACKEND="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}"
+    - echo "Backend Image ${IMAGE_BACKEND}"
     - export IMAGE_BACKEND_REPORT="${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}"
+    - echo "Backend-report Image ${IMAGE_BACKEND_REPORT}"
     - export IMAGE_FRONTEND="${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}"
     - echo "Frontend Image ${IMAGE_FRONTEND}"
-
   script:
-    # 1. Проверяем/создаём docker secret
+    # Deploy backend
     - echo "Ensuring docker-config-secret exists..."
     - |
-      kubectl get secret docker-config-secret -n std-ext-013-24 >/dev/null 2>&1  \
+      kubectl get secret docker-config-secret -n std-ext-013-24 >/dev/null 2>&1 || \
       kubectl create secret docker-registry docker-config-secret \
         --docker-server=gitlab.praktikum-services.ru:5050 \
         --docker-username=$CI_REGISTRY_USER \
@@ -63,17 +69,30 @@ deploy_k8s:
         --docker-email=$GITLAB_USER_EMAIL \
         -n std-ext-013-24
 
-    # 2. Деплой frontend
+    #- echo "Deploying backend..."
+    #- envsubst < kubernetes/backend/deployment.yaml | kubectl apply -f -
+    #- envsubst < kubernetes/backend/service.yaml | kubectl apply -f -
+    #- kubectl rollout status deploy/backend --timeout=180s || true
+    # Debug
+    #- echo "=== Debugging backend pods ==="
+    #- kubectl get nodes -o wide
+    #- kubectl get pods -l app=backend -n std-ext-013-24 -o wide
+    #- kubectl describe pods -l app=backend -n std-ext-013-24 | tail -n 30
+
+    # Deploy backend-report
+    #- echo "Deploying backend-report..."
+    #- envsubst < kubernetes/backend-report/deployment.yaml | kubectl apply -f -
+    #- kubectl rollout status deploy/backend-report --timeout=180s
+
+    # Deploy frontend
     - echo "Deploying frontend..."
     - envsubst < kubernetes/frontend/deployment.yaml | kubectl apply -f -
     - envsubst < kubernetes/frontend/service.yaml | kubectl apply -f -
     - envsubst < kubernetes/frontend/ingress.yaml | kubectl apply -f -
-    - kubectl rollout status deploy/frontend --timeout=180s  true
-    - kubectl get pods -l app=frontend -o wide
-    - kubectl describe pods -l app=frontend | tail -n 40  true
+    - kubectl rollout status deploy/frontend --timeout=180s
 
   after_script:
-    - shred -u /root/.kube/kubeconfig.yaml  rm -f /root/.kube/kubeconfig.yaml
+    - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
 
 backend:
   stage: module-pipelines
