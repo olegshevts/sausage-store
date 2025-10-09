@@ -28,9 +28,9 @@ deploy_k8s:
   environment:
     name: production
     url: https://std-ext-013-24.k8s.praktikum-services.tech
-  rules:
-    - changes:
-        - kubernetes/**/*
+  #rules:
+  #  - changes:
+  #      - kubernetes/**/*
   before_script:
     # 1. Устанавливаем curl и kubectl
     - apk add --no-cache curl ca-certificates bash gettext
