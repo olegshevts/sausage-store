@@ -58,22 +58,18 @@ deploy_k8s:
     - echo "Backend-report Image ${IMAGE_BACKEND_REPORT}"
     - export IMAGE_FRONTEND="${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}"
     - echo "Frontend Image ${IMAGE_FRONTEND}"
+    # 5. docker-config-secret
+    - echo "Recreating docker-config-secret..."
+    - |
+      kubectl delete secret docker-config-secret -n std-ext-013-24 --ignore-not-found
+      kubectl create secret docker-registry docker-config-secret \
+        --docker-server=gitlab.praktikum-services.ru:5050 \
+        --docker-username=gitlab-ci-token \
+        --docker-password=$CI_JOB_TOKEN \
+        --docker-email=$GITLAB_USER_EMAIL \
+        -n std-ext-013-24
   script:
     # Deploy 
-    - echo "Ensuring docker-config-secret exists..."
-    - |
-      if ! kubectl get secret docker-config-secret -n std-ext-013-24 >/dev/null 2>&1; then
-        echo "Creating docker-config-secret..."
-        kubectl create secret docker-registry docker-config-secret \
-          --docker-server=gitlab.praktikum-services.ru:5050 \
-          --docker-username=gitlab-ci-token \
-          --docker-password=$CI_JOB_TOKEN \
-          --docker-email=$GITLAB_USER_EMAIL \
-          -n std-ext-013-24
-      else
-        echo "docker-config-secret already exists, skipping creation."
-      fi
-
     #- echo "Deploying backend..."
     #- envsubst < kubernetes/backend/deployment.yaml | kubectl apply -f -
     #- envsubst < kubernetes/backend/service.yaml | kubectl apply -f -
