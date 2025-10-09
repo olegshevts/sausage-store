@@ -20,7 +20,7 @@ spec:
           image: "${IMAGE_FRONTEND}"
           imagePullPolicy: IfNotPresent
           env:
-          - name: DB_HOST
+          - name: frontend
             valueFrom:
               secretKeyRef:
                 name: nginx
@@ -34,3 +34,5 @@ spec:
             limits:
               memory: "128Mi"
               cpu: "200m"
+      imagePullSecrets:
+        - name: docker-config-secret
