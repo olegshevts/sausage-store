@@ -8,8 +8,8 @@ cache:
 
 include:
   - frontend/.gitlab-ci.yml
-  - backend/.gitlab-ci.yml
-  - backend-report/.gitlab-ci.yml
+  #- backend/.gitlab-ci.yml
+  #- backend-report/.gitlab-ci.yml
 
 stages:
   - build
@@ -59,7 +59,7 @@ deploy_k8s:
     - export IMAGE_FRONTEND="${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}"
     - echo "Frontend Image ${IMAGE_FRONTEND}"
   script:
-    # Deploy backend
+    # Deploy 
     - echo "Ensuring docker-config-secret exists..."
     - |
       kubectl get secret docker-config-secret -n std-ext-013-24 >/dev/null 2>&1 || \
@@ -90,7 +90,18 @@ deploy_k8s:
     - envsubst < kubernetes/frontend/deployment.yaml | kubectl apply -f -
     - envsubst < kubernetes/frontend/service.yaml | kubectl apply -f -
     - envsubst < kubernetes/frontend/ingress.yaml | kubectl apply -f -
-    - kubectl rollout status deploy/frontend --timeout=180s
+    #- kubectl rollout status deploy/frontend --timeout=180s
+    - |
+      echo "Checking rollout status..."
+      if ! kubectl rollout status deploy/frontend --timeout=180s; then
+        echo "=== Frontend rollout failed, printing debug info ==="
+        kubectl get pods -l app=frontend -n std-ext-013-24 -o wide
+        echo "--- DESCRIBE ---"
+        kubectl describe pods -l app=frontend -n std-ext-013-24 | tail -n 40
+        echo "--- LOGS ---"
+        kubectl logs -l app=frontend -n std-ext-013-24 --tail=50 || true
+        exit 1
+      fi
 
   after_script:
     - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
