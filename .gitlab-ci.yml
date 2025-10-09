@@ -22,7 +22,6 @@ deploy_k8s:
   needs:
     - build-backend-docker 
     - build-frontend-docker
-    - build-release-backend-docker 
   image: alpine:3.20
   variables:
     KUBECTL_VERSION: "v1.28.3"
