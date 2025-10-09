@@ -68,12 +68,14 @@ deploy_k8s:
       --docker-password=$CI_REGISTRY_PASSWORD \
       --docker-email=$GITLAB_USER_EMAIL \
       -n std-ext-013-24
+  ###
   - echo "Deploying backend..."
   - envsubst < kubernetes/backend/deployment.yaml | kubectl apply -f -
   - envsubst < kubernetes/backend/service.yaml | kubectl apply -f -
   - kubectl rollout status deploy/backend --timeout=180s || true
   # Debug
   - echo "=== Debugging backend pods ==="
+  - kubectl get nodes -o wide
   - kubectl get pods -l app=backend -n std-ext-013-24 -o wide
   - kubectl describe pods -l app=backend -n std-ext-013-24 | tail -n 30
 
