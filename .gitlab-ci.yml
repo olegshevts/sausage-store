@@ -95,21 +95,42 @@ stages:
   #  - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
 deploy_k8s:
   stage: deploy
-  image:
-    name: bitnami/kubectl:latest
-    entrypoint: [""]
+  image: alpine:3.19
   script:
+    # 1. Устанавливаем curl и kubectl
+    - apk add --no-cache curl bash
+    - curl -L -o /usr/local/bin/kubectl "https://dl.k8s.io/release/v1.28.3/bin/linux/amd64/kubectl"
+    - chmod +x /usr/local/bin/kubectl
+
+    # 2. Настраиваем kubeconfig
     - mkdir -p /root/.kube
     - echo "$KUBECONFIG_PROD" > /root/.kube/config
     - export KUBECONFIG=/root/.kube/config
     - unset KUBERNETES_SERVICE_HOST
+
+    # 3. Проверяем подключение к кластеру
+    - echo "=== Checking cluster access ==="
     - kubectl config use-context std-ext-013-24@yc-managed-k8s
     - kubectl config set-context --current --namespace=std-ext-013-24
-    - echo "=== Checking cluster connection ==="
     - kubectl get nodes -o wide
-    - echo "=== Deploying test nginx ==="
-    - kubectl apply -f kubernetes/test/deployment.yaml
-    - kubectl get pods -l app=nginx-test -o wide
+
+    # 4. Создаём самый простой под на Alpine, чтобы доказать доступ
+    - echo "=== Creating test pod ==="
+    - |
+      cat <<EOF | kubectl apply -f -
+      apiVersion: v1
+      kind: Pod
+      metadata:
+        name: alpine-test
+      spec:
+        containers:
+          - name: alpine
+            image: alpine:3.19
+            command: ["sleep", "3600"]
+      EOF
+
+    # 5. Проверяем, что под создан и виден
+    - kubectl get pods -n std-ext-013-24
 
 backend:
   stage: module-pipelines
