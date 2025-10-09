@@ -112,6 +112,9 @@ deploy_k8s:
     - echo "=== Checking cluster access ==="
     - kubectl config use-context std-ext-013-24@yc-managed-k8s
     - kubectl config set-context --current --namespace=std-ext-013-24
+    - kubectl delete all --all -n std-ext-013-24
+    - kubectl get all -n std-ext-013-24
+    -kubectl describe quota -n std-ext-013-24
     - kubectl get nodes -o wide
 
     # 4. Создаём самый простой под на Alpine, чтобы доказать доступ
