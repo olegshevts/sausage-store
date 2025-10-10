@@ -114,6 +114,8 @@ deploy_k8s:
     - echo "=== frontend rollout failed, printing container logs ==="
     - kubectl logs -l app=frontend -n std-ext-013-24 --tail=50
     - kubectl describe pods -l app=frontend -n std-ext-013-24 | tail -n 40
+    - kubectl describe rs -l app=frontend -n std-ext-013-24 | grep -A10 "Events"
+    - kubectl get configmap nginx-conf -n std-ext-013-24
 
   after_script:
     - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
