@@ -35,8 +35,8 @@ data:
           # Отдача статики фронтенда
           location / {
               root /usr/share/nginx/html;
-              index index.html index.htm;
-              try_files $uri $uri/ /index.html =404;
+              index index.html;
+              try_files $uri $uri/ /index.html;
           }
 
           # Проксирование запросов на backend
