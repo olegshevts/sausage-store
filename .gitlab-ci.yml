@@ -49,7 +49,7 @@ deploy_k8s:
     - kubectl config set-context --current --namespace=std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml
     - kubectl config get-contexts --kubeconfig=/root/.kube/kubeconfig.yaml
     # 3.1 Очистка старых запущенных подов
-    #- kubectl delete all --all -n std-ext-013-24
+    - kubectl delete all --all -n std-ext-013-24
     - echo "Cleaning up only old pods..."
     - kubectl delete pods --field-selector=status.phase=Failed -n std-ext-013-24 --ignore-not-found
     - kubectl delete pods --field-selector=status.phase=Succeeded -n std-ext-013-24 --ignore-not-found
