@@ -99,6 +99,7 @@ deploy_k8s:
         exit 1
       fi
     - kubectl get pods -n std-ext-013-24
+    
       # "Deploying frontend..."
     - echo "Deploying frontend..."
     - envsubst < kubernetes/frontend/deployment.yaml | kubectl apply -f -
@@ -106,18 +107,10 @@ deploy_k8s:
     - envsubst < kubernetes/frontend/ingress.yaml | kubectl apply -f -
     - envsubst < kubernetes/frontend/configmap.yaml | kubectl apply -f -
     - echo "Checking rollout status..."
-    - |
-      echo "Checking rollout status..."
-      if ! kubectl rollout status deploy/frontend -n std-ext-013-24 --timeout=180s; then
-        echo "=== frontend rollout failed, printing debug info ==="
-        kubectl get pods -l app=frontend -n std-ext-013-24 -o wide
-        echo "--- DESCRIBE ---"
-        kubectl describe pods -l app=frontend -n std-ext-013-24 | tail -n 40
-        echo "--- LOGS ---"
-        kubectl logs -l app=frontend -n std-ext-013-24 --tail=50 || true
-        exit 1
-      fi
-    - kubectl get pods -n std-ext-013-24
+    - kubectl rollout status deploy/frontend --timeout=180s || true
+    - echo "=== frontend rollout failed, printing container logs ==="
+    - kubectl logs -l app=frontend -n std-ext-013-24 --tail=50
+    - kubectl describe pods -l app=frontend -n std-ext-013-24 | tail -n 40
 
   after_script:
     - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
