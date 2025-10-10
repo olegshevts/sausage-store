@@ -69,23 +69,25 @@ deploy_k8s:
         --docker-email=$GITLAB_USER_EMAIL \
         -n std-ext-013-24
   script:
-    # Deploy 
-    #- echo "Deploying backend..."
-    #- envsubst < kubernetes/backend/deployment.yaml | kubectl apply -f -
-    #- envsubst < kubernetes/backend/service.yaml | kubectl apply -f -
-    #- kubectl rollout status deploy/backend --timeout=180s || true
-    # Debug
-    #- echo "=== Debugging backend pods ==="
-    #- kubectl get nodes -o wide
-    #- kubectl get pods -l app=backend -n std-ext-013-24 -o wide
-    #- kubectl describe pods -l app=backend -n std-ext-013-24 | tail -n 30
+      # Deploying backend..."
+    - echo "Deploying backend..."
+    - envsubst < kubernetes/backend/deployment.yaml | kubectl apply -f -
+    - envsubst < kubernetes/backend/service.yaml | kubectl apply -f -
+    - echo "Checking rollout status for backend..."
+    - kubectl rollout status deploy/backend --timeout=180s || {
+        echo "=== Backend rollout failed, printing debug info ===";
+        kubectl get pods -l app=backend -n std-ext-013-24 -o wide;
+        kubectl describe pods -l app=backend -n std-ext-013-24 | tail -n 30;
+        exit 1;
+      }
+    - kubectl get pods -n std-ext-013-24
 
     # Deploy backend-report
     #- echo "Deploying backend-report..."
     #- envsubst < kubernetes/backend-report/deployment.yaml | kubectl apply -f -
     #- kubectl rollout status deploy/backend-report --timeout=180s
 
-    # Deploy frontend
+      # "Deploying frontend..."
     - echo "Deploying frontend..."
     - envsubst < kubernetes/frontend/deployment.yaml | kubectl apply -f -
     - envsubst < kubernetes/frontend/service.yaml | kubectl apply -f -
