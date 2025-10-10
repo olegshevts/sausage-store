@@ -99,13 +99,12 @@ deploy_k8s:
         exit 1
       fi
     - kubectl get pods -n std-ext-013-24
-
       # "Deploying frontend..."
     - echo "Deploying frontend..."
     - envsubst < kubernetes/frontend/deployment.yaml | kubectl apply -f -
     - envsubst < kubernetes/frontend/service.yaml | kubectl apply -f -
     - envsubst < kubernetes/frontend/ingress.yaml | kubectl apply -f -
-    - envsubst < kubernetes/frontend/configmap.yaml | kubectl apply -f -
+    #- envsubst < kubernetes/frontend/configmap.yaml | kubectl apply -f -
     - echo "Checking rollout status..."
     - |
       echo "Checking rollout status..."
