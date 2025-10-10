@@ -116,6 +116,7 @@ deploy_k8s:
     - kubectl describe pods -l app=frontend -n std-ext-013-24 | tail -n 40
     - kubectl describe rs -l app=frontend -n std-ext-013-24 | grep -A10 "Events"
     - kubectl get configmap nginx-conf -n std-ext-013-24
+    - kubectl exec -it $(kubectl get pod -l app=frontend -o name -n std-ext-013-24) -n std-ext-013-24 -- cat /etc/nginx/nginx.conf | nl | sed -n '30,45p'
 
   after_script:
     - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
