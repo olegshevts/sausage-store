@@ -8,7 +8,7 @@ cache:
 
 include:
   - frontend/.gitlab-ci.yml
-  #- backend/.gitlab-ci.yml
+  - backend/.gitlab-ci.yml
   #- backend-report/.gitlab-ci.yml
 
 stages:
