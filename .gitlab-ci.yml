@@ -102,10 +102,11 @@ deploy_k8s:
     
       # "Deploying frontend..."
     - echo "Deploying frontend..."
+    - envsubst < kubernetes/frontend/configmap.yaml | kubectl apply -f -
     - envsubst < kubernetes/frontend/deployment.yaml | kubectl apply -f -
     - envsubst < kubernetes/frontend/service.yaml | kubectl apply -f -
     - envsubst < kubernetes/frontend/ingress.yaml | kubectl apply -f -
-    - envsubst < kubernetes/frontend/configmap.yaml | kubectl apply -f -
+    
     - echo "Checking rollout status..."
     - kubectl rollout status deploy/frontend --timeout=180s || true
     - echo "=== frontend rollout failed, printing container logs ==="
