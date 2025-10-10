@@ -28,13 +28,13 @@ spec:
             limits:
               memory: "128Mi"
               cpu: "200m"
-          volumeMounts:
-            - name: nginx-config-volume
-              mountPath: /etc/nginx/nginx.conf
-              subPath: nginx.conf
-      volumes:
-        - name: nginx-config-volume
-          configMap:
-            name: nginx-conf
+          #volumeMounts:
+          #  - name: nginx-config-volume
+          #    mountPath: /etc/nginx/nginx.conf
+          #    subPath: nginx.conf
+      #volumes:
+      #  - name: nginx-config-volume
+      #    configMap:
+      #      name: nginx-conf
       imagePullSecrets:
         - name: docker-config-secret
