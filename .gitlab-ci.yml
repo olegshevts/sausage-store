@@ -102,6 +102,7 @@ deploy_k8s:
     - envsubst < kubernetes/frontend/deployment.yaml | kubectl apply -f -
     - envsubst < kubernetes/frontend/service.yaml | kubectl apply -f -
     - envsubst < kubernetes/frontend/ingress.yaml | kubectl apply -f -
+    - envsubst < kubernetes/frontend/configmap.yaml | kubectl apply -f -
 
     - |
       echo "Checking rollout status..."
