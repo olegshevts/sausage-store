@@ -106,7 +106,6 @@ deploy_k8s:
     - envsubst < kubernetes/frontend/deployment.yaml | kubectl apply -n std-ext-013-24 -f -
     - envsubst < kubernetes/frontend/service.yaml | kubectl apply -n std-ext-013-24 -f -
     - envsubst < kubernetes/frontend/ingress.yaml | kubectl apply -n std-ext-013-24 -f -
-    - kubectl get configmap nginx-conf -n std-ext-013-24 -o jsonpath='{.data.nginx\.conf}' | nl | sed -n '30,45p'
     - echo "Debbuging before rollout"
     - kubectl get all -n std-ext-013-24
     - kubectl describe deployment frontend -n std-ext-013-24
