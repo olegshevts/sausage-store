@@ -24,6 +24,8 @@ spec:
           ports:
             - name: backend
               containerPort: 8080
+      imagePullSecrets:
+         - name: docker-config-secret
 #          livenessProbe:
 #            httpGet:
 #              path: /actuator/health
@@ -32,5 +34,3 @@ spec:
 #            periodSeconds: 30
 #            timeoutSeconds: 2
 #            failureThreshold: 6
-#      imagePullSecrets:
-#         - name: docker-config-secret
