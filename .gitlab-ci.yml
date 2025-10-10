@@ -116,7 +116,11 @@ deploy_k8s:
     - kubectl describe pods -l app=frontend -n std-ext-013-24 | tail -n 40
     - kubectl describe rs -l app=frontend -n std-ext-013-24 | grep -A10 "Events"
     - kubectl get configmap nginx-conf -n std-ext-013-24
-    
+      # 1. Сохраняем имя пода в переменную
+    - POD_NAME=$(kubectl get pod -l app=frontend -n std-ext-013-24 -o jsonpath="{.items[0].metadata.name}")
+      #2. Печатаем 15 строк вокруг ошибки
+    - kubectl exec -n std-ext-013-24 "$POD_NAME" -- sh -c "cat -n /etc/nginx/nginx.conf | sed -n '30,45p'"
+
   after_script:
     - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
 
