@@ -108,7 +108,7 @@ deploy_k8s:
     - echo "Checking rollout status..."
     - |
       echo "Checking rollout status..."
-      if ! kubectl rollout status deploy/frontend --timeout=180s; then
+      if ! kubectl rollout status deploy/frontend -n std-ext-013-24 --timeout=180s; then
         echo "=== frontend rollout failed, printing debug info ==="
         kubectl get pods -l app=frontend -n std-ext-013-24 -o wide
         echo "--- DESCRIBE ---"
