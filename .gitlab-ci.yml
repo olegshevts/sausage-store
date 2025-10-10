@@ -51,8 +51,8 @@ deploy_k8s:
     # 3.1 Очистка старых запущенных подов
     #- kubectl delete all --all -n std-ext-013-24
     - echo "Cleaning up only old pods..."
-    - kubectl delete pods --field-selector=status.phase=Failed -n std-ext-013-24  true
-    - kubectl delete pods --field-selector=status.phase=Succeeded -n std-ext-013-24  true
+    - kubectl delete pods --field-selector=status.phase=Failed -n std-ext-013-24 --ignore-not-found
+    - kubectl delete pods --field-selector=status.phase=Succeeded -n std-ext-013-24 --ignore-not-found
     - kubectl get all -n std-ext-013-24
     - kubectl describe quota -n std-ext-013-24
     # 4. Загружаем переменные
