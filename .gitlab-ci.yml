@@ -9,7 +9,7 @@ cache:
 include:
   - frontend/.gitlab-ci.yml
   - backend/.gitlab-ci.yml
-  #- backend-report/.gitlab-ci.yml
+  - backend-report/.gitlab-ci.yml
 
 stages:
   - build
@@ -80,17 +80,28 @@ deploy_k8s:
     - kubectl logs -l app=backend -n std-ext-013-24 --tail=50
     - kubectl describe pods -l app=backend -n std-ext-013-24 | tail -n 40
 
-    # Deploy backend-report
-    #- echo "Deploying backend-report..."
-    #- envsubst < kubernetes/backend-report/deployment.yaml | kubectl apply -f -
-    #- kubectl rollout status deploy/backend-report --timeout=180s
+      # Deploy backend-report
+    - echo "Deploying backend-report..."
+    - envsubst < kubernetes/backend-report/deployment.yaml | kubectl apply -f -
+    - |
+      echo "Checking rollout status..."
+      if ! kubectl rollout status deploy/backend-report --timeout=180s; then
+        echo "=== Backend-report rollout failed, printing debug info ==="
+        kubectl get pods -l app=backend-report -n std-ext-013-24 -o wide
+        echo "--- DESCRIBE ---"
+        kubectl describe pods -l app=backend-report -n std-ext-013-24 | tail -n 40
+        echo "--- LOGS ---"
+        kubectl logs -l app=backend-report -n std-ext-013-24 --tail=50 || true
+        exit 1
+      fi
+    - kubectl get pods -n std-ext-013-24
 
       # "Deploying frontend..."
     - echo "Deploying frontend..."
     - envsubst < kubernetes/frontend/deployment.yaml | kubectl apply -f -
     - envsubst < kubernetes/frontend/service.yaml | kubectl apply -f -
     - envsubst < kubernetes/frontend/ingress.yaml | kubectl apply -f -
-    #- kubectl rollout status deploy/frontend --timeout=180s
+
     - |
       echo "Checking rollout status..."
       if ! kubectl rollout status deploy/frontend --timeout=180s; then

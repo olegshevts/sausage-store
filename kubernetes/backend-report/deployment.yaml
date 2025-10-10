@@ -24,11 +24,13 @@ spec:
           ports:
             - name: backend-report
               containerPort: 8080
-          livenessProbe:
-            httpGet:
-              path: /actuator/health
-              port: 8080
-            initialDelaySeconds: 15
-            periodSeconds: 30
-            timeoutSeconds: 2
-            failureThreshold: 6
+      imagePullSecrets:
+         - name: docker-config-secret
+#          livenessProbe:
+#            httpGet:
+#              path: /actuator/health
+#              port: 8080
+#            initialDelaySeconds: 15
+#            periodSeconds: 30
+#            timeoutSeconds: 2
+#            failureThreshold: 6
