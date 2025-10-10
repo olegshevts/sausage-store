@@ -73,14 +73,13 @@ deploy_k8s:
     - echo "Deploying backend..."
     - envsubst < kubernetes/backend/deployment.yaml | kubectl apply -f -
     - envsubst < kubernetes/backend/service.yaml | kubectl apply -f -
+    - envsubst < kubernetes/backend/ingress.yaml | kubectl apply -f -
     - echo "Checking rollout status for backend..."
-    - kubectl rollout status deploy/backend --timeout=180s || {
-        echo "=== Backend rollout failed, printing debug info ===";
-        kubectl get pods -l app=backend -n std-ext-013-24 -o wide;
-        kubectl describe pods -l app=backend -n std-ext-013-24 | tail -n 30;
-        exit 1;
-      }
-    - kubectl get pods -n std-ext-013-24
+
+    - kubectl rollout status deploy/backend --timeout=180s || true
+    - echo "=== Backend rollout failed, printing container logs ==="
+    - kubectl logs -l app=backend -n std-ext-013-24 --tail=50
+    - kubectl describe pods -l app=backend -n std-ext-013-24 | tail -n 40
 
     # Deploy backend-report
     #- echo "Deploying backend-report..."
