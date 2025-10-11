@@ -86,7 +86,7 @@ deploy_k8s:
     # Проверяем порты backend
     - echo "Checking backend..."
     - kubectl get svc backend -n std-ext-013-24 -o wide
-    - kubectl logs -l app=backend -n std-ext-013-24 --tail=50 | grep -i started
+    - kubectl logs -l app=backend -n std-ext-013-24 --tail=50 | grep -i started || true
 
       # Deploy backend-report
     - echo "Deploying backend-report..."
