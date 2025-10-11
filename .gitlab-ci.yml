@@ -102,7 +102,7 @@ deploy_k8s:
     
       # "Deploying frontend..."
     - echo "Deploying frontend..."
-    - kubectl apply -n std-ext-013-24 -f kubernetes/frontend/configmap.yaml
+    - envsubst < kubernetes/frontend/configmap.yaml | kubectl apply -n std-ext-013-24 -f -
     - envsubst < kubernetes/frontend/deployment.yaml | kubectl apply -n std-ext-013-24 -f -
     - envsubst < kubernetes/frontend/service.yaml | kubectl apply -n std-ext-013-24 -f -
     - envsubst < kubernetes/frontend/ingress.yaml | kubectl apply -n std-ext-013-24 -f -
@@ -118,7 +118,7 @@ deploy_k8s:
     - kubectl logs -l app=frontend -n std-ext-013-24 --tail=50
     - kubectl describe pods -l app=frontend -n std-ext-013-24 | tail -n 40
     - kubectl describe rs -l app=frontend -n std-ext-013-24 | grep -A10 "Events"
-    - kubectl get configmap nginx-conf -n std-ext-013-24
+    - kubectl get configmap nginx-conf -n std-ext-013-24 -o jsonpath='{.data.nginx\.conf}' | grep proxy_set_header
   after_script:
     - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
 
