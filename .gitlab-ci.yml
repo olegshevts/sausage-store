@@ -75,8 +75,8 @@ deploy_k8s:
   script:
     # Deploying backend..."
     - echo "Deploying backend..."
-    - envsubst '${CI_REGISTRY_IMAGE}' < kubernetes/backend/deployment.yaml | kubectl apply -f -
-    - envsubst '${CI_REGISTRY_IMAGE}' < kubernetes/backend/service.yaml | kubectl apply -f -
+    - envsubst < kubernetes/backend/deployment.yaml | kubectl apply -f -
+    - envsubst < kubernetes/backend/service.yaml | kubectl apply -f -
     - echo "Checking rollout status for backend..."
 
     - kubectl rollout status deploy/backend --timeout=180s || true
