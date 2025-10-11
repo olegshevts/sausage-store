@@ -76,6 +76,7 @@ deploy_k8s:
     # Deploying backend..."
     - echo "Deploying backend..."
     - kubectl apply -f kubernetes/backend/deployment.yaml 
+    - kubectl set image deployment/backend backend=${IMAGE_BACKEND} -n std-ext-013-24
     - kubectl apply -f kubernetes/backend/service.yaml 
     - echo "Checking rollout status for backend..."
 
