@@ -84,7 +84,7 @@ deploy_k8s:
     - kubectl logs -l app=backend -n std-ext-013-24 --tail=50
     - kubectl describe pods -l app=backend -n std-ext-013-24 | tail -n 40
     # Проверяем порты backend
-    - echo "Checking backend..."
+    - echo "Checking backend ports..."
     - kubectl get svc backend -n std-ext-013-24 -o wide
     - kubectl logs -l app=backend -n std-ext-013-24 --tail=50 | grep -i started || true
 
@@ -125,7 +125,6 @@ deploy_k8s:
     - kubectl get configmap nginx-conf -n std-ext-013-24 -o jsonpath='{.data.nginx\.conf}' | grep proxy_set_header
     # Проверка связи frontend → backend
     - echo "Checking backend connectivity from frontend pod..."
-    - kubectl exec -n std-ext-013-24 deploy/frontend -- nslookup backend
     - kubectl exec -n std-ext-013-24 deploy/frontend -- ping -c1 backend
     - kubectl exec -n std-ext-013-24 deploy/frontend -- sh -c "curl -v http://backend:8080/"
     - |
