@@ -75,8 +75,8 @@ deploy_k8s:
   script:
     # Deploying backend..."
     - echo "Deploying backend..."
-    - envsubst < kubernetes/backend/deployment.yaml | kubectl apply -f -
-    - envsubst < kubernetes/backend/service.yaml | kubectl apply -f -
+    - kubectl apply -f kubernetes/backend/deployment.yaml 
+    - kubectl apply -f kubernetes/backend/service.yaml 
     - echo "Checking rollout status for backend..."
 
     - kubectl rollout status deploy/backend --timeout=180s || true
