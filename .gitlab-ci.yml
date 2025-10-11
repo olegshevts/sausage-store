@@ -79,17 +79,18 @@ deploy_k8s:
     - kubectl set image deployment/backend backend=${IMAGE_BACKEND} -n std-ext-013-24
     - kubectl apply -f kubernetes/backend/service.yaml 
     - echo "Checking rollout status for backend..."
-
     - kubectl rollout status deploy/backend --timeout=180s || true
     - echo "=== Backend rollout failed, printing container logs ==="
     - kubectl describe pods -l app=backend -n std-ext-013-24 | tail -n 40
+
     # Проверяем порты backend
     - echo "Checking backend ports..."
     - kubectl get svc backend -n std-ext-013-24 -o wide
-    - kubectl logs -l app=backend -n std-ext-013-24 --tail=200
+    - kubectl logs -l app=backend -n std-ext-013-24 --tail=300 --timestamps
     - kubectl exec -n std-ext-013-24 deploy/backend -- netstat -tlnp || ss -tlnp
     - kubectl describe deploy backend -n std-ext-013-24 | grep -A2 SERVER
     - kubectl describe pod -l app=backend -n std-ext-013-24 | tail -n 20
+
     # Deploy backend-report
     - echo "Deploying backend-report..."
     - envsubst < kubernetes/backend-report/deployment.yaml | kubectl apply -f -
