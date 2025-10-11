@@ -113,8 +113,10 @@ deploy_k8s:
     - envsubst < kubernetes/frontend/deployment.yaml | kubectl apply -n std-ext-013-24 -f -
     - envsubst < kubernetes/frontend/service.yaml | kubectl apply -n std-ext-013-24 -f -
     - envsubst < kubernetes/frontend/ingress.yaml | kubectl apply -n std-ext-013-24 -f -
+    
     # проверка configmap
-    - kubectl get configmap nginx-conf -n std-ext-013-24 -o jsonpath='{.data.nginx\.conf}' | nl | sed -n '30,45p'
+    - kubectl get configmap nginx-conf -n std-ext-013-24 -o jsonpath='{.data.nginx\.conf}' | nl | sed -n '30,45p' || true
+    
     # Debbuging
     - echo "Debbuging before rollout"
     - kubectl get all -n std-ext-013-24
@@ -125,13 +127,13 @@ deploy_k8s:
     - kubectl logs -l app=frontend -n std-ext-013-24 --tail=50
     - kubectl describe pods -l app=frontend -n std-ext-013-24 | tail -n 40
     - kubectl describe rs -l app=frontend -n std-ext-013-24 | grep -A10 "Events"
-    - kubectl get configmap nginx-conf -n std-ext-013-24 -o jsonpath='{.data.nginx\.conf}' | grep proxy_set_header
+    
     # Проверка связи frontend → backend
     - echo "Checking backend connectivity from frontend pod..."
     - |
-      kubectl run netcheck --rm -i --restart=Never --image=busybox:1.36 \
-      -- wget -qO- http://backend:8080/ || echo "Backend unreachable"
-    - kubectl get svc frontend -n std-ext-013-24 -o wide
+      kubectl run netcheck --rm -i --restart=Never --image=busybox:1.36 -- wget -qO- http://backend:8080/ || echo "Backend unreachable"
+    - kubectl get svc frontend -n std-ext-013-24 -o || true 
+    
     # Вывод логов фронтенда для наглядности
     - echo "=== frontend logs ==="
 
