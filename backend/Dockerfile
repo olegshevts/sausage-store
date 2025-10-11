@@ -9,7 +9,8 @@ RUN wget -O  YandexInternalRootCA.crt https://storage.yandexcloud.net/cloud-cert
 
 
 # шаг релиза
-FROM bellsoft/liberica-runtime-container:jre-17-slim-musl
+#FROM bellsoft/liberica-runtime-container:jre-17-slim-musl
+FROM eclipse-temurin:17-jre-jammy
 ARG VERSION=${VERSION}
 WORKDIR /app
 
