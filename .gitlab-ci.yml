@@ -87,7 +87,8 @@ deploy_k8s:
     - echo "Checking backend ports..."
     - kubectl get svc backend -n std-ext-013-24 -o wide
     - kubectl logs -l app=backend -n std-ext-013-24 --tail=300 --timestamps
-    - kubectl exec -n std-ext-013-24 deploy/backend -- netstat -tlnp || ss -tlnp
+    #- kubectl exec -n std-ext-013-24 deploy/backend -- netstat -tlnp || ss -tlnp
+    - kubectl exec -n std-ext-013-24 deploy/backend -- ps -ef | grep java || true
     - kubectl describe deploy backend -n std-ext-013-24 | grep -A2 SERVER
     - kubectl describe pod -l app=backend -n std-ext-013-24 | tail -n 20
     - kubectl logs -l app=backend -n std-ext-013-24
