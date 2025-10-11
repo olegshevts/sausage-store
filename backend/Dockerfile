@@ -28,4 +28,4 @@ HEALTHCHECK CMD wget --quiet --spider --tries=1 http://localhost:8080/actuator/h
 
 EXPOSE 8080
 USER jaruser
-ENTRYPOINT ["java", "-jar", "-Dmyserver.bindPort=8080", "/app/sausage-store.jar"]
+ENTRYPOINT ["java", "-Dmyserver.bindPort=8080", "-jar", "/app/sausage-store.jar"]
