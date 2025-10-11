@@ -15,11 +15,16 @@ ARG VERSION=${VERSION}
 WORKDIR /app
 
 COPY --from=builder /usr/src/app/YandexInternalRootCA.crt .
+#RUN keytool -importcert -file YandexInternalRootCA.crt \
+#    -alias yandex -cacerts -storepass changeit -noprompt \
+#    && rm -rf YandexInternalRootCA.crt \
+#    && addgroup --system jaruser \
+#    && adduser -S -s /bin/false -G jaruser jaruser -D -H
 RUN keytool -importcert -file YandexInternalRootCA.crt \
     -alias yandex -cacerts -storepass changeit -noprompt \
     && rm -rf YandexInternalRootCA.crt \
-    && addgroup --system jaruser \
-    && adduser -S -s /bin/false -G jaruser jaruser -D -H
+    && groupadd --system jaruser \
+    && useradd --system --no-create-home --gid jaruser jaruser
 COPY --chown=jaruser:jaruser \
      --from=builder /usr/src/app/target/sausage-store-${VERSION}.jar ./sausage-store.jar
 
