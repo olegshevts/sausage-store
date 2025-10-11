@@ -87,6 +87,8 @@ deploy_k8s:
     - echo "Checking backend ports..."
     - kubectl get svc backend -n std-ext-013-24 -o wide
     - kubectl logs -l app=backend -n std-ext-013-24 --tail=100
+    - kubectl exec -n std-ext-013-24 deploy/backend -- netstat -tlnp || ss -tlnp
+    - kubectl describe deploy backend -n std-ext-013-24 | grep -A2 SERVER
     # Deploy backend-report
     - echo "Deploying backend-report..."
     - envsubst < kubernetes/backend-report/deployment.yaml | kubectl apply -f -
