@@ -31,4 +31,4 @@ USER jaruser
 #ENTRYPOINT - для Docker Compose
 #ENTRYPOINT ["java", "-Dmyserver.bindPort=8080", "-jar", "/app/sausage-store.jar"]
 #ENTRYPOINT - для K8s 
-ENTRYPOINT ["java", "-Dserver.adress=0.0.0.0", "-Dserver.port=8080", "-jar", "/app/sausage-store.jar"]
+ENTRYPOINT ["java", "-Dserver.port=8080", "-jar", "/app/sausage-store.jar"]

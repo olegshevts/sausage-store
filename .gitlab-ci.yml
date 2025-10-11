@@ -90,6 +90,7 @@ deploy_k8s:
     - kubectl exec -n std-ext-013-24 deploy/backend -- netstat -tlnp || ss -tlnp
     - kubectl describe deploy backend -n std-ext-013-24 | grep -A2 SERVER
     - kubectl describe pod -l app=backend -n std-ext-013-24 | tail -n 20
+    - kubectl logs -l app=backend -n std-ext-013-24
 
     # Deploy backend-report
     - echo "Deploying backend-report..."
