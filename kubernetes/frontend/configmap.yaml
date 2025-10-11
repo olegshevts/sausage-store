@@ -18,9 +18,9 @@ data:
         include       /etc/nginx/mime.types;
         default_type  application/octet-stream;
 
-        log_format  main  '$remote_addr - $remote_user [$time_local] "$request" '
-                          '$status $body_bytes_sent "$http_referer" '
-                          '"$http_user_agent" "$http_x_forwarded_for"';
+        log_format  main  '$$remote_addr - $$remote_user [$$time_local] "$$request" '
+                          '$$status $body_bytes_sent "$http_referer" '
+                          '"$$http_user_agent" "$$http_x_forwarded_for"';
 
         access_log  /var/log/nginx/access.log  main;
 
@@ -36,16 +36,16 @@ data:
           location / {
               root /usr/share/nginx/html;
               index index.html;
-              try_files $uri $uri/ /index.html;
+              try_files $$uri $$uri/ /index.html;
           }
 
           # Проксирование запросов на backend
           location /api/ {
               proxy_pass http://backend:8080/;
-              proxy_set_header Host $host;
-              proxy_set_header X-Real-IP $remote_addr;
-              proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-              proxy_set_header X-Forwarded-Proto $scheme;
+              proxy_set_header Host $$host;
+              proxy_set_header X-Real-IP $$remote_addr;
+              proxy_set_header X-Forwarded-For $$proxy_add_x_forwarded_for;
+              proxy_set_header X-Forwarded-Proto $$scheme;
           }
 
           error_page 500 502 503 504 /50x.html;
