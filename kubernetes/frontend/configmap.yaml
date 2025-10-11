@@ -28,7 +28,7 @@ data:
         keepalive_timeout  65;
 
         server {
-          listen 8080;
+          listen 80;
 
           # Отдача статики фронтенда
           location / {
