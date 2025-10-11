@@ -119,6 +119,19 @@ deploy_k8s:
     - kubectl describe pods -l app=frontend -n std-ext-013-24 | tail -n 40
     - kubectl describe rs -l app=frontend -n std-ext-013-24 | grep -A10 "Events"
     - kubectl get configmap nginx-conf -n std-ext-013-24 -o jsonpath='{.data.nginx\.conf}' | grep proxy_set_header
+    # Проверка связи frontend → backend
+    - echo "Checking backend connectivity from frontend pod..."
+    - |
+      FRONT_POD=$(kubectl get pod -l app=frontend -n std-ext-013-24 --no-headers -o custom-columns=":metadata.name" | head -n 1)
+      if [ -n "$FRONT_POD" ]; then
+        echo "Found frontend pod: $FRONT_POD"
+        kubectl exec -n std-ext-013-24 "$FRONT_POD" -- sh -c "curl -I http://backend:8080/  true"
+      else
+        echo "No frontend pod found, skipping backend connectivity check."
+      fi
+    # Вывод логов фронтенда для наглядности
+    - echo "=== frontend logs ==="
+    - kubectl logs -l app=frontend -n std-ext-013-24 --tail=40  true
   after_script:
     - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
 
