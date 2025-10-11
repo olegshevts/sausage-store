@@ -83,6 +83,10 @@ deploy_k8s:
     - echo "=== Backend rollout failed, printing container logs ==="
     - kubectl logs -l app=backend -n std-ext-013-24 --tail=50
     - kubectl describe pods -l app=backend -n std-ext-013-24 | tail -n 40
+    # Проверяем порты backend
+    - echo "Checking backend..."
+    - kubectl get svc backend -n std-ext-013-24 -o wide
+    - kubectl logs -l app=backend -n std-ext-013-24 --tail=50 | grep -i started
 
       # Deploy backend-report
     - echo "Deploying backend-report..."
@@ -125,7 +129,7 @@ deploy_k8s:
       FRONT_POD=$(kubectl get pod -l app=frontend -n std-ext-013-24 --no-headers -o custom-columns=":metadata.name" | head -n 1)
       if [ -n "$FRONT_POD" ]; then
         echo "Found frontend pod: $FRONT_POD"
-        kubectl exec -n std-ext-013-24 "$FRONT_POD" -- sh -c "curl -I http://backend:8080/  true"
+        kubectl exec -n std-ext-013-24 "$FRONT_POD" -- sh -c "curl -I http://backend:8080/" || true
       else
         echo "No frontend pod found, skipping backend connectivity check."
       fi
