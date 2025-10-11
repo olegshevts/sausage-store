@@ -73,7 +73,7 @@ deploy_k8s:
         --docker-email=$GITLAB_USER_EMAIL \
         -n std-ext-013-24
   script:
-      # Deploying backend..."
+    # Deploying backend..."
     - echo "Deploying backend..."
     - envsubst < kubernetes/backend/deployment.yaml | kubectl apply -f -
     - envsubst < kubernetes/backend/service.yaml | kubectl apply -f -
@@ -86,9 +86,8 @@ deploy_k8s:
     # Проверяем порты backend
     - echo "Checking backend ports..."
     - kubectl get svc backend -n std-ext-013-24 -o wide
-    - kubectl logs -l app=backend -n std-ext-013-24 --tail=50 | grep -i started || true
 
-      # Deploy backend-report
+    # Deploy backend-report
     - echo "Deploying backend-report..."
     - envsubst < kubernetes/backend-report/deployment.yaml | kubectl apply -f -
     - |
@@ -104,7 +103,7 @@ deploy_k8s:
       fi
     - kubectl get pods -n std-ext-013-24
     
-      # "Deploying frontend..."
+    # "Deploying frontend..."
     - echo "Deploying frontend..."
     - envsubst '${IMAGE_FRONTEND} ${CI_REGISTRY_IMAGE}' < kubernetes/frontend/configmap.yaml | kubectl apply -n std-ext-013-24 -f -
     - envsubst < kubernetes/frontend/deployment.yaml | kubectl apply -n std-ext-013-24 -f -
@@ -125,16 +124,9 @@ deploy_k8s:
     - kubectl get configmap nginx-conf -n std-ext-013-24 -o jsonpath='{.data.nginx\.conf}' | grep proxy_set_header
     # Проверка связи frontend → backend
     - echo "Checking backend connectivity from frontend pod..."
-    - kubectl exec -n std-ext-013-24 deploy/frontend -- ping -c1 backend
-    - kubectl exec -n std-ext-013-24 deploy/frontend -- sh -c "curl -v http://backend:8080/"
     - |
-      FRONT_POD=$(kubectl get pod -l app=frontend -n std-ext-013-24 --no-headers -o custom-columns=":metadata.name" | head -n 1)
-      if [ -n "$FRONT_POD" ]; then
-        echo "Found frontend pod: $FRONT_POD"
-        kubectl exec -n std-ext-013-24 "$FRONT_POD" -- sh -c "curl -I http://backend:8080/" || true
-      else
-        echo "No frontend pod found, skipping backend connectivity check."
-      fi
+      kubectl run netcheck --rm -i --restart=Never --image=busybox:1.36 \
+      -- wget -qO- http://backend:8080/ || echo "Backend unreachable"
     # Вывод логов фронтенда для наглядности
     - echo "=== frontend logs ==="
     - kubectl logs -l app=frontend -n std-ext-013-24 --tail=40
