@@ -31,6 +31,8 @@ spec:
               value: "0.0.0.0"
             - name: LOG_PATH
               value: "/tmp"
+            - name: REPORT_PATH
+              value: "/tmp"
       imagePullSecrets:
          - name: docker-config-secret
 #          livenessProbe:
