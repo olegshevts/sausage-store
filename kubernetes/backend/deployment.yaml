@@ -24,6 +24,11 @@ spec:
           ports:
             - name: backend
               containerPort: 8080
+          env:
+            - name: SERVER_PORT
+              value: "8080"
+            - name: SERVER_ADDRESS
+              value: "0.0.0.0"
       imagePullSecrets:
          - name: docker-config-secret
 #          livenessProbe:
