@@ -24,11 +24,12 @@ COPY --chown=jaruser:jaruser \
 
 # Добавляем healthcheck
 #HEALTHCHECK CMD curl --fail -s http://localhost:8080/actuator/health || exit 1
-HEALTHCHECK CMD wget --quiet --spider --tries=1 http://localhost:8080/actuator/health || exit 1
+# убрал для проверки
+#HEALTHCHECK CMD wget --quiet --spider --tries=1 http://localhost:8080/actuator/health || exit 1
 
 EXPOSE 8080
 USER jaruser
 #ENTRYPOINT - для Docker Compose
 #ENTRYPOINT ["java", "-Dmyserver.bindPort=8080", "-jar", "/app/sausage-store.jar"]
 #ENTRYPOINT - для K8s 
-ENTRYPOINT ["java", "-Dserver.port=8080", "-jar", "/app/sausage-store.jar"]
+ENTRYPOINT ["java", "-Dserver.address=0.0.0.0", "-Dserver.port=8080", "-jar", "/app/sausage-store.jar"]
