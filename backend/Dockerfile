@@ -28,4 +28,7 @@ HEALTHCHECK CMD wget --quiet --spider --tries=1 http://localhost:8080/actuator/h
 
 EXPOSE 8080
 USER jaruser
-ENTRYPOINT ["java", "-Dmyserver.bindPort=8080", "-jar", "/app/sausage-store.jar"]
+#ENTRYPOINT - для Docker Compose
+#ENTRYPOINT ["java", "-Dmyserver.bindPort=8080", "-jar", "/app/sausage-store.jar"]
+#ENTRYPOINT - для K8s 
+ENTRYPOINT ["java", "-Dserver.adress=0.0.0.0", "-Dserver.port=8080", "-jar", "/app/sausage-store.jar"]
