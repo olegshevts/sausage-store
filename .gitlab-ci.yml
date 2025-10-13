@@ -100,10 +100,9 @@ deploy_k8s:
     - kubectl logs -l app=backend -n std-ext-013-24 --tail=200 | grep profile
     - kubectl exec -n std-ext-013-24 deploy/backend -- jar tf /app/sausage-store.jar | grep DispatcherServlet || true
     - kubectl logs -l app=backend -n std-ext-013-24 | grep -E "Tomcat|Started" || true
-    - kubectl exec -n std-ext-013-24 deploy/backend -- sh -c 'unzip -l /app/sausage-store.jar | grep spring-boot-loader' || true
-    - kubectl exec -n std-ext-013-24 deploy/backend -- sh -c 'ss -tlnp || netstat -tlnp' || true
-    - kubectl run testclient --rm -i --restart=Never --image=busybox:1.36 -- wget -qO- http://backend:8080/actuator/health
-
+    - kubectl logs -l app=backend -n std-ext-013-24 --tail=300 | grep -i "Exception"
+    - kubectl logs -l app=backend -n std-ext-013-24 --tail=300 | grep -i "error"
+    
     # Deploy backend-report
     - echo "Deploying backend-report..."
     - envsubst < kubernetes/backend-report/deployment.yaml | kubectl apply -f -
