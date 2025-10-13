@@ -99,10 +99,10 @@ deploy_k8s:
     - kubectl exec -n std-ext-013-24 deploy/backend -- ls -la /app
     - kubectl logs -l app=backend -n std-ext-013-24 --tail=200 | grep profile
     - kubectl exec -n std-ext-013-24 deploy/backend -- jar tf /app/sausage-store.jar | grep DispatcherServlet || true
-    - kubectl logs -l app=backend -n std-ext-013-24 | grep -E "Tomcat|Started"
-    - kubectl exec -n std-ext-013-24 deploy/backend -- sh -c 'unzip -l /app/sausage-store.jar | grep spring-boot-loader'
-    - kubectl exec -n std-ext-013-24 deploy/backend -- sh -c 'ss -tlnp || netstat -tlnp'
-    
+    - kubectl logs -l app=backend -n std-ext-013-24 | grep -E "Tomcat|Started" || true
+    - kubectl exec -n std-ext-013-24 deploy/backend -- sh -c 'unzip -l /app/sausage-store.jar | grep spring-boot-loader' || true
+    - kubectl exec -n std-ext-013-24 deploy/backend -- sh -c 'ss -tlnp || netstat -tlnp' || true
+
     # Deploy backend-report
     - echo "Deploying backend-report..."
     - envsubst < kubernetes/backend-report/deployment.yaml | kubectl apply -f -
