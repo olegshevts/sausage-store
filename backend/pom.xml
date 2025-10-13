@@ -14,7 +14,8 @@
     <name>sausage-store</name>
     <description>Backend for sausage-store</description>
     <properties>
-        <java.version>16</java.version>
+    <!--16 исправил на 17 -->
+        <java.version>17</java.version>
         <sonar.projectKey>test_manual</sonar.projectKey>
         <sonar.qualitygate.wait>true</sonar.qualitygate.wait>
         <sonar.java.coveragePlugin>jacoco</sonar.java.coveragePlugin>
@@ -105,11 +106,6 @@
             <artifactId>flyway-core</artifactId>
             <version>8.0.5</version>
         </dependency>        
-        <!-- Добавлено -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
-        </dependency> 
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
