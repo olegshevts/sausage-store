@@ -93,6 +93,7 @@ deploy_k8s:
     #- kubectl logs -l app=backend -n std-ext-013-24 --since=5s
     - kubectl get pods -l app=backend -n std-ext-013-24
     - kubectl logs -l app=backend -n std-ext-013-24 --tail=100
+    - kubectl exec -n std-ext-013-24 deploy/backend -- wget -qO- http://localhost:8080/actuator/health || echo "no response"
 
     # Deploy backend-report
     - echo "Deploying backend-report..."
