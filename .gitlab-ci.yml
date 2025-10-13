@@ -95,6 +95,9 @@ deploy_k8s:
     - kubectl logs -l app=backend -n std-ext-013-24 --tail=100
     - kubectl exec -n std-ext-013-24 deploy/backend -- wget -qO- http://localhost:8080/actuator/health || echo "no response"
     - kubectl exec -n std-ext-013-24 deploy/backend -- wget -qO- http://localhost:8080/ || echo "no response"
+    - kubectl exec -n std-ext-013-24 deploy/backend -- printenv | grep -E 'SERVER|SPRING'
+    - kubectl exec -n std-ext-013-24 deploy/backend -- ls -la /app
+    - kubectl logs -l app=backend -n std-ext-013-24 --tail=200 | grep profile
 
     # Deploy backend-report
     - echo "Deploying backend-report..."
