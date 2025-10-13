@@ -33,6 +33,28 @@ spec:
               value: "/tmp"
             - name: REPORT_PATH
               value: "/tmp"
+            - name: NEXUS_REPO_USER
+              value: "${NEXUS_REPO_USER}"
+            - name: NEXUS_REPO_PASS
+              value: "${NEXUS_REPO_PASS}"
+            - name: PSQL_HOST
+              value: "${PSQL_HOST}"
+            - name: PSQL_PORT
+              value: "${PSQL_PORT}"
+            - name: PSQL_DBNAME
+              value: "${PSQL_DBNAME}"
+            - name: SPRING_DATASOURCE_URL
+              value: "jdbc:postgresql://${PSQL_HOST}:${PSQL_PORT}/${PSQL_DBNAME}?sslmode=verify-full&sslrootcert=/home/student/.postgresql/root.crt&target_session_attrs=read-write"
+            - name: MONGO_HOST
+              value: "rs01/rc1d-w2zjaa7i05fb849h.mdb.yandexcloud.net"
+            - name: MONGO_DATABASE
+              value: "std-ext-013-24"
+            - name: MONGO_USER
+              value: "${MONGO_USER}"
+            - name: MONGO_PASSWORD
+              value: "${MONGO_PASSWORD}"
+            - name: SPRING_DATA_MONGODB_URI
+              value: "mongodb://${MONGO_USER}:${MONGO_PASSWORD}@${MONGO_HOST}:27018/${MONGO_DATABASE}?tls=true"
       imagePullSecrets:
          - name: docker-config-secret
 #      livenessProbe:
