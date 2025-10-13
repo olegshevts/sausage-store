@@ -8,20 +8,6 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
-@RestController
-public class HealthController {
-
-    @GetMapping("/")
-    public String home() {
-        return "Backend is alive";
-    }
-
-    @GetMapping("/actuator/healthz")
-    public String health() {
-        return "OK";
-    }
-}
-
 @SpringBootApplication
 @EnableScheduling
 public class SausageApplication {
