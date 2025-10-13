@@ -4,9 +4,10 @@ ARG VERSION=${VERSION}
 WORKDIR /usr/src/app
 COPY ./src ./src
 COPY *.xml ./
-RUN wget -O  YandexInternalRootCA.crt https://storage.yandexcloud.net/cloud-certs/CA.pem \
-    && mvn versions:set -DnewVersion=${VERSION} && mvn package -Dmaven.test.skip=true
-
+#RUN wget -O  YandexInternalRootCA.crt https://storage.yandexcloud.net/cloud-certs/CA.pem \
+#    && mvn versions:set -DnewVersion=${VERSION} && mvn package -Dmaven.test.skip=true
+RUN wget -O  YandexInternalRootCA.crt https://storage.yandexcloud.net/cloud-certs/CA.pem 
+RUN mvn clean package -Dmaven.test.skip=true
 
 # шаг релиза
 #FROM bellsoft/liberica-runtime-container:jre-17-slim-musl
@@ -25,8 +26,10 @@ RUN keytool -importcert -file YandexInternalRootCA.crt \
     && rm -rf YandexInternalRootCA.crt \
     && groupadd --system jaruser \
     && useradd --system --no-create-home --gid jaruser jaruser
+#COPY --chown=jaruser:jaruser \
+#     --from=builder /usr/src/app/target/sausage-store-${VERSION}.jar ./sausage-store.jar
 COPY --chown=jaruser:jaruser \
-     --from=builder /usr/src/app/target/sausage-store-${VERSION}.jar ./sausage-store.jar
+     --from=builder /usr/src/app/target/sausage-store-*.jar ./sausage-store.jar
 
 # Добавляем healthcheck
 #HEALTHCHECK CMD curl --fail -s http://localhost:8080/actuator/health || exit 1
