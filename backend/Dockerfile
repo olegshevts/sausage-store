@@ -28,11 +28,11 @@ RUN keytool -importcert -file YandexInternalRootCA.crt \
     && useradd --system --no-create-home --gid jaruser jaruser \
     && apt-get update && apt-get install -y wget iputils-ping net-tools curl unzip \
     && rm -rf /var/lib/apt/lists/*
-    
+
 #COPY --chown=jaruser:jaruser \
 #     --from=builder /usr/src/app/target/sausage-store-${VERSION}.jar ./sausage-store.jar
 COPY --chown=jaruser:jaruser \
-     --from=builder /usr/src/app/target/sausage-store-${VERSION}.jar ./sausage-store.jar
+     --from=builder /usr/src/app/sausage-store-${VERSION}.jar ./sausage-store.jar
 RUN chown jaruser:jaruser  sausage-store.jar 
 
 EXPOSE 8080
