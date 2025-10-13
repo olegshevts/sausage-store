@@ -98,10 +98,6 @@ deploy_k8s:
     - kubectl exec -n std-ext-013-24 deploy/backend -- printenv | grep -E 'SERVER|SPRING'
     - kubectl exec -n std-ext-013-24 deploy/backend -- ls -la /app
     - kubectl logs -l app=backend -n std-ext-013-24 --tail=200 | grep profile || true
-    - kubectl exec -n std-ext-013-24 deploy/backend -- jar tf /app/sausage-store.jar | grep DispatcherServlet || true
-    - kubectl logs -l app=backend -n std-ext-013-24 | grep -E "Tomcat|Started" || true
-    - kubectl logs -l app=backend -n std-ext-013-24 --tail=300 | grep -i "Exception"
-    - kubectl logs -l app=backend -n std-ext-013-24 --tail=300 | grep -i "error"
 
     # Deploy backend-report
     - echo "Deploying backend-report..."
