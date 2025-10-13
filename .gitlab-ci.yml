@@ -98,7 +98,8 @@ deploy_k8s:
     - kubectl exec -n std-ext-013-24 deploy/backend -- printenv | grep -E 'SERVER|SPRING'
     - kubectl exec -n std-ext-013-24 deploy/backend -- ls -la /app
     - kubectl logs -l app=backend -n std-ext-013-24 --tail=200 | grep profile
-
+    - kubectl exec -n std-ext-013-24 deploy/backend -- jar tf /app/sausage-store.jar | grep DispatcherServlet
+    
     # Deploy backend-report
     - echo "Deploying backend-report..."
     - envsubst < kubernetes/backend-report/deployment.yaml | kubectl apply -f -
