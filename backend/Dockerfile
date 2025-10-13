@@ -9,8 +9,6 @@ COPY *.xml ./
 RUN wget -O  YandexInternalRootCA.crt https://storage.yandexcloud.net/cloud-certs/CA.pem \
     && mvn versions:set -DnewVersion=${VERSION} && mvn -B clean package spring-boot:repackage -DskipTests
 
-# Добавлено для проверки 131025
-RUN unzip -l target/sausage-store-*.jar | grep spring-boot-loader || true
 # шаг релиза
 #FROM bellsoft/liberica-runtime-container:jre-17-slim-musl
 FROM eclipse-temurin:17-jre-jammy
@@ -27,7 +25,10 @@ RUN keytool -importcert -file YandexInternalRootCA.crt \
     -alias yandex -cacerts -storepass changeit -noprompt \
     && rm -rf YandexInternalRootCA.crt \
     && groupadd --system jaruser \
-    && useradd --system --no-create-home --gid jaruser jaruser
+    && useradd --system --no-create-home --gid jaruser jaruser \
+    && apt-get update && apt-get install -y wget iputils-ping net-tools curl unzip \
+    && rm -rf /var/lib/apt/lists/*
+    
 #COPY --chown=jaruser:jaruser \
 #     --from=builder /usr/src/app/target/sausage-store-${VERSION}.jar ./sausage-store.jar
 COPY --chown=jaruser:jaruser \
