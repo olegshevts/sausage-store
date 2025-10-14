@@ -112,8 +112,6 @@ deploy_k8s:
     - kubectl exec -n std-ext-013-24 deploy/backend -- printenv | grep -E 'SERVER|SPRING'
     - kubectl exec -n std-ext-013-24 deploy/backend -- ls -la /app
     - kubectl logs -l app=backend -n std-ext-013-24 --tail=200 | grep profile || true
-    #- kubectl exec -n std-ext-013-24 deploy/backend -- sh -c "apt-get update && apt-get install -y netcat-openbsd && nc -vz rc1b-0cxy4gnjr4rhfrc1.mdb.yandexcloud.net 6432"
-    - kubectl run netcheck --rm -i --restart=Never --image=busybox:1.36 -- sh -c "nc -vz rc1b-0cxy4gnjr4rhfrc1.mdb.yandexcloud.net 6432"
     # Deploy backend-report
     - echo "Deploying backend-report..."
     - envsubst < kubernetes/backend-report/deployment.yaml | kubectl apply -f -
