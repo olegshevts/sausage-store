@@ -31,7 +31,7 @@ RUN keytool -importcert -file YandexInternalRootCA.crt \
     && rm -rf /var/lib/apt/lists/*
 # Попытка впихнуть сертификат для PostgresSQL
 RUN keytool -importcert -file /app/root.crt \
-    -alias yandex -cacerts -storepass changeit -noprompt \
+    -alias yandex2 -cacerts -storepass changeit -noprompt \
     && rm -f /app/root.crt
     
 #COPY --chown=jaruser:jaruser \
