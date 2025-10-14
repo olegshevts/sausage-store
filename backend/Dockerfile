@@ -41,7 +41,7 @@ RUN keytool -importcert -trustcacerts \
 COPY --chown=jaruser:jaruser \
      --from=builder /usr/src/app/target/sausage-store-${VERSION}.jar ./sausage-store.jar 
 
-RUN chown jaruser:jaruser  sausage-store.jar root.crt
+RUN chown jaruser:jaruser  sausage-store.jar
 
 EXPOSE 8080
 USER jaruser
