@@ -1,74 +1,40 @@
 version: "3.8"
 
 services:
-  backend-blue:
+  backend:
     image: ${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}
-    environment:
-      - VIRTUAL_HOST=blue
-      - VIRTUAL_PORT=8080
-    expose:
-      - "8080"
+    container_name: sausage-store-backend
+    ports:
+    - "8080:8080"  # 👈 Добавляем проброс порта
     env_file: 
-      - "sausage-store.env"
-    #env_file: 
-    #  - "/home/student/sausage-store.env"
+      - "/home/student/sausage-store.env"
     networks:
       - sausage_network 
-    healthcheck:
-      #test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
-      test: ["CMD", "wget", "--quiet", "--spider", "--tries=1", "http://localhost:8080/actuator/health"]
-      interval: 10s
-      timeout: 3s
-      retries: 3
-      start_period: 15s
-
-  backend-green:
-    image: ${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}
-    environment:
-      - VIRTUAL_HOST=green
-      - VIRTUAL_PORT=8080
-    expose:
-      - "8080"
-    env_file: 
-      - "sausage-store.env"
-    #env_file: 
-    #  - "/home/student/sausage-store.env"
-    networks:
-      - sausage_network
-    healthcheck:
-      #test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
-      test: ["CMD", "wget", "--quiet", "--spider", "--tries=1", "http://localhost:8080/actuator/health"]
-      interval: 10s
-      timeout: 3s
-      retries: 3
-      start_period: 15s
 
   backend-report:
     image: ${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}
     container_name: sausage-store-backend-report
+    restart: always
     environment:
       PORT: "${REPORT_PORT}"
       DB: "${REPORTS_MONGODB_URI}"
     networks:
-      - sausage_network
+      - sausage_network 
 
-  nginx-proxy:
+  frontend:
     image: ${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}
-    container_name: sausage-store-nginx-proxy
+    container_name: sausage-store-frontend
     restart: always
     ports:
       - "80:80"
     depends_on:
-      - backend-blue
-      - backend-green
+      - backend
       - backend-report
-    volumes:
-      - /var/run/docker.sock:/tmp/docker.sock:ro
-    environment:
-      - DEFAULT_HOST=blue  # начнем с blue как активного
     networks:
-      - sausage_network
+      - sausage_network 
 
 networks:
   sausage_network:
     driver: bridge
+  
+
