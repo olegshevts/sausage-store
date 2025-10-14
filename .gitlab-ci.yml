@@ -94,7 +94,7 @@ deploy_k8s:
     - kubectl apply -f kubernetes/backend/service.yaml 
     - echo "Checking rollout status for backend..."
     - kubectl rollout status deploy/backend --timeout=180s || true
-    #- echo "=== Backend rollout failed, printing container logs ==="
+    #- echo "=== Backend rollout failed, printing container logs ===d"
     #- kubectl describe pods -l app=backend -n std-ext-013-24 | tail -n 40
 
     # Проверяем порты backend
