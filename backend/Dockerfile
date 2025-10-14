@@ -4,6 +4,7 @@ ARG VERSION=${VERSION}
 WORKDIR /usr/src/app
 COPY ./src ./src
 COPY *.xml ./
+
 #RUN wget -O  YandexInternalRootCA.crt https://storage.yandexcloud.net/cloud-certs/CA.pem \
 #    && mvn versions:set -DnewVersion=${VERSION} && mvn package -Dmaven.test.skip=true
 RUN wget -O  YandexInternalRootCA.crt https://storage.yandexcloud.net/cloud-certs/CA.pem \
@@ -32,7 +33,8 @@ RUN keytool -importcert -file YandexInternalRootCA.crt \
 #COPY --chown=jaruser:jaruser \
 #     --from=builder /usr/src/app/target/sausage-store-${VERSION}.jar ./sausage-store.jar
 COPY --chown=jaruser:jaruser \
-     --from=builder /usr/src/app/target/sausage-store-${VERSION}.jar ./sausage-store.jar 
+     --from=builder /usr/src/app/target/sausage-store-${VERSION}.jar ./sausage-store.jar \
+COPY ./root.crt /app/root.crt
 RUN chown jaruser:jaruser  sausage-store.jar 
 
 EXPOSE 8080
