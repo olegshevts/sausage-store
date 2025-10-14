@@ -23,4 +23,4 @@ COPY --chown=jaruser:jaruser \
      --from=builder /usr/src/app/target/sausage-store-${VERSION}.jar ./sausage-store.jar
 EXPOSE 8080
 USER jaruser
-ENTRYPOINT ["java", "-Dmserver.port=8080", "-jar", "/app/sausage-store.jar"]
+ENTRYPOINT ["java", "-Dserver.port=8080", "-jar", "/app/sausage-store.jar"]
