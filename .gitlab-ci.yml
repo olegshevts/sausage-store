@@ -153,7 +153,6 @@ deploy_k8s:
     - echo "Checking backend connectivity from frontend pod..."
     - |
       kubectl run netcheck --rm -i --restart=Never --image=busybox:1.36 -- wget -qO- http://backend:8080/ || echo "Backend unreachable"
-    - kubectl get svc frontend -n std-ext-013-24 -o || true 
     
     # Вывод логов фронтенда для наглядности
     - echo "=== frontend logs ==="
