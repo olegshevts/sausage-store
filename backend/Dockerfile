@@ -33,9 +33,9 @@ RUN keytool -importcert -file YandexInternalRootCA.crt \
 #COPY --chown=jaruser:jaruser \
 #     --from=builder /usr/src/app/target/sausage-store-${VERSION}.jar ./sausage-store.jar
 COPY --chown=jaruser:jaruser \
-     --from=builder /usr/src/app/target/sausage-store-${VERSION}.jar ./sausage-store.jar \
+     --from=builder /usr/src/app/target/sausage-store-${VERSION}.jar ./sausage-store.jar 
 COPY ./root.crt /app/root.crt
-RUN chown jaruser:jaruser  sausage-store.jar 
+RUN chown jaruser:jaruser  sausage-store.jar root.crt
 
 EXPOSE 8080
 USER jaruser
