@@ -44,7 +44,7 @@ spec:
             - name: PSQL_DBNAME
               value: "${PSQL_DBNAME}"
             - name: SPRING_DATASOURCE_URL
-              value: "jdbc:postgresql://${PSQL_HOST}:${PSQL_PORT}/${PSQL_DBNAME}?sslmode=verify-full&sslrootcert=/home/student/.postgresql/root.crt&target_session_attrs=read-write"
+              value: "jdbc:postgresql://${PSQL_HOST}:${PSQL_PORT}/${PSQL_DBNAME}?sslmode=verify-full&sslrootcert=/app/root.crt&target_session_attrs=read-write"
             - name: MONGO_HOST
               value: "rs01/rc1d-w2zjaa7i05fb849h.mdb.yandexcloud.net"
             - name: MONGO_DATABASE
