@@ -89,22 +89,19 @@ deploy_k8s:
   script:
     # Deploying backend..."
     - echo "Deploying backend..."
+    - envsubst '${IMAGE_BACKEND} ${CI_REGISTRY_IMAGE}' < kubernetes/backend/configmap.yaml | kubectl apply -n std-ext-013-24 -f -
     - envsubst < kubernetes/backend/deployment.yaml |  kubectl apply -f - 
-    - kubectl set image deployment/backend backend=${IMAGE_BACKEND} -n std-ext-013-24
+    #- kubectl set image deployment/backend backend=${IMAGE_BACKEND} -n std-ext-013-24
     - kubectl apply -f kubernetes/backend/service.yaml 
+
     - echo "Checking rollout status for backend..."
     - kubectl rollout status deploy/backend --timeout=180s || true
-    #- echo "=== Backend rollout failed, printing container logs ===d"
-    #- kubectl describe pods -l app=backend -n std-ext-013-24 | tail -n 40
 
     # Проверяем порты backend
     - echo "Checking backend ports..."
     - kubectl get svc backend -n std-ext-013-24 -o wide
-    #- kubectl exec -n std-ext-013-24 deploy/backend -- netstat -tlnp || ss -tlnp
     - kubectl exec -n std-ext-013-24 deploy/backend -- ps -ef | grep java || true
     - kubectl describe deploy backend -n std-ext-013-24 | grep -A2 SERVER
-    #- kubectl describe pod -l app=backend -n std-ext-013-24 | tail -n 20
-    #- kubectl logs -l app=backend -n std-ext-013-24 --since=5s
     - kubectl get pods -l app=backend -n std-ext-013-24
     - kubectl logs -l app=backend -n std-ext-013-24 --tail=100
     - kubectl exec -n std-ext-013-24 deploy/backend -- wget -qO- http://localhost:8080/actuator/health || echo "no response"
@@ -112,6 +109,7 @@ deploy_k8s:
     - kubectl exec -n std-ext-013-24 deploy/backend -- printenv | grep -E 'SERVER|SPRING'
     - kubectl exec -n std-ext-013-24 deploy/backend -- ls -la /app
     - kubectl logs -l app=backend -n std-ext-013-24 --tail=200 | grep profile || true
+    
     # Deploy backend-report
     - echo "Deploying backend-report..."
     - envsubst < kubernetes/backend-report/deployment.yaml | kubectl apply -f -
