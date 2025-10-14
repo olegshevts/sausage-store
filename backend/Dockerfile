@@ -15,7 +15,7 @@ RUN wget -O  YandexInternalRootCA.crt https://storage.yandexcloud.net/cloud-cert
 FROM eclipse-temurin:17-jre-jammy
 ARG VERSION=${VERSION}
 WORKDIR /app
-
+COPY ./root.crt /app/root.crt
 COPY --from=builder /usr/src/app/YandexInternalRootCA.crt .
 #RUN keytool -importcert -file YandexInternalRootCA.crt \
 #    -alias yandex -cacerts -storepass changeit -noprompt \
@@ -29,12 +29,18 @@ RUN keytool -importcert -file YandexInternalRootCA.crt \
     && useradd --system --no-create-home --gid jaruser jaruser \
     && apt-get update && apt-get install -y wget iputils-ping net-tools curl unzip \
     && rm -rf /var/lib/apt/lists/*
+# Попытка впихнуть сертификат для PostgresSQL
+RUN keytool -importcert -trustcacerts \
+    -file /app/root.crt \
+    -alias yandex \
+    -keystore $JAVA_HOME/lib/security/cacerts \
+    && rm -f /app/root.crt
     
 #COPY --chown=jaruser:jaruser \
 #     --from=builder /usr/src/app/target/sausage-store-${VERSION}.jar ./sausage-store.jar
 COPY --chown=jaruser:jaruser \
      --from=builder /usr/src/app/target/sausage-store-${VERSION}.jar ./sausage-store.jar 
-COPY ./root.crt /app/root.crt
+
 RUN chown jaruser:jaruser  sausage-store.jar root.crt
 
 EXPOSE 8080
