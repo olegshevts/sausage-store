@@ -90,8 +90,7 @@ deploy_k8s:
     # Deploying backend..."
     - echo "Deploying backend..."
     - envsubst '${IMAGE_BACKEND} ${CI_REGISTRY_IMAGE}' < kubernetes/backend/configmap.yaml | kubectl apply -n std-ext-013-24 -f -
-    - envsubst < kubernetes/backend/deployment.yaml |  kubectl apply -f - 
-    #- kubectl set image deployment/backend backend=${IMAGE_BACKEND} -n std-ext-013-24
+    - envsubst '${IMAGE_BACKEND} ${CI_REGISTRY_IMAGE}' < kubernetes/backend/deployment.yaml |  kubectl apply -n std-ext-013-24 -f - 
     - kubectl apply -f kubernetes/backend/service.yaml 
 
     - echo "Checking rollout status for backend..."
