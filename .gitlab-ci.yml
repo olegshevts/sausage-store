@@ -109,9 +109,10 @@ deploy_k8s:
     - kubectl exec -n std-ext-013-24 deploy/backend -- printenv | grep -E 'SERVER|SPRING'
     - kubectl exec -n std-ext-013-24 deploy/backend -- ls -la /app
     - kubectl logs -l app=backend -n std-ext-013-24 --tail=200 | grep profile || true
-    
+
     # Deploy backend-report
     - echo "Deploying backend-report..."
+    - envsubst '${IMAGE_BACKEND_REPORT} ${CI_REGISTRY_IMAGE}' < kubernetes/backend-report/configmap.yaml | kubectl apply -n std-ext-013-24 -f -
     - envsubst < kubernetes/backend-report/deployment.yaml | kubectl apply -f -
     - |
       echo "Checking rollout status..."
