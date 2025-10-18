@@ -70,8 +70,8 @@ deploy_k8s:
     # Deploying backend..."
     - echo "Deploying backend..."
     - envsubst '${IMAGE_BACKEND}' < kubernetes/backend/configmap.yaml | kubectl apply -n std-ext-013-24 -f -
-    - envsubst '${IMAGE_BACKEND}' < kubernetes/backend/deployment.yaml | kubectl apply -n std-ext-013-24 -f - 
-    - kubectl apply -f kubernetes/backend/service.yaml 
+    - kubectl apply -n std-ext-013-24 -f kubernetes/backend/deployment.yaml
+    - kubectl apply -n std-ext-013-24 -f kubernetes/backend/service.yaml 
 
     - echo "Checking rollout status for backend..."
     - kubectl rollout status deploy/backend --timeout=180s || true
