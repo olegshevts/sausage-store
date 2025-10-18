@@ -21,4 +21,4 @@ data:
   MONGO_DATABASE: "std-ext-020-59"
   MONGO_USER: "std-ext-020-59"
   MONGO_PASSWORD: "c365sUAi"
-  SPRING_DATA_MONGODB_URI: "mongodb://std-ext-020-59:c365sUAi@rs01/rc1d-w2zjaa7i05fb849h.mdb.yandexcloud.net:27018/std-ext-020-59?tls=true"
+  SPRING_DATA_MONGODB_URI: "mongodb://rs01/rc1d-w2zjaa7i05fb849h.mdb.yandexcloud.net:27018/std-ext-020-59?tls=true"
