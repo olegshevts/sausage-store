@@ -9,18 +9,19 @@ RUN wget -O  YandexInternalRootCA.crt https://storage.yandexcloud.net/cloud-cert
 
 
 # шаг релиза
-FROM bellsoft/liberica-runtime-container:jre-17-slim-musl
+#FROM bellsoft/liberica-runtime-container:jre-17-slim-musl
+FROM eclipse-temurin:17-jre-jammy
 ARG VERSION=${VERSION}
 WORKDIR /app
 
 COPY --from=builder /usr/src/app/YandexInternalRootCA.crt .
 RUN keytool -importcert -file YandexInternalRootCA.crt \
     -alias yandex -cacerts -storepass changeit -noprompt \
-    && addgroup --system jaruser \
-    && adduser -S -s /bin/false -G jaruser jaruser -D -H
+    && rm -rf YandexInternalRootCA.crt \
+    && groupadd --system jaruser \
+    && useradd --system --no-create-home --gid jaruser jaruser
 COPY --chown=jaruser:jaruser \
      --from=builder /usr/src/app/target/sausage-store-${VERSION}.jar ./sausage-store.jar
 EXPOSE 8080
 USER jaruser
-ENTRYPOINT ["java", "-Dserver.port=8080", "-jar", "/app/sausage-store.jar"]
-#    && rm -rf YandexInternalRootCA.crt \
+ENTRYPOINT ["java", "-Dserver.address=0.0.0.0", "-Dserver.port=8080", "-jar", "/app/sausage-store.jar"]
