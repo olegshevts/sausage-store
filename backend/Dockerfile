@@ -16,7 +16,6 @@ WORKDIR /app
 COPY --from=builder /usr/src/app/YandexInternalRootCA.crt .
 RUN keytool -importcert -file YandexInternalRootCA.crt \
     -alias yandex -cacerts -storepass changeit -noprompt \
-    && rm -rf YandexInternalRootCA.crt \
     && addgroup --system jaruser \
     && adduser -S -s /bin/false -G jaruser jaruser -D -H
 COPY --chown=jaruser:jaruser \
@@ -24,3 +23,4 @@ COPY --chown=jaruser:jaruser \
 EXPOSE 8080
 USER jaruser
 ENTRYPOINT ["java", "-Dserver.port=8080", "-jar", "/app/sausage-store.jar"]
+#    && rm -rf YandexInternalRootCA.crt \
