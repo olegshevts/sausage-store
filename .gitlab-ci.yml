@@ -68,7 +68,7 @@ deploy_k8s:
     - export PSQL_HOST="${PSQL_HOST}"
     - export PSQL_PORT="${PSQL_PORT}"
     - export PSQL_DBNAME="${PSQL_DBNAME}"
-    - export SPRING_DATASOURCE_URL="jdbc:postgresql://rc1d-pfrpakilvehe5tgm.mdb.yandexcloud.net:6432/std-ext-020-59?sslmode=verify-full&sslrootcert=/backend/YandexInternalRootCA.crt&target_session_attrs=read-write"
+    - export SPRING_DATASOURCE_URL="jdbc:postgresql://rc1d-pfrpakilvehe5tgm.mdb.yandexcloud.net:6432/std-ext-020-59?sslmode=verify-full&target_session_attrs=read-write"
     - export MONGO_HOST="rs01/rc1d-w2zjaa7i05fb849h.mdb.yandexcloud.net"
     - export MONGO_DATABASE="std-ext-020-59"
     - export MONGO_USER="${MONGO_USER}"
