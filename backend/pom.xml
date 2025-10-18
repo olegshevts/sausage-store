@@ -25,17 +25,17 @@
     </properties>
     <dependencies>
 
-     <!-- <dependency>
+       <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-mongodb</artifactId>
-        </dependency> 
+        </dependency>
 
 
        <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <version>42.5.4</version>
-        </dependency> -->
+        </dependency>
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -100,11 +100,11 @@
             <scope>test</scope>
         </dependency>
         
-       <!-- <dependency>
+        <dependency>
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-core</artifactId>
             <version>8.0.5</version>
-        </dependency>    -->    
+        </dependency>        
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -143,7 +143,7 @@
                     </execution>
                 </executions>
             </plugin>
-            <!-- <plugin>
+            <plugin>
                 <groupId>org.flywaydb</groupId>
                 <artifactId>flyway-maven-plugin</artifactId>
                 <version>8.0.5</version>
@@ -152,7 +152,7 @@
                         <location>classpath:db/migration</location>
                     </locations>
                 </configuration>
-            </plugin> -->
+            </plugin>
         </plugins>
     </build>
 
