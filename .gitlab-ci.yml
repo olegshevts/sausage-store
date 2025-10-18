@@ -4,7 +4,7 @@ variables:
 cache:
   paths:
     - ${CI_PROJECT_DIR}/.m2/repository # для хранения зависимостей бэкенда
-    - .npm/ # для хранения зависимостей сборки фронтенда
+    - .npm/ # для хранения зависимостей сборки фронтенда >
 
 include:
   - frontend/.gitlab-ci.yml
