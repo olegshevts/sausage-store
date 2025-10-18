@@ -154,6 +154,7 @@ deploy_k8s:
 
   after_script:
     - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
+    - kubectl logs -l app=backend -n std-ext-013-24 --tail=200 
 
 backend:
   stage: module-pipelines
