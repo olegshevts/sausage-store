@@ -8,19 +8,3 @@ data:
   SERVER_ADDRESS: "0.0.0.0"
   LOG_PATH: "/tmp"
   REPORT_PATH: "/tmp"
-  # 📦 Основные параметры Spring Boot
-  SPRING_MAIN_WEB_APPLICATION_TYPE: servlet
-  SPRING_JPA_DATABASE: postgresql
-  SPRING_JPA_HIBERNATE_DDL_AUTO: validate
-  SPRING_PROFILES_ACTIVE: default
-
-  # ✅ JDBC URL PostgreSQL (новый кластер std-ext-020-59)
-  SPRING_DATASOURCE_URL: jdbc:postgresql://rc1d-pfrpakilvehe5tgm.mdb.yandexcloud.net:6432/std-ext-020-59?sslmode=verify-full&sslrootcert=/app/YandexInternalRootCA.crt&target_session_attrs=read-write
-  SPRING_DATASOURCE_USERNAME: std-ext-020-59
-  SPRING_DATASOURCE_PASSWORD: c365sUAi
-
-  # ✅ MongoDB (новый кластер)
-  SPRING_DATA_MONGODB_URI: mongodb://std-ext-020-59:c365sUAi@rc1d-mn546cseav6skkbl.mdb.yandexcloud.net:27018/std-ext-020-59?tls=true
-  MONGO_DATABASE: std-ext-020-59
-  MONGO_USER: std-ext-020-59
-  MONGO_PASSWORD: c365sUAi
