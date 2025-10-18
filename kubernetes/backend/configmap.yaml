@@ -8,3 +8,6 @@ data:
   SERVER_ADDRESS: "0.0.0.0"
   LOG_PATH: "/tmp"
   REPORT_PATH: "/tmp"
+  SPRING_DATASOURCE_URL: jdbc:postgresql://rc1d-pfrpakilvehe5tgm.mdb.yandexcloud.net:6432/std-ext-020-59?sslmode=verify-full&target_session_attrs=read-write
+  SPRING_DATASOURCE_USERNAME: std-ext-020-59
+  SPRING_DATASOURCE_PASSWORD: c365sUAi
