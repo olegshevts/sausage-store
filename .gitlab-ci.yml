@@ -118,6 +118,7 @@ deploy_k8s:
     - envsubst < kubernetes/frontend/deployment.yaml | kubectl apply -n std-ext-013-24 -f -
     - envsubst < kubernetes/frontend/service.yaml | kubectl apply -n std-ext-013-24 -f -
     - envsubst < kubernetes/frontend/ingress.yaml | kubectl apply -n std-ext-013-24 -f -
+    - envsubst < kubernetes/frontend/secrets.yaml | kubectl apply -n std-ext-013-24 -f -
     
     # проверка configmap
     - kubectl get configmap nginx-conf -n std-ext-013-24 -o jsonpath='{.data.nginx\.conf}' | nl | sed -n '30,45p'
