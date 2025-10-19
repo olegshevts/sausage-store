@@ -77,8 +77,9 @@ deploy_k8s:
     # Deploying backend..."
     - echo "Deploying backend..."
     - envsubst '${IMAGE_BACKEND} ${CI_REGISTRY_IMAGE}' < kubernetes/backend/configmap.yaml | kubectl apply -n std-ext-013-24 -f -
-    - envsubst '${IMAGE_BACKEND} ${CI_REGISTRY_IMAGE}' < kubernetes/backend/deployment.yaml |  kubectl apply -f - 
-    - kubectl apply -f kubernetes/backend/service.yaml 
+    - envsubst '${IMAGE_BACKEND} ${CI_REGISTRY_IMAGE}' < kubernetes/backend/deployment.yaml |  kubectl apply -n std-ext-013-24 -f - 
+    - envsubst '${IMAGE_BACKEND} ${CI_REGISTRY_IMAGE}' < kubernetes/backend/secrets.yaml |  kubectl apply -n std-ext-013-24 -f - 
+    - envsubst '${IMAGE_BACKEND} ${CI_REGISTRY_IMAGE}' < kubernetes/backend/service.yaml |  kubectl apply -n std-ext-013-24 -f - 
 
     - echo "Checking rollout status for backend..."
     - kubectl rollout status deploy/backend --timeout=180s || true
@@ -122,15 +123,15 @@ deploy_k8s:
     - kubectl get configmap nginx-conf -n std-ext-013-24 -o jsonpath='{.data.nginx\.conf}' | nl | sed -n '30,45p'
     
     # Debbuging
-    - echo "Debbuging before rollout"
-    - kubectl get all -n std-ext-013-24
-    - kubectl describe deployment frontend -n std-ext-013-24
-    - echo "Checking rollout status..."
-    - kubectl rollout status deploy/frontend --timeout=180s || true
-    - echo "=== frontend rollout failed, printing container logs ==="
-    - kubectl logs -l app=frontend -n std-ext-013-24 --tail=50
-    - kubectl describe pods -l app=frontend -n std-ext-013-24 | tail -n 40
-    - kubectl describe rs -l app=frontend -n std-ext-013-24 | grep -A10 "Events"
+    #- echo "Debbuging before rollout"
+    #- kubectl get all -n std-ext-013-24
+    #- kubectl describe deployment frontend -n std-ext-013-24
+    #- echo "Checking rollout status..."
+    #- kubectl rollout status deploy/frontend --timeout=180s || true
+    #- echo "=== frontend rollout failed, printing container logs ==="
+    #- kubectl logs -l app=frontend -n std-ext-013-24 --tail=50
+    #- kubectl describe pods -l app=frontend -n std-ext-013-24 | tail -n 40
+    #- kubectl describe rs -l app=frontend -n std-ext-013-24 | grep -A10 "Events"
     
     # Проверка связи frontend → backend
     - echo "Checking backend connectivity from frontend pod..."
