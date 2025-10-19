@@ -84,15 +84,15 @@ deploy_k8s:
     - kubectl rollout status deploy/backend --timeout=180s || true
 
     # Проверяем порты backend
-    - echo "Checking backend ports..."
-    - kubectl get svc backend -n std-ext-013-24 -o wide
-    - kubectl exec -n std-ext-013-24 deploy/backend -- ps -ef | grep java || true
-    - kubectl describe deploy backend -n std-ext-013-24 | grep -A2 SERVER
-    - kubectl get pods -l app=backend -n std-ext-013-24
-    - kubectl exec -n std-ext-013-24 deploy/backend -- printenv | grep -E 'SERVER|SPRING'
-    - kubectl exec -n std-ext-013-24 deploy/backend -- ls -la /app
-    - kubectl logs -l app=backend -n std-ext-013-24 --tail=200 | grep profile || true
-    - kubectl logs -l app=backend -n std-ext-013-24 --tail=200 
+    #- echo "Checking backend ports..."
+    #- kubectl get svc backend -n std-ext-013-24 -o wide
+    #- kubectl exec -n std-ext-013-24 deploy/backend -- ps -ef | grep java || true
+    #- kubectl describe deploy backend -n std-ext-013-24 | grep -A2 SERVER
+    #- kubectl get pods -l app=backend -n std-ext-013-24
+    #- kubectl exec -n std-ext-013-24 deploy/backend -- printenv | grep -E 'SERVER|SPRING'
+    #- kubectl exec -n std-ext-013-24 deploy/backend -- ls -la /app
+    #- kubectl logs -l app=backend -n std-ext-013-24 --tail=200 | grep profile || true
+    #- kubectl logs -l app=backend -n std-ext-013-24 --tail=200 
 
     # Deploy backend-report
     - echo "Deploying backend-report..."
