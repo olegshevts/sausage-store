@@ -138,7 +138,7 @@ deploy_k8s:
       kubectl run netcheck --rm -i --restart=Never --image=busybox:1.36 -- wget -qO- http://backend:8080/ || echo "Backend unreachable"
     
     - kubectl logs -l app=backend -n std-ext-013-24 --tail=300 
-    #- kubectl port-forward -n std-ext-013-24 deploy/backend 8080:8080
+    #- kubectl port-forward -n std-ext-013-24 deploy/backend 8080:8080 > /dev/null 2>&1 &
     - kubectl get pods -n std-ext-013-24 -l app=backend 
 
   after_script:
