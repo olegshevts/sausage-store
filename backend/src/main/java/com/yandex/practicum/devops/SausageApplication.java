@@ -12,9 +12,9 @@ import org.springframework.data.mongodb.repository.config.EnableMongoRepositorie
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
-@EnableJpaRepositories(basePackages = "com.yandex.practicum.devops.repository")
+'''@EnableJpaRepositories(basePackages = "com.yandex.practicum.devops.repository")
 @EntityScan(basePackages = "com.yandex.practicum.devops.model")
-@EnableMongoRepositories(basePackages = "none")  // полностью отключаем Mongo
+@EnableMongoRepositories(basePackages = "none")  // полностью отключаем Mongo '''
 @EnableScheduling
 public class SausageApplication {
 
