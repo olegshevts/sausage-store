@@ -146,8 +146,10 @@ deploy_k8s:
     #- |
     #  kubectl run netcheck --rm -i --restart=Never --image=busybox:1.36 -- wget -qO- http://backend:8080/ || echo "Backend unreachable"  
     #- kubectl logs -l app=backend -n std-ext-013-24 --tail=300 
-    #- kubectl get pods -n std-ext-013-24 -l app=backend 
+    - kubectl get pods -n std-ext-013-24 -l app=backend -o wide
+    - kubectl describe pod -l app=backend -n std-ext-013-24 | grep -A5 "Readiness probe"
     - kubectl describe pod -l app=backend -n std-ext-013-24 | grep -A5 Readiness
+    - kubectl logs -l app=backend -n std-ext-013-24 --tail=50
   after_script:
     - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
     
