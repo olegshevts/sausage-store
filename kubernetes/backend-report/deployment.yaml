@@ -28,7 +28,7 @@ spec:
               containerPort: 8080
       affinity:
         podAntiAffinity:
-          requiredDuringSchedulingIgnoreDuringExecution:
+          requiredDuringSchedulingIgnoredDuringExecution:
             - labelSelector:
                 matchExpressions:
                   - key: app
