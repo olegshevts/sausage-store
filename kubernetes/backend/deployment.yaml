@@ -7,8 +7,12 @@ metadata:
     app: backend
 spec:
   replicas: 1
+  revisionHistoryLimits: 12
   strategy:
-    type: Recreate
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 20%
   selector:
     matchLabels:
       app: backend
@@ -29,6 +33,15 @@ spec:
                 name: backend-config
             - secretRef:
                 name: backend-secrets
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+            successThreshold: 1
           env:
             - name: SERVER_PORT
               value: "8080"
