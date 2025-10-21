@@ -43,7 +43,7 @@ deploy_k8s:
     - echo "$KUBECONFIG_PROD" > /root/.kube/kubeconfig.yaml
     - export KUBECONFIG=/root/.kube/kubeconfig.yaml
     - unset KUBERNETES_SERVICE_HOST
-    # 3. Проверяем подключение к кластеру
+    # 3. Проверяем подключение к кластеру.
     - echo "=== Checking cluster access ==="
     - kubectl config use-context std-ext-013-24@yc-managed-k8s --kubeconfig=/root/.kube/kubeconfig.yaml
     - kubectl config set-context --current --namespace=std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml
