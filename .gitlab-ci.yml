@@ -3,7 +3,7 @@ variables:
 
 cache:
   paths:
-    - ${CI_PROJECT_DIR}/.m2/repository # для хранения зависимостей бэкенда
+    - ${CI_PROJECT_DIR}/.m2/repository # для хранения зависимостей бэкенда.
     - .npm/ # для хранения зависимостей сборки фронтенда
 
 include:
@@ -80,6 +80,7 @@ deploy_k8s:
     - envsubst '${IMAGE_BACKEND} ${CI_REGISTRY_IMAGE}' < kubernetes/backend/deployment.yaml |  kubectl apply -n std-ext-013-24 -f - 
     - kubectl apply -n std-ext-013-24 -f kubernetes/backend/secrets.yaml  
     - kubectl apply -n std-ext-013-24 -f kubernetes/backend/service.yaml 
+    - kubectl apply -n std-ext-013-24 -f kubernetes/backend/vpa.yaml 
 
     - echo "Checking rollout status for backend..."
     - kubectl rollout status deploy/backend --timeout=180s || true
@@ -98,7 +99,8 @@ deploy_k8s:
     # Deploy backend-report
     - echo "Deploying backend-report..."
     - envsubst '${IMAGE_BACKEND_REPORT} ${CI_REGISTRY_IMAGE}' < kubernetes/backend-report/configmap.yaml | kubectl apply -n std-ext-013-24 -f -
-    - envsubst < kubernetes/backend-report/deployment.yaml | kubectl apply -f -
+    - envsubst '${IMAGE_BACKEND_REPORT} ${CI_REGISTRY_IMAGE}' < kubernetes/backend-report/deployment.yaml | kubectl apply -n std-ext-013-24 -f -
+    - kubectl apply -n std-ext-013-24 -f kubernetes/backend-report/hpa.yaml
     - |
       echo "Checking rollout status..."
       if ! kubectl rollout status deploy/backend-report --timeout=180s; then
@@ -112,6 +114,11 @@ deploy_k8s:
       fi
     - kubectl get pods -n std-ext-013-24
     
+    # Проверка HPA
+    - echo "Checking HPA status for backend-report..."
+    - kubectl get hpa backend-report-hpa -n std-ext-013-24 -o wide || echo "HPA not found!"
+    - kubectl describe hpa backend-report-hpa -n std-ext-013-24
+
     # "Deploying frontend..."
     - echo "Deploying frontend..."
     - envsubst '${IMAGE_FRONTEND} ${CI_REGISTRY_IMAGE}' < kubernetes/frontend/configmap.yaml | kubectl apply -n std-ext-013-24 -f -
@@ -134,15 +141,13 @@ deploy_k8s:
     #- kubectl describe pods -l app=frontend -n std-ext-013-24 | tail -n 40
     #- kubectl describe rs -l app=frontend -n std-ext-013-24 | grep -A10 "Events"
     
-    # Проверка связи frontend → backend
-    - echo "Checking backend connectivity from frontend pod..."
-    - |
-      kubectl run netcheck --rm -i --restart=Never --image=busybox:1.36 -- wget -qO- http://backend:8080/ || echo "Backend unreachable"
-    
-    - kubectl logs -l app=backend -n std-ext-013-24 --tail=300 
-    #- kubectl port-forward -n std-ext-013-24 deploy/backend 8080:8080 > /dev/null 2>&1 &
-    - kubectl get pods -n std-ext-013-24 -l app=backend 
-
+    # Проверки разных элементов:
+    - echo "Проверки разных элементов:..."
+    #- |
+    #  kubectl run netcheck --rm -i --restart=Never --image=busybox:1.36 -- wget -qO- http://backend:8080/ || echo "Backend unreachable"  
+    #- kubectl logs -l app=backend -n std-ext-013-24 --tail=300 
+    #- kubectl get pods -n std-ext-013-24 -l app=backend 
+    - kubectl describe pod -l app=backend -n std-ext-013-24 | grep -A5 Readiness
   after_script:
     - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
     

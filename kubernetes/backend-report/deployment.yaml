@@ -3,10 +3,12 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: backend-report
+  namespace: std-ext-013-24
   labels:
     app: backend-report
 spec:
   replicas: 1
+  revisionHistoryLimits: 12
   strategy:
     type: Recreate
   selector:
@@ -24,6 +26,15 @@ spec:
           ports:
             - name: backend-report
               containerPort: 8080
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoreDuringExecution:
+            - labelSelector:
+                matchExpressions:
+                  - key: app
+                    operator: In
+                    values: ["backend-report"]
+              topologyKey: kubernetes.io/hostname
       imagePullSecrets:
          - name: docker-config-secret
 #          livenessProbe:
