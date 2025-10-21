@@ -10,9 +10,9 @@ build-frontend-docker:
   image: 
     name: gcr.io/kaniko-project/executor:v1.9.0-debug
     entrypoint: [""]
-  #only:
-  #  changes:
-  #    - frontend/**/*
+  only:
+    changes:
+      - frontend/**/*
   script:
   - echo "test"
   - /kaniko/executor
