@@ -181,11 +181,9 @@ helm_lint:
     - echo "=== 🧪 Пробная установка (helm upgrade --install --dry-run) ==="
     - helm upgrade --install sausage-store $CHART_DIR -n $KUBE_NAMESPACE --dry-run --debug
     - echo "✅ Проверка helm_lint завершена успешно"
-  only:
-    - kubernetes-deployment
-  allow_failure: false
   #only:
   #  - kubernetes-deployment
+  allow_failure: false
 
 helm_publish:
   stage: helm
@@ -210,8 +208,7 @@ helm_publish:
   #  - kubernetes-deployment
   when: on_success
   allow_failure: false
-  only:
-    - kubernetes-deployment
+
 
 backend:
   stage: module-pipelines
