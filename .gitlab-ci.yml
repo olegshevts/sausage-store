@@ -189,9 +189,9 @@ helm_publish:
   stage: helm
   image: alpine/helm:3.14.2
   script:
-    cd sausage-store-chart
+    - cd sausage-store-chart
     - helm package .
-    - curl -u $NEXUS_REPO_USER:$NEXUS_REPO_PASS --upload-file sausage-store-0.1.0.tgz https://nexus.praktikum-services.ru/repository/std-ext-013-24-helm/  
+    - curl -u "$NEXUS_REPO_USER":"$NEXUS_REPO_PASS" --upload-file sausage-store-0.1.0.tgz https://nexus.praktikum-services.ru/repository/std-ext-013-24-helm/  
     - set -e
     - echo "=== 📦 Сборка Helm-чарта ==="
     - cd $CHART_DIR
