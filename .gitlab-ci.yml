@@ -220,7 +220,7 @@ helm_publish:
     - |
       curl -v -u $NEXUS_REPO_USER:$NEXUS_REPO_PASS \
         --upload-file sausage-store-0.1.0.tgz \
-        https://nexus.praktikum-services.ru/repository/std-ext-013-24-helm/
+        https://nexus.praktikum-services.tech/repository/std-ext-013-24-helm/
     - echo "✅ Helm-чарт успешно опубликован!"
   #only:
   #  - kubernetes-deployment
