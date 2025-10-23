@@ -163,24 +163,24 @@ helm_lint:
   script:
     - helm lint $CHART_DIR
     - helm template $CHART_DIR
-    - helm upgrade --install sausage-store $CAHRT_DIR -n $KUBE_NAMESPACE --dry-run
+    - helm upgrade --install sausage-store $CHART_DIR -n $KUBE_NAMESPACE --dry-run
     # Этап Проверки
     - set -e
-    - echo "=== 🔍 Проверяем версию Helm ==="
+    - echo "=== Проверяем версию Helm ==="
     - helm version
-    - echo "=== 📂 Проверяем структуру чарта ==="
+    - echo "=== Проверяем структуру чарта ==="
     - ls -R $CHART_DIR
-    - echo "=== 📋 Проверяем Chart.yaml ==="
+    - echo "=== Проверяем Chart.yaml ==="
     - cat $CHART_DIR/Chart.yaml  true
-    - echo "=== 🧩 Проверка синтаксиса Helm-чарта (helm lint) ==="
+    - echo "=== Проверка синтаксиса Helm-чарта (helm lint) ==="
     - helm lint $CHART_DIR  (echo "❌ Ошибка helm lint!" && exit 1)
-    - echo "=== 🧱 Рендеринг манифестов (helm template) ==="
+    - echo "=== Рендеринг манифестов (helm template) ==="
     - helm template $CHART_DIR --namespace $KUBE_NAMESPACE > rendered.yaml
-    - echo "✅ Манифесты успешно срендерены (первые 20 строк):"
+    - echo " Манифесты успешно срендерены (первые 20 строк):"
     - head -n 20 rendered.yaml
-    - echo "=== 🧪 Пробная установка (helm upgrade --install --dry-run) ==="
+    - echo "=== Пробная установка (helm upgrade --install --dry-run) ==="
     - helm upgrade --install sausage-store $CHART_DIR -n $KUBE_NAMESPACE --dry-run --debug
-    - echo "✅ Проверка helm_lint завершена успешно"
+    - echo "Проверка helm_lint завершена успешно"
   #only:
   #  - kubernetes-deployment
   allow_failure: false
