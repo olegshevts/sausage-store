@@ -189,7 +189,7 @@ helm_lint:
     - echo "=== Проверяем Chart.yaml ==="
     - cat $CHART_DIR/Chart.yaml || true
     - echo "=== Проверка синтаксиса Helm-чарта (helm lint) ==="
-    - helm lint $CHART_DIR  (echo "❌ Ошибка helm lint!" && exit 1)
+    - helm lint $CHART_DIR  
     - echo "=== Рендеринг манифестов (helm template) ==="
     - helm template $CHART_DIR --namespace $KUBE_NAMESPACE > rendered.yaml
     - echo " Манифесты успешно срендерены (первые 20 строк):"
