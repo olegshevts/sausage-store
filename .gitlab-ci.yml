@@ -184,8 +184,8 @@ helm_lint:
   only:
     - kubernetes-deployment
   allow_failure: false
-  only:
-    - kubernetes-deployment
+  #only:
+  #  - kubernetes-deployment
 
 helm_publish:
   stage: helm
@@ -206,8 +206,8 @@ helm_publish:
         --upload-file sausage-store-0.1.0.tgz \
         https://nexus.praktikum-services.ru/repository/std-ext-013-24-helm/
     - echo "✅ Helm-чарт успешно опубликован!"
-  only:
-    - kubernetes-deployment
+  #only:
+  #  - kubernetes-deployment
   when: on_success
   allow_failure: false
   only:
