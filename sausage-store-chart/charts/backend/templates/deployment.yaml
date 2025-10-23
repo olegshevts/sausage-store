@@ -44,10 +44,10 @@ spec:
             {{- toYaml .Values.backend.resources | nindent 12 }}
           env:
             - name: SPRING_DATASOURCE_URL
-              value: "{{ .Values.backend.postgresUrl }}"
+              value: "{{ .Values.postgresUrl }}"
             - name: SPRING_DATASOURCE_USERNAME
-              value: "{{ .Values.backend.postgresUser }}"
+              value: "{{ .Values.postgresUser }}"
             - name: SPRING_DATASOURCE_PASSWORD
-              value: "{{ .Values.backend.postgresPassword }}"
+              value: "{{ .Values.postgresPassword }}"
             - name: SPRING_DATA_MONGODB_URI
-              value: "{{ .Values.backend.mongoUrl }}"
+              value: "{{ .Values.mongoUrl }}"
