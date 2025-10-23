@@ -1,0 +1,53 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sausage-backend-{{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: sausage-backend
+    app.kubernetes.io/instance: "{{ .Release.Name }}"
+    app.kubernetes.io/version: "{{ .Chart.AppVersion }}"
+    app.kubernetes.io/managed-by: "{{ .Release.Service }}"
+    helm.sh/chart: "{{ .Chart.Name }}-{{ .Chart.Version }}"
+    app.kubernetes.io/component: backend
+    app.kubernetes.io/part-of: sausage-store
+    env: "{{ .Values.environment }}"
+spec:
+  revisionHistoryLimit: 12
+  replicas: {{ .Values.backend.replicas }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 20%
+  selector:
+    matchLabels:
+      app: sausage-backend
+  template:
+    metadata:
+      labels:
+        app: sausage-backend
+    spec:
+      containers:
+        - name: sausage-backend
+          image: "{{ .Values.backend.image }}:{{ .Chart.AppVersion }}"
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: {{ .Values.backend.readinessDelay }}
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.backend.resources | nindent 12 }}
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: "{{ .Values.backend.postgresUrl }}"
+            - name: SPRING_DATASOURCE_USERNAME
+              value: "{{ .Values.backend.postgresUser }}"
+            - name: SPRING_DATASOURCE_PASSWORD
+              value: "{{ .Values.backend.postgresPassword }}"
+            - name: SPRING_DATA_MONGODB_URI
+              value: "{{ .Values.backend.mongoUrl }}"

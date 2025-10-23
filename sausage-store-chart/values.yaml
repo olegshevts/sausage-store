@@ -1,0 +1,40 @@
+environment: production
+
+backend:
+  image: "gitlab.praktikum-services.ru:5050/std-ext-013-24/sausage-store/backend"
+  replicas: 2
+  resources:
+    requests:
+      cpu: "200m"
+      memory: "512Mi"
+    limits:
+      cpu: "500m"
+      memory: "1Gi"
+  postgresUrl: "jdbc:postgresql://rc1d-pfrpakilvehe5tgm.mdb.yandexcloud.net:6432/std-ext-020-59?ssl=true"
+  postgresUser: "std-ext-020-59"
+  postgresPassword: "Testusr1234"
+  mongoUrl: "mongodb://std-ext-020-59:Testusr1234@rc1d-w2zjaa7i05fb849h.mdb.yandexcloud.net:27018/std-ext-020-59?tls=true"
+  readinessDelay: 30
+
+backend-report:
+  image: "gitlab.praktikum-services.ru:5050/std-ext-013-24/sausage-store/backend-report"
+  replicas: 2
+  resources:
+    requests:
+      cpu: "200m"
+      memory: "256Mi"
+    limits:
+      cpu: "400m"
+      memory: "512Mi"
+
+frontend:
+  image: "gitlab.praktikum-services.ru:5050/std-ext-013-24/sausage-store/frontend"
+  replicas: 2
+  fqdn: "std-ext-013-24.k8s.praktikum-services.tech"
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+    limits:
+      cpu: "200m"
+      memory: "256Mi"

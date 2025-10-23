@@ -1,5 +1,8 @@
 variables:
   VERSION: 1.0.${CI_PIPELINE_ID}
+  KUBE_NAMESPACE: "std-ext-013-24"
+  CHART_DIR: "sausage-store-chart"
+  HELM_EXPERIMENTAL_OCI: 1
 
 cache:
   paths:
@@ -16,6 +19,7 @@ stages:
   - module-pipelines
   - release
   - deploy
+  - helm
 
 deploy_k8s:
   stage: deploy
@@ -152,7 +156,62 @@ deploy_k8s:
     - kubectl logs -l app=backend -n std-ext-013-24 --tail=50
   after_script:
     - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
-    
+
+helm_lint:
+  stage: helm
+  image: alpine/helm:3.14.2
+  script:
+    - helm lint $CHART_DIR
+    - helm template $CHART_DIR
+    - helm upgrade --install sausage-store $CAHRT_DIR -n $KUBE_NAMESPACE --dry-run
+    # Этап Проверки
+    - set -e
+    - echo "=== 🔍 Проверяем версию Helm ==="
+    - helm version
+    - echo "=== 📂 Проверяем структуру чарта ==="
+    - ls -R $CHART_DIR
+    - echo "=== 📋 Проверяем Chart.yaml ==="
+    - cat $CHART_DIR/Chart.yaml  true
+    - echo "=== 🧩 Проверка синтаксиса Helm-чарта (helm lint) ==="
+    - helm lint $CHART_DIR  (echo "❌ Ошибка helm lint!" && exit 1)
+    - echo "=== 🧱 Рендеринг манифестов (helm template) ==="
+    - helm template $CHART_DIR --namespace $KUBE_NAMESPACE > rendered.yaml
+    - echo "✅ Манифесты успешно срендерены (первые 20 строк):"
+    - head -n 20 rendered.yaml
+    - echo "=== 🧪 Пробная установка (helm upgrade --install --dry-run) ==="
+    - helm upgrade --install sausage-store $CHART_DIR -n $KUBE_NAMESPACE --dry-run --debug
+    - echo "✅ Проверка helm_lint завершена успешно"
+  only:
+    - kubernetes-deployment
+  allow_failure: false
+  only:
+    - kubernetes-deployment
+
+helm_publish:
+  stage: helm
+  image: alpine/helm:3.14.2
+  script:
+    cd sausage-store-chart
+    - helm package .
+    - curl -u $NEXUS_REPO_USER:$NEXUS_REPO_PASS --upload-file sausage-store-0.1.0.tgz https://nexus.praktikum-services.ru/repository/std-ext-013-24-helm/  
+    - set -e
+    - echo "=== 📦 Сборка Helm-чарта ==="
+    - cd $CHART_DIR
+    - helm package .
+    - echo "=== 📂 Проверка содержимого каталога ==="
+    - ls -l
+    - echo "=== 🌐 Публикация чарта в Nexus ==="
+    - |
+      curl -v -u $NEXUS_REPO_USER:$NEXUS_REPO_PASS \
+        --upload-file sausage-store-0.1.0.tgz \
+        https://nexus.praktikum-services.ru/repository/std-ext-013-24-helm/
+    - echo "✅ Helm-чарт успешно опубликован!"
+  only:
+    - kubernetes-deployment
+  when: on_success
+  allow_failure: false
+  only:
+    - kubernetes-deployment
 
 backend:
   stage: module-pipelines

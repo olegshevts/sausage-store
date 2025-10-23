@@ -37,7 +37,7 @@ spec:
             httpGet:
               path: /actuator/health
               port: 8080
-            initialDelaySeconds: 15
+            initialDelaySeconds: 40
             periodSeconds: 10
             timeoutSeconds: 3
             failureThreshold: 3
