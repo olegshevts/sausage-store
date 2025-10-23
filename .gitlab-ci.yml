@@ -209,14 +209,14 @@ helm_publish:
   script:
     - cd sausage-store-chart
     - helm package .
-    - curl -u $NEXUS_REPO_USER:$NEXUS_REPO_PASS --upload-file sausage-store-0.1.0.tgz https://nexus.praktikum-services.ru/repository/std-ext-013-24-helm/  
+    - curl -u $NEXUS_REPO_USER:$NEXUS_REPO_PASS --upload-file sausage-store-0.1.0.tgz https://nexus.praktikum-services.tech/repository/std-ext-013-24-helm/  
     - set -e
-    - echo "=== 📦 Сборка Helm-чарта ==="
+    - echo "=== Сборка Helm-чарта ==="
     - cd $CHART_DIR
     - helm package .
-    - echo "=== 📂 Проверка содержимого каталога ==="
+    - echo "===  Проверка содержимого каталога ==="
     - ls -l
-    - echo "=== 🌐 Публикация чарта в Nexus ==="
+    - echo "===  Публикация чарта в Nexus ==="
     - |
       curl -v -u $NEXUS_REPO_USER:$NEXUS_REPO_PASS \
         --upload-file sausage-store-0.1.0.tgz \
