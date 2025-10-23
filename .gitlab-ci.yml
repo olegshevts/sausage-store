@@ -212,7 +212,6 @@ helm_publish:
     - curl -u $NEXUS_REPO_USER:$NEXUS_REPO_PASS --upload-file sausage-store-0.1.0.tgz https://nexus.praktikum-services.tech/repository/std-ext-013-24-helm/  
     - set -e
     - echo "=== Сборка Helm-чарта ==="
-    - cd $CHART_DIR
     - helm package .
     - echo "===  Проверка содержимого каталога ==="
     - ls -l
