@@ -160,6 +160,22 @@ deploy_k8s:
 helm_lint:
   stage: helm
   image: alpine/helm:3.14.2
+  before_script:
+    # 1. Устанавливаем curl и kubectl
+    - apk add --no-cache curl ca-certificates bash gettext
+    - curl -LO https://storage.googleapis.com/kubernetes-release/release/`curl -s https://storage.googleapis.com/kubernetes-release/release/stable.txt`/bin/linux/amd64/kubectl
+    - chmod +x kubectl 
+    - cp kubectl /usr/local/bin/ 
+    # 2. Настраиваем kubeconfig
+    - mkdir -p /root/.kube/
+    - echo "$KUBECONFIG_PROD" > /root/.kube/kubeconfig.yaml
+    - export KUBECONFIG=/root/.kube/kubeconfig.yaml
+    - unset KUBERNETES_SERVICE_HOST
+    # 3. Проверяем подключение к кластеру.
+    - echo "=== Checking cluster access ==="
+    - kubectl config use-context std-ext-013-24@yc-managed-k8s --kubeconfig=/root/.kube/kubeconfig.yaml
+    - kubectl config set-context --current --namespace=std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml
+    - kubectl config get-contexts --kubeconfig=/root/.kube/kubeconfig.yaml
   script:
     - helm lint $CHART_DIR
     - helm template $CHART_DIR
@@ -181,6 +197,8 @@ helm_lint:
     - echo "=== Пробная установка (helm upgrade --install --dry-run) ==="
     - helm upgrade --install sausage-store $CHART_DIR -n $KUBE_NAMESPACE --dry-run --debug
     - echo "Проверка helm_lint завершена успешно"
+  after_script:
+    - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
   #only:
   #  - kubernetes-deployment
   allow_failure: false
