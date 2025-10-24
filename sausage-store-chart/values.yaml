@@ -70,17 +70,17 @@ frontend:
   imagePullPolicy: IfNotPresent
   replicas: 2
   revisionHistoryLimit: 12
-  containerPort: 80
+  frontend_containerPort: 80
   fqdn: "std-ext-013-24.k8s.praktikum-services.tech"
   tlsSecretName: domain-name-secret
   clusterIssuer: http01-clusterissuer
-  ingressClass: nginx
-  servicePort: 80
+  frontend_ingressClass: nginx
+  frontend_servicePort: 80
   serverName: localhost
   backendServiceName: backend
   backendServicePort: 8080
   serviceType: ClusterIP
-  resources:
+  frontend_resources:
     requests:
       cpu: "100m"
       memory: "128Mi"

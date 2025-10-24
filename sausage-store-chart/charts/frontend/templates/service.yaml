@@ -15,8 +15,8 @@ metadata:
 spec:
   type: {{ .Values.serviceType }}
   ports:
-    - port: {{ .Values.servicePort }}
-      targetPort: {{ .Values.containerPort }}
+    - port: {{ .Values.frontend_servicePort }}
+      targetPort: {{ .Values.frontend_containerPort }}
       protocol: TCP
   selector:
     app: sausage-frontend

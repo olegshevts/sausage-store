@@ -15,7 +15,7 @@ metadata:
   annotations:
     cert-manager.io/cluster-issuer: "{{ .Values.clusterIssuer }}"
 spec:
-  ingressClassName: {{ .Values.ingressClass }}
+  ingressClassName: {{ .Values.frontend_ingressClass }}
   tls:
     - hosts:
         - "{{ .Values.fqdn }}"
@@ -30,4 +30,4 @@ spec:
               service:
                 name: sausage-frontend
                 port:
-                  number: {{ .Values.servicePort }}
+                  number: {{ .Values.frontend_servicePort }}

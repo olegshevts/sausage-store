@@ -27,13 +27,13 @@ spec:
           image: "{{ .Values.image }}"
           imagePullPolicy: {{ .Values.imagePullPolicy }}
           ports:
-            - containerPort: {{ .Values.containerPort }}
+            - containerPort: {{ .Values.frontend_containerPort }}
           volumeMounts:
             - name: nginx-config-volume
               mountPath: /etc/nginx/nginx.conf
               subPath: nginx.conf
           resources:
-            {{- toYaml .Values.resources }}
+            {{- toYaml .Values.frontend_resources }}
       volumes:
         - name: nginx-config-volume
           configMap:
