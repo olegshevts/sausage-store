@@ -13,7 +13,7 @@ metadata:
     app.kubernetes.io/component: backend
     app.kubernetes.io/part-of: sausage-store
 data:
-  SERVER_PORT: "{{ .Values.backend.serverPort }}"
-  SERVER_ADDRESS: "{{ .Values.backend.serverAddress }}"
-  LOG_PATH: "{{ .Values.backend.logPath | default }}"
-  REPORT_PATH: "{{ .Values.backend.reportPath | default }}"
+  SERVER_PORT: "{{ .Values.serverPort }}"
+  SERVER_ADDRESS: "{{ .Values.serverAddress }}"
+  LOG_PATH: "{{ .Values.logPath | default }}"
+  REPORT_PATH: "{{ .Values.reportPath | default }}"

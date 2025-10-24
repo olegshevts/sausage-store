@@ -13,7 +13,7 @@ metadata:
     app.kubernetes.io/component: backend
     app.kubernetes.io/part-of: sausage-store
 spec:
-  replicas: {{ .Values.backend.replicas }}
+  replicas: {{ .Values.replicas }}
   revisionHistoryLimit: 12
   strategy:
     type: RollingUpdate
@@ -30,7 +30,7 @@ spec:
     spec:
       containers:
         - name: sausage-backend
-          image: "{{ .Values.backend.image }}:{{ .Values.backend.tag | default .Chart.AppVersion }}"
+          image: "{{ .Values.image }}:{{ .Values.tag | default .Chart.AppVersion }}"
           imagePullPolicy: IfNotPresent
           ports:
             - name: backend
@@ -44,7 +44,7 @@ spec:
             httpGet:
               path: /actuator/health
               port: 8080
-            initialDelaySeconds: {{ .Values.backend.readinessDelay | default 40 }}
+            initialDelaySeconds: {{ .Values.readinessDelay | default 40 }}
             periodSeconds: 10
             timeoutSeconds: 3
             failureThreshold: 3
@@ -59,6 +59,6 @@ spec:
             - name: REPORT_PATH
               value: "/tmp"
           resources:
-            {{- toYaml .Values.backend.resources | nindent 12 }}
+            {{- toYaml .Values.resources | nindent 12 }}
       imagePullSecrets:
         - name: docker-config-secret

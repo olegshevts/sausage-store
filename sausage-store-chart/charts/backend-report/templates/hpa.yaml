@@ -17,12 +17,12 @@ spec:
     apiVersion: apps/v1
     kind: Deployment
     name: sausage-backend-report
-  minReplicas: {{ .Values.backendReport.hpa.minReplicas | default 2 }}
-  maxReplicas: {{ .Values.backendReport.hpa.maxReplicas | default 5 }}
+  minReplicas: {{ .Values.hpa.minReplicas | default 2 }}
+  maxReplicas: {{ .Values.hpa.maxReplicas | default 5 }}
   metrics:
     - type: Resource
       resource:
         name: cpu
         target:
           type: Utilization
-          averageUtilization: {{ .Values.backendReport.hpa.targetCPUUtilizationPercentage | default 75 }}
+          averageUtilization: {{ .Values.hpa.targetCPUUtilizationPercentage | default 75 }}
