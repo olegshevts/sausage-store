@@ -180,7 +180,8 @@ helm_lint:
     - helm lint $CHART_DIR
     - helm template $CHART_DIR
     #- helm upgrade --install sausage-store $CHART_DIR -n $KUBE_NAMESPACE --dry-run
-    - helm upgrade --install sausage-store ./sausage-store-chart \
+    - |
+      helm upgrade --install sausage-store ./sausage-store-chart \
         -n std-ext-013-24 \
         --set global.springDatasourceUrl="$SPRING_DATASOURCE_URL" \
         --set global.springDatasourceUser="$SPRING_DATASOURCE_USERNAME" \
