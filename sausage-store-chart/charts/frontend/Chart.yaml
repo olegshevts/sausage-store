@@ -5,3 +5,8 @@ description: Frontend chart for Sausage Store
 type: application
 version: 0.1.0
 appVersion: "latest"
+dependencies:
+  - name: frontend
+    version: 0.1.0
+    import-values:
+      - frontend

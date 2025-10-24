@@ -18,47 +18,47 @@ stages:
   - build
   - module-pipelines
   - release
-  #- deploy
+  - deploy
   - helm
 
-#deploy_k8s:
-#  stage: deploy
+deploy_k8s:
+  stage: deploy
   #needs:
   #  - build-backend-docker 
   #  - build-frontend-docker
-#  image: alpine:3.20
-#  variables:
-#    KUBECTL_VERSION: "v1.28.3"
-#    K8S_NAMESPACE: "default"
-#  environment:
-#    name: production
-#    url: https://std-ext-013-24.k8s.praktikum-services.tech
+  image: alpine:3.20
+  variables:
+    KUBECTL_VERSION: "v1.28.3"
+    K8S_NAMESPACE: "default"
+  environment:
+    name: production
+    url: https://std-ext-013-24.k8s.praktikum-services.tech
   #rules:
   #  - changes:
   #      - kubernetes/**/*
-#  before_script:
+  before_script:
     # 1. Устанавливаем curl и kubectl
-#    - apk add --no-cache curl ca-certificates bash gettext
-#    - curl -LO https://storage.googleapis.com/kubernetes-release/release/`curl -s https://storage.googleapis.com/kubernetes-release/release/stable.txt`/bin/linux/amd64/kubectl
-#    - chmod +x kubectl 
-#    - cp kubectl /usr/local/bin/ 
+    - apk add --no-cache curl ca-certificates bash gettext
+    - curl -LO https://storage.googleapis.com/kubernetes-release/release/`curl -s https://storage.googleapis.com/kubernetes-release/release/stable.txt`/bin/linux/amd64/kubectl
+    - chmod +x kubectl 
+    - cp kubectl /usr/local/bin/ 
     # 2. Настраиваем kubeconfig
-#    - mkdir -p /root/.kube/
-#    - echo "$KUBECONFIG_PROD" > /root/.kube/kubeconfig.yaml
-#    - export KUBECONFIG=/root/.kube/kubeconfig.yaml
-#    - unset KUBERNETES_SERVICE_HOST
+    - mkdir -p /root/.kube/
+    - echo "$KUBECONFIG_PROD" > /root/.kube/kubeconfig.yaml
+    - export KUBECONFIG=/root/.kube/kubeconfig.yaml
+    - unset KUBERNETES_SERVICE_HOST
     # 3. Проверяем подключение к кластеру.
-#    - echo "=== Checking cluster access ==="
-#    - kubectl config use-context std-ext-013-24@yc-managed-k8s --kubeconfig=/root/.kube/kubeconfig.yaml
-#    - kubectl config set-context --current --namespace=std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml
-#    - kubectl config get-contexts --kubeconfig=/root/.kube/kubeconfig.yaml
+    - echo "=== Checking cluster access ==="
+    - kubectl config use-context std-ext-013-24@yc-managed-k8s --kubeconfig=/root/.kube/kubeconfig.yaml
+    - kubectl config set-context --current --namespace=std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml
+    - kubectl config get-contexts --kubeconfig=/root/.kube/kubeconfig.yaml
     # 3.1 Очистка старых запущенных подов
-#    - kubectl delete all --all -n std-ext-013-24
-#    - echo "Cleaning up only old pods..."
-#    - kubectl delete pods --field-selector=status.phase=Failed -n std-ext-013-24 --ignore-not-found
-#    - kubectl delete pods --field-selector=status.phase=Succeeded -n std-ext-013-24 --ignore-not-found
-#    - kubectl get all -n std-ext-013-24
-#    - kubectl describe quota -n std-ext-013-24
+    - kubectl delete all --all -n std-ext-013-24
+    - echo "Cleaning up only old pods..."
+    - kubectl delete pods --field-selector=status.phase=Failed -n std-ext-013-24 --ignore-not-found
+    - kubectl delete pods --field-selector=status.phase=Succeeded -n std-ext-013-24 --ignore-not-found
+    - kubectl get all -n std-ext-013-24
+    - kubectl describe quota -n std-ext-013-24
     # 4. Загружаем переменные
 #    - export IMAGE_BACKEND="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}"
 #    - echo "Backend Image ${IMAGE_BACKEND}"
@@ -154,8 +154,8 @@ stages:
 #    - kubectl describe pod -l app=backend -n std-ext-013-24 | grep -A5 "Readiness probe" || true
 #    - kubectl describe pod -l app=backend -n std-ext-013-24 | grep -A5 Readiness || true
 #    - kubectl logs -l app=backend -n std-ext-013-24 --tail=50
-#  after_script:
-#    - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
+  after_script:
+    - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
 
 helm_lint:
   stage: helm
