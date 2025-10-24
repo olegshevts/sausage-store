@@ -33,7 +33,7 @@ spec:
               mountPath: /etc/nginx/nginx.conf
               subPath: nginx.conf
           resources:
-            {{- toYaml .Values.frontend_resources }}
+            {{- toYaml .Values.frontend_resources | nindent 12 }}
       volumes:
         - name: nginx-config-volume
           configMap:
