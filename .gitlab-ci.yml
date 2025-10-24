@@ -77,9 +77,9 @@ deploy_k8s:
 #        --docker-password=$CI_JOB_TOKEN \
 #        --docker-email=$GITLAB_USER_EMAIL \
 #        -n std-ext-013-24
-#  script:
+  script:
     # Deploying backend..."
-#    - echo "Deploying backend..."
+    - echo "Deploying backend..."
 #    - envsubst '${IMAGE_BACKEND} ${CI_REGISTRY_IMAGE}' < kubernetes/backend/configmap.yaml | kubectl apply -n std-ext-013-24 -f -
 #    - envsubst '${IMAGE_BACKEND} ${CI_REGISTRY_IMAGE}' < kubernetes/backend/deployment.yaml |  kubectl apply -n std-ext-013-24 -f - 
 #    - kubectl apply -n std-ext-013-24 -f kubernetes/backend/secrets.yaml  
