@@ -33,16 +33,33 @@ spec:
         - name: sausage-backend
           image: "{{ .Values.image }}:{{ .Chart.AppVersion }}"
           ports:
-            - containerPort: 8080
+            - name: backend
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: backend-config
+            - secretRef:
+                name: backend-secrets
           readinessProbe:
             httpGet:
               path: /actuator/health
               port: 8080
-            initialDelaySeconds: {{ .Values.readinessDelay }}
+            initialDelaySeconds: {{ .Values.readinessDelay | default 40 }}
             periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+            successThreshold: 1
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           env:
+            - name: SERVER_PORT
+              value: "8080"
+            - name: SERVER_ADDRESS
+              value: "0.0.0.0"
+            - name: LOG_PATH
+              value: "/tmp"
+            - name: REPORT_PATH
+              value: "/tmp"
             - name: SPRING_DATASOURCE_URL
               value: "{{ .Values.postgresUrl }}"
             - name: SPRING_DATASOURCE_USERNAME
@@ -51,3 +68,5 @@ spec:
               value: "{{ .Values.postgresPassword }}"
             - name: SPRING_DATA_MONGODB_URI
               value: "{{ .Values.mongoUrl }}"
+      imagePullSecrets:
+         - name: docker-config-secret
