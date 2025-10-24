@@ -1,3 +1,4 @@
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -12,8 +13,8 @@ metadata:
     app.kubernetes.io/component: frontend
     app.kubernetes.io/part-of: sausage-store
 spec:
-  replicas: {{ .Values.replicas | default 1 }}
-  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 12 }}
+  replicas: {{ .Values.frontend.replicas | default 1 }}
+  revisionHistoryLimit: {{ .Values.frontend.revisionHistoryLimit | default 12 }}
   selector:
     matchLabels:
       app: sausage-frontend
@@ -24,16 +25,16 @@ spec:
     spec:
       containers:
         - name: nginx
-          image: "{{ .Values.image }}"
-          imagePullPolicy: {{ .Values.imagePullPolicy }}
+          image: "{{ .Values.frontend.image }}"
+          imagePullPolicy: {{ .Values.frontend.imagePullPolicy | default "IfNotPresent" }}
           ports:
-            - containerPort: {{ .Values.frontend_containerPort }}
+            - containerPort: {{ .Values.frontend.containerPort | default 80 }}
           volumeMounts:
             - name: nginx-config-volume
               mountPath: /etc/nginx/nginx.conf
               subPath: nginx.conf
           resources:
-            {{- toYaml .Values.frontend_resources | nindent 12 }}
+            {{- toYaml .Values.frontend.resources | nindent 12 }}
       volumes:
         - name: nginx-config-volume
           configMap:

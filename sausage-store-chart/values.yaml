@@ -18,26 +18,29 @@ global:
 backend:
   image: "gitlab.praktikum-services.ru:5050/std-ext-013-24/sausage-store/backend"
   replicas: 2
+  readinessDelay: 40
   resources:
-    requests:
-      cpu: "200m"
-      memory: "512Mi"
-    limits:
-      cpu: "500m"
-      memory: "1Gi"
+    requests: { cpu: 200m, memory: 512Mi }
+    limits:   { cpu: 500m, memory: 1Gi }
+  # Названия секретов, но не сами данные:
+  secretName: backend-secrets
+  configName: backend-config
+
   postgresUrl: "jdbc:postgresql://rc1d-pfrpakilvehe5tgm.mdb.yandexcloud.net:6432/std-ext-020-59?ssl=true"
   postgresUser: "std-ext-020-59"
   postgresPassword: "Testusr1234"
   mongoUrl: "mongodb://std-ext-020-59:Testusr1234@rc1d-w2zjaa7i05fb849h.mdb.yandexcloud.net:27018/std-ext-020-59?tls=true"
-  readinessDelay: 30
+  
   serverPort: "8080"
   serverAddress: "0.0.0.0"
   logPath: "/tmp"
   reportPath: "/tmp"
+  
   sevice:
     type: ClusterIP
     port: 8080
     targetPort: 8080
+  
   vpa:
     updateMode: "Off"
     controlledResources: ["cpu", "memory"]
@@ -50,16 +53,14 @@ backend-report:
   revisionHistoryLimit: 12
   containerPort: 8080
   resources:
-    requests:
-      cpu: "200m"
-      memory: "256Mi"
-    limits:
-      cpu: "400m"
-      memory: "512Mi"
+    requests: { cpu: 200m, memory: 256Mi }
+    limits:   { cpu: 500m, memory: 512Mi }
+
   serverPort: "8080"
   serverAddress: "0.0.0.0"
   logPath: "/tmp"
   reportPath: "/tmp"
+
   hpa:
     minReplicas: 2
     maxReplicas: 5
@@ -70,23 +71,21 @@ frontend:
   imagePullPolicy: IfNotPresent
   replicas: 2
   revisionHistoryLimit: 12
-  frontend_containerPort: 80
+  containerPort: 80
+  resources:
+    requests: { cpu: 100m, memory: 128Mi }
+    limits:   { cpu: 200m, memory: 256Mi }
+
   fqdn: "std-ext-013-24.k8s.praktikum-services.tech"
   tlsSecretName: domain-name-secret
   clusterIssuer: http01-clusterissuer
-  frontend_ingressClass: nginx
-  frontend_servicePort: 80
+  ingressClass: nginx
+  servicePort: 80
+  serviceType: ClusterIP
   serverName: localhost
   backendServiceName: backend
   backendServicePort: 8080
-  serviceType: ClusterIP
-  frontend_resources:
-    requests:
-      cpu: "100m"
-      memory: "128Mi"
-    limits:
-      cpu: "200m"
-      memory: "256Mi"
+
   secrets:
     host: ZGItcG9zdGdyZQ==
     dbname: cG9zdGdyZXM=

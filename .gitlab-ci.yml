@@ -197,10 +197,6 @@ helm_lint:
         --set global.mongoUser="$MONGO_USER" \
         --set global.mongoPass="$MONGO_PASSWORD" \
         --set global.mongoUri="$SPRING_DATA_MONGODB_URI" \
-        --set backend.image="gitlab.praktikum-services.ru:5050/std-ext-013-24/sausage-store/backend" \
-        --set backend-report.image="gitlab.praktikum-services.ru:5050/std-ext-013-24/sausage-store/backend-report" \
-        --set frontend.image="gitlab.praktikum-services.ru:5050/std-ext-013-24/sausage-store/frontend" \
-        --set frontend.fqdn="std-ext-013-24.k8s.praktikum-services.tech" \
         --wait --timeout 180s --dry-run --debug
     # Этап Проверки
     - set -e

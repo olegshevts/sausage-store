@@ -12,10 +12,9 @@ metadata:
     helm.sh/chart: "{{ .Chart.Name }}-{{ .Chart.Version }}"
     app.kubernetes.io/component: backend
     app.kubernetes.io/part-of: sausage-store
-    env: "{{ .Values.environment }}"
 spec:
+  replicas: {{ .Values.backend.replicas }}
   revisionHistoryLimit: 12
-  replicas: {{ .Values.replicas }}
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -31,7 +30,8 @@ spec:
     spec:
       containers:
         - name: sausage-backend
-          image: "{{ .Values.image }}:{{ .Chart.AppVersion }}"
+          image: "{{ .Values.backend.image }}:{{ .Values.backend.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: IfNotPresent
           ports:
             - name: backend
               containerPort: 8080
@@ -44,13 +44,11 @@ spec:
             httpGet:
               path: /actuator/health
               port: 8080
-            initialDelaySeconds: {{ .Values.readinessDelay | default 40 }}
+            initialDelaySeconds: {{ .Values.backend.readinessDelay | default 40 }}
             periodSeconds: 10
             timeoutSeconds: 3
             failureThreshold: 3
             successThreshold: 1
-          resources:
-            {{- toYaml .Values.resources | nindent 12 }}
           env:
             - name: SERVER_PORT
               value: "8080"
@@ -60,13 +58,7 @@ spec:
               value: "/tmp"
             - name: REPORT_PATH
               value: "/tmp"
-            - name: SPRING_DATASOURCE_URL
-              value: "{{ .Values.postgresUrl }}"
-            - name: SPRING_DATASOURCE_USERNAME
-              value: "{{ .Values.postgresUser }}"
-            - name: SPRING_DATASOURCE_PASSWORD
-              value: "{{ .Values.postgresPassword }}"
-            - name: SPRING_DATA_MONGODB_URI
-              value: "{{ .Values.mongoUrl }}"
+          resources:
+            {{- toYaml .Values.backend.resources | nindent 12 }}
       imagePullSecrets:
-         - name: docker-config-secret
+        - name: docker-config-secret

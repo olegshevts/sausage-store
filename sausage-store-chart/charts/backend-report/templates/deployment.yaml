@@ -13,8 +13,8 @@ metadata:
     app.kubernetes.io/component: backend-report
     app.kubernetes.io/part-of: sausage-store
 spec:
-  replicas: {{ .Values.replicas | default 1 }}
-  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 12 }}
+  replicas: {{ .Values.backendReport.replicas | default 1 }}
+  revisionHistoryLimit: {{ .Values.backendReport.revisionHistoryLimit | default 12 }}
   strategy:
     type: Recreate
   selector:
@@ -27,20 +27,20 @@ spec:
     spec:
       containers:
         - name: sausage-backend-report
-          image: "{{ .Values.image }}"
-          imagePullPolicy: {{ .Values.imagePullPolicy }}
+          image: "{{ .Values.backendReport.image }}"
+          imagePullPolicy: {{ .Values.backendReport.imagePullPolicy | default "IfNotPresent" }}
           ports:
             - name: http
-              containerPort: {{ .Values.containerPort }}
+              containerPort: {{ .Values.backendReport.containerPort | default 8080 }}
           resources:
-            {{- toYaml .Values.resources | nindent 12 }}
+            {{- toYaml .Values.backendReport.resources | nindent 12 }}
           envFrom:
             - configMapRef:
                 name: sausage-backend-report-config
           readinessProbe:
             httpGet:
               path: /actuator/health
-              port: {{ .Values.containerPort }}
+              port: {{ .Values.backendReport.containerPort | default 8080 }}
             initialDelaySeconds: 30
             periodSeconds: 10
       affinity:

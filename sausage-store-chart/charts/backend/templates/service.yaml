@@ -13,12 +13,11 @@ metadata:
     app.kubernetes.io/component: backend
     app.kubernetes.io/part-of: sausage-store
 spec:
-  type: {{ .Values.type }}
+  type: {{ .Values.backend.service.type | default "ClusterIP" }}
   selector:
     app: sausage-backend
   ports:
     - name: http
-      port: {{ .Values.port }}
-      targetPort: {{ .Values.targetPort }}
+      port: {{ .Values.backend.service.port | default 8080 }}
+      targetPort: {{ .Values.backend.service.targetPort | default 8080 }}
       protocol: TCP
-  

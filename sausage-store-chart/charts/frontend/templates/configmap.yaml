@@ -34,7 +34,7 @@ data:
 
         server {
             listen 80;
-            server_name {{ .Values.serverName }};
+            server_name {{ .Values.frontend.serverName | default "localhost" }};
 
             location / {
                 root   /usr/share/nginx/html;
@@ -43,7 +43,7 @@ data:
             }
 
             location /api {
-                proxy_pass http://{{ .Values.backendServiceName }}:{{ .Values.backendServicePort }};
+                proxy_pass http://{{ .Values.frontend.backendServiceName | default "backend" }}:{{ .Values.frontend.backendServicePort | default 8080 }};
             }
 
             error_page 500 502 503 504 /50x.html;

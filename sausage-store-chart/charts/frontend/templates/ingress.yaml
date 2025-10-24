@@ -13,15 +13,15 @@ metadata:
     app.kubernetes.io/component: frontend
     app.kubernetes.io/part-of: sausage-store
   annotations:
-    cert-manager.io/cluster-issuer: "{{ .Values.clusterIssuer }}"
+    cert-manager.io/cluster-issuer: "{{ .Values.frontend.clusterIssuer }}"
 spec:
-  ingressClassName: {{ .Values.frontend_ingressClass }}
+  ingressClassName: {{ .Values.frontend.ingressClass | default "nginx" }}
   tls:
     - hosts:
-        - "{{ .Values.fqdn }}"
-      secretName: {{ .Values.tlsSecretName }}
+        - "{{ .Values.frontend.fqdn }}"
+      secretName: {{ .Values.frontend.tlsSecretName | default "domain-name-secret" }}
   rules:
-    - host: "{{ .Values.fqdn }}"
+    - host: "{{ .Values.frontend.fqdn }}"
       http:
         paths:
           - path: /
@@ -30,4 +30,4 @@ spec:
               service:
                 name: sausage-frontend
                 port:
-                  number: {{ .Values.frontend_servicePort }}
+                  number: {{ .Values.frontend.servicePort | default 80 }}

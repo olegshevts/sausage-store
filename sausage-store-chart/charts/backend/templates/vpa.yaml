@@ -17,8 +17,8 @@ spec:
     kind: Deployment
     name: sausage-backend
   updatePolicy:
-    updateMode: "{{ .Values.updateMode }}"
+    updateMode: "{{ .Values.backend.vpa.updateMode }}"
   resourcePolicy:
     containerPolicies:
       - containerName: "*"
-        controlledResources: {{ .Values.controlledResources }}
+        controlledResources: {{ .Values.backend.vpa.controlledResources | toJson }}
