@@ -33,7 +33,7 @@ backend:
   serverAddress: "0.0.0.0"
   logPath: "/tmp"
   reportPath: "/tmp"
-  sevice:
+  service:
     type: ClusterIP
     port: 8080
     targetPort: 8080
