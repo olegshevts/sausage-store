@@ -25,22 +25,18 @@ backend:
   # Названия секретов, но не сами данные:
   secretName: backend-secrets
   configName: backend-config
-
   postgresUrl: "jdbc:postgresql://rc1d-pfrpakilvehe5tgm.mdb.yandexcloud.net:6432/std-ext-020-59?ssl=true"
   postgresUser: "std-ext-020-59"
   postgresPassword: "Testusr1234"
   mongoUrl: "mongodb://std-ext-020-59:Testusr1234@rc1d-w2zjaa7i05fb849h.mdb.yandexcloud.net:27018/std-ext-020-59?tls=true"
-  
   serverPort: "8080"
   serverAddress: "0.0.0.0"
   logPath: "/tmp"
   reportPath: "/tmp"
-  
   sevice:
     type: ClusterIP
     port: 8080
     targetPort: 8080
-  
   vpa:
     updateMode: "Off"
     controlledResources: ["cpu", "memory"]
@@ -55,12 +51,10 @@ backend-report:
   resources:
     requests: { cpu: 200m, memory: 256Mi }
     limits:   { cpu: 500m, memory: 512Mi }
-
   serverPort: "8080"
   serverAddress: "0.0.0.0"
   logPath: "/tmp"
   reportPath: "/tmp"
-
   hpa:
     minReplicas: 2
     maxReplicas: 5
@@ -75,7 +69,6 @@ frontend:
   resources:
     requests: { cpu: 100m, memory: 128Mi }
     limits:   { cpu: 200m, memory: 256Mi }
-
   fqdn: "std-ext-013-24.k8s.praktikum-services.tech"
   tlsSecretName: domain-name-secret
   clusterIssuer: http01-clusterissuer
@@ -85,7 +78,6 @@ frontend:
   serverName: localhost
   backendServiceName: backend
   backendServicePort: 8080
-
   secrets:
     host: ZGItcG9zdGdyZQ==
     dbname: cG9zdGdyZXM=
