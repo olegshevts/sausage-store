@@ -18,7 +18,7 @@ stages:
   - build
   - module-pipelines
   - release
-  - deploy
+  #- deploy
   - helm
 
 deploy_k8s:
@@ -200,7 +200,7 @@ helm_lint:
         --set backend-report.image="gitlab.praktikum-services.ru:5050/std-ext-013-24/sausage-store/backend-report" \
         --set frontend.image="gitlab.praktikum-services.ru:5050/std-ext-013-24/sausage-store/frontend" \
         --set frontend.fqdn="std-ext-013-24.k8s.praktikum-services.tech" \
-        --wait --timeout 180s
+        --wait --timeout 180s --dry-run --debug
     # Этап Проверки
     - set -e
     - echo "=== Проверяем версию Helm ==="
