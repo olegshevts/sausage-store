@@ -13,10 +13,10 @@ metadata:
     app.kubernetes.io/component: frontend
     app.kubernetes.io/part-of: sausage-store
 spec:
-  type: {{ .Values.frontend.serviceType | default "ClusterIP" }}
+  type: {{ .Values.frontend.serviceType }}
   ports:
-    - port: {{ .Values.frontend.servicePort | default 80 }}
-      targetPort: {{ .Values.frontend.containerPort | default 80 }}
+    - port: {{ .Values.frontend.servicePort }}
+      targetPort: {{ .Values.frontend.containerPort }}
       protocol: TCP
   selector:
     app: sausage-frontend

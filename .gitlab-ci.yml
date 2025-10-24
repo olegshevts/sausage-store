@@ -177,8 +177,8 @@ helm_lint:
     - kubectl config set-context --current --namespace=std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml
     - kubectl config get-contexts --kubeconfig=/root/.kube/kubeconfig.yaml
   script:
-    - helm lint $CHART_DIR
-    - helm template $CHART_DIR
+    - helm lint $CHART_DIR --debug
+    - helm template $CHART_DIR --debug
     #- helm upgrade --install sausage-store $CHART_DIR -n $KUBE_NAMESPACE --dry-run
     - |
       helm upgrade --install sausage-store ./sausage-store-chart \
