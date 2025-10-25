@@ -209,20 +209,20 @@ helm_lint:
       --set backend.image="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}" \
       --set backend-report.image="${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}" \
       --set frontend.image="${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}" \
-      --set global.springDatasourceUrl="$SPRING_DATASOURCE_URL" \
-      --set global.springDatasourceUser="$SPRING_DATASOURCE_USERNAME" \
-      --set global.springDatasourcePass="$SPRING_DATASOURCE_PASSWORD" \
-      --set global.nexusUser="$NEXUS_REPO_USER" \
-      --set global.nexusPass="$NEXUS_REPO_PASS" \
-      --set global.psqlHost="$PSQL_HOST" \
-      --set global.psqlPort="$PSQL_PORT" \
-      --set global.psqlPass="$PSQL_PASSWORD" \
-      --set global.psqlDb="$PSQL_DBNAME" \
-      --set global.mongoHost="$MONGO_HOST" \
-      --set global.mongoDb="$MONGO_DATABASE" \
-      --set global.mongoUser="$MONGO_USER" \
-      --set global.mongoPass="$MONGO_PASSWORD" \
-      --set global.mongoUri="$SPRING_DATA_MONGODB_URI" \
+      --set backend.SPRING_DATASOURCE_URL="$SPRING_DATASOURCE_URL" \
+      --set backend.SPRING_DATASOURCE_USERNAME="$SPRING_DATASOURCE_USERNAME" \
+      --set backend.SPRING_DATASOURCE_PASSWORD="$SPRING_DATASOURCE_PASSWORD" \
+      --set backend.NEXUS_REPO_USER="$NEXUS_REPO_USER" \
+      --set backend.NEXUS_REPO_PASS="$NEXUS_REPO_PASS" \
+      --set backend.PSQL_HOST="$PSQL_HOST" \
+      --set backend.PSQL_PORT="$PSQL_PORT" \
+      --set backend.PSQL_PASSWORD="$PSQL_PASSWORD" \
+      --set backend.PSQL_DBNAME="$PSQL_DBNAME" \
+      --set backend.MONGO_HOST="$MONGO_HOST" \
+      --set backend.MONGO_DATABASE="$MONGO_DATABASE" \
+      --set backend.MONGO_USER="$MONGO_USER" \
+      --set backend.MONGO_PASSWORD="$MONGO_PASSWORD" \
+      --set backend.SPRING_DATA_MONGODB_URI="$SPRING_DATA_MONGODB_URI" \
       --wait --timeout 200s --debug
 
     # Проверки контейнеров
@@ -232,6 +232,7 @@ helm_lint:
     - kubectl describe pods -l app=frontend -n std-ext-013-24 | tail -n 50 || true
     - kubectl describe pods -l app=backend -n std-ext-013-24 | tail -n 50 || true
     - kubectl describe pods -l app=backend-report -n std-ext-013-24 | tail -n 50 || true
+
   after_script:
     - kubectl get pods -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml
     - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
