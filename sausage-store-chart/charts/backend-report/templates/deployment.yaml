@@ -27,7 +27,7 @@ spec:
     spec:
       containers:
         - name: sausage-backend-report
-          image: "{{ .Values.IMAGE_BACKEND_REPORT }}"
+          image: "{{ .Values.global.IMAGE_BACKEND_REPORT }}"
           imagePullPolicy: {{ .Values.imagePullPolicy | default "IfNotPresent" }}
           ports:
             - name: http

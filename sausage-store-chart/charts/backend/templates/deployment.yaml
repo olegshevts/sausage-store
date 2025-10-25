@@ -30,7 +30,7 @@ spec:
     spec:
       containers:
         - name: sausage-backend
-          image: "{{ .Values.IMAGE_BACKEND }}"
+          image: "{{ .Values.global.IMAGE_BACKEND }}"
           imagePullPolicy: IfNotPresent
           ports:
             - name: backend
