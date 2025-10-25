@@ -203,27 +203,7 @@ helm_lint:
     - helm uninstall sausage-store -n std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml || true
       # Установка пакета
     - echo "Установка пакета"    
-    - >
-      helm install sausage-store ./sausage-store-chart \
-      -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml \
-      --set backend.image="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}" \
-      --set backend-report.image="${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}" \
-      --set frontend.image="${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}" \
-      --set backend.SPRING_DATASOURCE_URL="$SPRING_DATASOURCE_URL" \
-      --set backend.SPRING_DATASOURCE_USERNAME="$SPRING_DATASOURCE_USERNAME" \
-      --set backend.SPRING_DATASOURCE_PASSWORD="$SPRING_DATASOURCE_PASSWORD" \
-      --set backend.NEXUS_REPO_USER="$NEXUS_REPO_USER" \
-      --set backend.NEXUS_REPO_PASS="$NEXUS_REPO_PASS" \
-      --set backend.PSQL_HOST="$PSQL_HOST" \
-      --set backend.PSQL_PORT="$PSQL_PORT" \
-      --set backend.PSQL_PASSWORD="$PSQL_PASSWORD" \
-      --set backend.PSQL_DBNAME="$PSQL_DBNAME" \
-      --set backend.MONGO_HOST="$MONGO_HOST" \
-      --set backend.MONGO_DATABASE="$MONGO_DATABASE" \
-      --set backend.MONGO_USER="$MONGO_USER" \
-      --set backend.MONGO_PASSWORD="$MONGO_PASSWORD" \
-      --set backend.SPRING_DATA_MONGODB_URI="$SPRING_DATA_MONGODB_URI" \
-      --wait --timeout 200s --debug
+    - helm install sausage-store ./sausage-store-chart -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml --set backend.image="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}" --set backend-report.image="${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}" --set frontend.image="${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}" --set backend.SPRING_DATASOURCE_URL="$SPRING_DATASOURCE_URL" --set backend.SPRING_DATASOURCE_USERNAME="$SPRING_DATASOURCE_USERNAME" --set backend.SPRING_DATASOURCE_PASSWORD="$SPRING_DATASOURCE_PASSWORD" --set backend.NEXUS_REPO_USER="$NEXUS_REPO_USER" --set backend.NEXUS_REPO_PASS="$NEXUS_REPO_PASS" --set backend.PSQL_HOST="$PSQL_HOST" --set backend.PSQL_PORT="$PSQL_PORT" --set backend.PSQL_PASSWORD="$PSQL_PASSWORD" --set backend.PSQL_DBNAME="$PSQL_DBNAME" --set backend.MONGO_HOST="$MONGO_HOST" --set backend.MONGO_DATABASE="$MONGO_DATABASE" --set backend.MONGO_USER="$MONGO_USER" --set backend.MONGO_PASSWORD="$MONGO_PASSWORD" --set backend.SPRING_DATA_MONGODB_URI="$SPRING_DATA_MONGODB_URI" --wait --timeout 200s --debug
 
     # Проверки контейнеров
     - kubectl logs -l app=frontend -n std-ext-013-24 --tail=50 || true
