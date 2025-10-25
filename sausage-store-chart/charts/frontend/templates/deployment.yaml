@@ -3,7 +3,6 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: frontend
-  namespace: {{ .Release.Namespace }}
   labels:
     app.kubernetes.io/name: frontend
     app.kubernetes.io/instance: "{{ .Release.Name }}"
@@ -13,8 +12,8 @@ metadata:
     app.kubernetes.io/component: frontend
     app.kubernetes.io/part-of: sausage-store
 spec:
-  replicas: {{ .Values.replicas | default 1 }}
-  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 12 }}
+  replicas: 1
+  revisionHistoryLimit: 12
   selector:
     matchLabels:
       app: frontend
@@ -26,18 +25,17 @@ spec:
       containers:
         - name: nginx
           image: "{{ .Values.image }}"
-          imagePullPolicy: {{ .Values.imagePullPolicy | default "IfNotPresent" }}
+          imagePullPolicy: IfNotPresent
           ports:
-            - containerPort: {{ .Values.containerPort | default 80 }}
+            - containerPort: 80
           volumeMounts:
             - name: nginx-config-volume
               mountPath: /etc/nginx/nginx.conf
               subPath: nginx.conf
-          resources:
-            {{- toYaml .Values.resources | nindent 12 }}
       volumes:
         - name: nginx-config-volume
           configMap:
             name: nginx-conf
       imagePullSecrets:
         - name: docker-config-secret
+      
