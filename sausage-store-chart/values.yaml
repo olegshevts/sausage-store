@@ -14,12 +14,10 @@ global:
   mongoUser: ""
   mongoPass: ""
   mongoUri: ""
-  IMAGE_BACKEND: ""
-  IMAGE_BACKEND_REPORT: ""
-  IMAGE_FRONTEND: ""
+
 
 backend:
-  image: "gitlab.praktikum-services.ru:5050/std-ext-013-24/sausage-store/backend"
+  image: ""
   replicas: 2
   readinessDelay: 40
   resources:
@@ -46,6 +44,7 @@ backend:
 
 
 backend-report:
+  image: ""
   imagePullPolicy: IfNotPresent
   replicas: 2
   revisionHistoryLimit: 12
@@ -63,7 +62,7 @@ backend-report:
     targetCPUUtilizationPercentage: 75
 
 frontend:
-  image: "gitlab.praktikum-services.ru:5050/std-ext-013-24/sausage-store/frontend"
+  image: ""
   imagePullPolicy: IfNotPresent
   replicas: 2
   revisionHistoryLimit: 12

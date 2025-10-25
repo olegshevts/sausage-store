@@ -2,10 +2,10 @@
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: sausage-backend-report-hpa
+  name: backend-report-hpa
   namespace: {{ .Release.Namespace }}
   labels:
-    app.kubernetes.io/name: sausage-backend-report
+    app.kubernetes.io/name: backend-report
     app.kubernetes.io/instance: "{{ .Release.Name }}"
     app.kubernetes.io/version: "{{ .Chart.AppVersion }}"
     app.kubernetes.io/managed-by: "{{ .Release.Service }}"
@@ -16,7 +16,7 @@ spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: sausage-backend-report
+    name: backend-report
   minReplicas: {{ .Values.hpa.minReplicas | default 2 }}
   maxReplicas: {{ .Values.hpa.maxReplicas | default 5 }}
   metrics:

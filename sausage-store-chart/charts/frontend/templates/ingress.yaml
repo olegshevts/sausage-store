@@ -2,10 +2,10 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: sausage-frontend
+  name: frontend
   namespace: {{ .Release.Namespace }}
   labels:
-    app.kubernetes.io/name: sausage-frontend
+    app.kubernetes.io/name: frontend
     app.kubernetes.io/instance: "{{ .Release.Name }}"
     app.kubernetes.io/version: "{{ .Chart.AppVersion }}"
     app.kubernetes.io/managed-by: "{{ .Release.Service }}"
@@ -28,6 +28,6 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: sausage-frontend
+                name: frontend
                 port:
                   number: {{ .Values.servicePort | default 80 }}

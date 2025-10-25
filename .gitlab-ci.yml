@@ -83,6 +83,8 @@ deploy_k8s:
 #        --docker-email=$GITLAB_USER_EMAIL \
 #        -n std-ext-013-24
   script:
+    # Pod's chacke
+     - kubectl get pods
     # Deploying backend..."
     - echo "Deploying backend..."
 #    - envsubst '${IMAGE_BACKEND} ${CI_REGISTRY_IMAGE}' < kubernetes/backend/configmap.yaml | kubectl apply -n std-ext-013-24 -f -
@@ -185,8 +187,6 @@ helm_lint:
   script:
     - helm lint $CHART_DIR --debug
     - helm template $CHART_DIR --debug
-    #- helm upgrade --install sausage-store $CHART_DIR -n $KUBE_NAMESPACE --dry-run
-    - helm upgrade --install sausage-store ./sausage-store-chart -n std-ext-013-24 --set global.IMAGE_BACKEND="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}" --set global.IMAGE_BACKEND_REPORT="${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}" --set global.IMAGE_FRONTEND="${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}" --set global.springDatasourceUrl="$SPRING_DATASOURCE_URL" --set global.springDatasourceUser="$SPRING_DATASOURCE_USERNAME" --set global.springDatasourcePass="$SPRING_DATASOURCE_PASSWORD" --set global.nexusUser="$NEXUS_REPO_USER" --set global.nexusPass="$NEXUS_REPO_PASS" --set global.psqlHost="$PSQL_HOST" --set global.psqlPort="$PSQL_PORT" --set global.psqlPass="$PSQL_PASSWORD" --set global.psqlDb="$PSQL_DBNAME" --set global.mongoHost="$MONGO_HOST" --set global.mongoDb="$MONGO_DATABASE" --set global.mongoUser="$MONGO_USER" --set global.mongoPass="$MONGO_PASSWORD" --set global.mongoUri="$SPRING_DATA_MONGODB_URI" --wait --timeout 180s --debug
     # Этап Проверки
     - helm repo list 
     - kubectl get all -n std-ext-013-24
@@ -206,8 +206,13 @@ helm_lint:
     - echo "=== Пробная установка (helm upgrade --install --dry-run) ==="
     - helm upgrade --install sausage-store $CHART_DIR -n $KUBE_NAMESPACE --dry-run --debug
     - echo "Проверка helm_lint завершена успешно"
+      # Установка пакета
+    - echo "Установка пакета"    
+    - helm upgrade --install sausage-store ./sausage-store-chart -n std-ext-013-24 --set backend.image="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}" --set backend-report.image="${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}" --set frontend.image="${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}" --set global.springDatasourceUrl="$SPRING_DATASOURCE_URL" --set global.springDatasourceUser="$SPRING_DATASOURCE_USERNAME" --set global.springDatasourcePass="$SPRING_DATASOURCE_PASSWORD" --set global.nexusUser="$NEXUS_REPO_USER" --set global.nexusPass="$NEXUS_REPO_PASS" --set global.psqlHost="$PSQL_HOST" --set global.psqlPort="$PSQL_PORT" --set global.psqlPass="$PSQL_PASSWORD" --set global.psqlDb="$PSQL_DBNAME" --set global.mongoHost="$MONGO_HOST" --set global.mongoDb="$MONGO_DATABASE" --set global.mongoUser="$MONGO_USER" --set global.mongoPass="$MONGO_PASSWORD" --set global.mongoUri="$SPRING_DATA_MONGODB_URI" --wait --timeout 180s --debug
+    
   after_script:
     - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
+    - kubectl get pods -n std-ext-013-24
   #only:
   #  - kubernetes-deployment
   allow_failure: false
