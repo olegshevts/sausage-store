@@ -30,7 +30,7 @@ spec:
     spec:
       containers:
         - name: sausage-backend
-          image: "{{ .Values.image }}:{{ .Values.tag | default .Chart.AppVersion }}"
+          image: "{{ .Values.IMAGE_BACKEND }}"
           imagePullPolicy: IfNotPresent
           ports:
             - name: backend

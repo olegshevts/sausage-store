@@ -14,6 +14,9 @@ global:
   mongoUser: ""
   mongoPass: ""
   mongoUri: ""
+  IMAGE_BACKEND: ""
+  IMAGE_BACKEND_REPORT: ""
+  IMAGE_FRONTEND: ""
 
 backend:
   image: "gitlab.praktikum-services.ru:5050/std-ext-013-24/sausage-store/backend"
@@ -43,7 +46,6 @@ backend:
 
 
 backend-report:
-  image: "gitlab.praktikum-services.ru:5050/std-ext-013-24/sausage-store/backend-report"
   imagePullPolicy: IfNotPresent
   replicas: 2
   revisionHistoryLimit: 12
