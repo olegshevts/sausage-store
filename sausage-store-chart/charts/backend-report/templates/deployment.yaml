@@ -13,8 +13,8 @@ metadata:
     app.kubernetes.io/component: backend-report
     app.kubernetes.io/part-of: sausage-store
 spec:
-  replicas: 1
-  revisionHistoryLimit: 12
+  replicas: {{ .Values.replicas }}
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit }}
   strategy:
     type: Recreate
   selector:
@@ -31,7 +31,7 @@ spec:
           imagePullPolicy: IfNotPresent
           ports:
             - name: backend-report
-              containerPort: 8080
+              containerPort: {{ .Values.containerPort }}
       affinity:
         podAntiAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:

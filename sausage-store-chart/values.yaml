@@ -42,17 +42,18 @@ backend:
 
 backend-report:
   image: ""
-  imagePullPolicy: IfNotPresent
   replicas: 2
   revisionHistoryLimit: 12
   containerPort: 8080
   resources:
     requests: { cpu: 200m, memory: 256Mi }
     limits:   { cpu: 500m, memory: 512Mi }
-  serverPort: "8080"
-  serverAddress: "0.0.0.0"
-  logPath: "/tmp"
-  reportPath: "/tmp"
+
+  SERVER_PORT: "8080"
+  SERVER_ADDRESS: "0.0.0.0"
+  LOG_PATH: "/tmp"
+  REPORT_PATH: "/tmp"
+
   hpa:
     minReplicas: 2
     maxReplicas: 5
