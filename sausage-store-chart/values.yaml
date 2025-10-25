@@ -40,7 +40,6 @@ backend:
     targetPort: 8080
 
   vpa:
-    updateMode: "Off"
     controlledResources: ["cpu", "memory"]
 
 
