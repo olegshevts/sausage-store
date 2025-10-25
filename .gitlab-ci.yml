@@ -209,8 +209,6 @@ helm_lint:
     - kubectl get pods -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml
     - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
     
-  #only:
-  #  - kubernetes-deployment
   allow_failure: false
 
 helm_publish:
