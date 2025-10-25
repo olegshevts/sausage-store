@@ -17,8 +17,8 @@ spec:
     kind: Deployment
     name: backend
   updatePolicy:
-    updateMode: "Off"
+  updateMode: "{{ .Values.vpa.updateMode }}"
   resourcePolicy:
     containerPolicies:
       - containerName: "*"
-        controlledResources: ["cpu", "memory"]
+        controlledResources: "{{ .Values.vpa.controlledResources }}"

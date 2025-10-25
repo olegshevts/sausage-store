@@ -13,8 +13,8 @@ metadata:
     app.kubernetes.io/component: backend-report
     app.kubernetes.io/part-of: sausage-store
 spec:
-  replicas: {{ .Values.replicas | default 1 }}
-  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 12 }}
+  replicas: 1
+  revisionHistoryLimit: 12
   strategy:
     type: Recreate
   selector:

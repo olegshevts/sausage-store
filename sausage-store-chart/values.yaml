@@ -20,24 +20,41 @@ backend:
   image: ""
   replicas: 2
   readinessDelay: 40
+
   resources:
     requests: { cpu: 200m, memory: 512Mi }
     limits: { cpu: 500m, memory: 1Gi }
-  # Названия секретов, но не сами данные:
-  secretName: backend-secrets
-  configName: backend-config
-  postgresUrl: "jdbc:postgresql://rc1d-pfrpakilvehe5tgm.mdb.yandexcloud.net:6432/std-ext-020-59?ssl=true"
-  postgresUser: "std-ext-020-59"
-  postgresPassword: "Testusr1234"
-  mongoUrl: "mongodb://std-ext-020-59:Testusr1234@rc1d-w2zjaa7i05fb849h.mdb.yandexcloud.net:27018/std-ext-020-59?tls=true"
-  serverPort: "8080"
-  serverAddress: "0.0.0.0"
-  logPath: "/tmp"
-  reportPath: "/tmp"
+
+  revisionHistoryLimit: 12
+  maxUnavailable: 0
+  maxSurge: 20%
+  containerPort: 8080
+
+  SPRING_DATASOURCE_URL: amRiYzpwb3N0Z3Jlc3FsOi8vcmMxZC1wZnJwYWtpbHZlaGU1dGdtLm1kYi55YW5kZXhjbG91ZC5uZXQ6NjQzMi9zdGQtZXh0LTAyMC01OT9zc2xtb2RlPXJlcXVpcmU=
+  SPRING_DATASOURCE_USERNAME: c3RkLWV4dC0wMjAtNTk=
+  SPRING_DATASOURCE_PASSWORD: VGVzdHVzcjEyMzQ=
+  NEXUS_REPO_USER: c3RkLWV4dC0wMTMtMjQ=
+  NEXUS_REPO_PASS: OTR3bzVDRXM=
+  PSQL_HOST: cmMxZC1wZnJwYWtpbHZlaGU1dGdtLm1kYi55YW5kZXhjbG91ZC5uZXQ=
+  PSQL_PORT: NjQzMg==
+  PSQL_PASSWORD: VGVzdHVzcjEyMzQ=
+  PSQL_DBNAME: c3RkLWV4dC0wMjAtNTk=
+  MONGO_HOST: cmMxZC1tbjU0NmNzZWF2NnNra2JsLm1kYi55YW5kZXhjbG91ZC5uZXQ6MjcwMTg=
+  MONGO_DATABASE: c3RkLWV4dC0wMjAtNTk=
+  MONGO_USER: c3RkLWV4dC0wMjAtNTk=
+  MONGO_PASSWORD: VGVzdHVzcjEyMzQ=
+  SPRING_DATA_MONGODB_URI: bW9uZ29kYjovL3N0ZC1leHQtMDIwLTU5OlRlc3R1c3IxMjM0QHJjMWQtbW41NDZjc2VhdjZza2tibC5tZGIueWFuZGV4Y2xvdWQubmV0OjI3MDE4L3N0ZC1leHQtMDIwLTU5P3Rscz10cnVl
+
+  SERVER_PORT: "8080"
+  SERVER_ADDRESS: "0.0.0.0"
+  LOG_PATH: "/tmp"
+  REPORT_PATH: "/tmp"
+
   service:
-    type: ClusterIP
     port: 8080
+    protocol: TCP
     targetPort: 8080
+
   vpa:
     updateMode: "Off"
     controlledResources: ["cpu", "memory"]
