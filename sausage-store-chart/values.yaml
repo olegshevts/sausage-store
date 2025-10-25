@@ -73,8 +73,8 @@ frontend:
   tlsSecretName: domain-name-secret
   clusterIssuer: http01-clusterissuer
   ingressClass: nginx
-
-  : 80
+  
+  servicePort: 80
   serviceType: ClusterIP
   serverName: localhost
 
