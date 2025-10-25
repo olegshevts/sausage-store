@@ -198,12 +198,12 @@ helm_lint:
         --docker-email=$GITLAB_USER_EMAIL \
         -n std-ext-013-24
   script:
-    - helm lint $CHART_DIR --debug
-    - helm template $CHART_DIR --debug
+    - helm lint $CHART_DIR 
+    - helm template $CHART_DIR 
     - helm uninstall sausage-store -n std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml
       # Установка пакета
     - echo "Установка пакета"    
-    - helm upgrade --install sausage-store ./sausage-store-chart -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml --set backend.image="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}" --set backend-report.image="${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}" --set frontend.image="${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}" --set global.springDatasourceUrl="$SPRING_DATASOURCE_URL" --set global.springDatasourceUser="$SPRING_DATASOURCE_USERNAME" --set global.springDatasourcePass="$SPRING_DATASOURCE_PASSWORD" --set global.nexusUser="$NEXUS_REPO_USER" --set global.nexusPass="$NEXUS_REPO_PASS" --set global.psqlHost="$PSQL_HOST" --set global.psqlPort="$PSQL_PORT" --set global.psqlPass="$PSQL_PASSWORD" --set global.psqlDb="$PSQL_DBNAME" --set global.mongoHost="$MONGO_HOST" --set global.mongoDb="$MONGO_DATABASE" --set global.mongoUser="$MONGO_USER" --set global.mongoPass="$MONGO_PASSWORD" --set global.mongoUri="$SPRING_DATA_MONGODB_URI" --wait --timeout 200s --debug
+    - helm install sausage-store ./sausage-store-chart -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml --set backend.image="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}" --set backend-report.image="${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}" --set frontend.image="${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}" --set global.springDatasourceUrl="$SPRING_DATASOURCE_URL" --set global.springDatasourceUser="$SPRING_DATASOURCE_USERNAME" --set global.springDatasourcePass="$SPRING_DATASOURCE_PASSWORD" --set global.nexusUser="$NEXUS_REPO_USER" --set global.nexusPass="$NEXUS_REPO_PASS" --set global.psqlHost="$PSQL_HOST" --set global.psqlPort="$PSQL_PORT" --set global.psqlPass="$PSQL_PASSWORD" --set global.psqlDb="$PSQL_DBNAME" --set global.mongoHost="$MONGO_HOST" --set global.mongoDb="$MONGO_DATABASE" --set global.mongoUser="$MONGO_USER" --set global.mongoPass="$MONGO_PASSWORD" --set global.mongoUri="$SPRING_DATA_MONGODB_URI" --wait --timeout 200s --debug
     - kubectl logs -l app=frontend -n std-ext-013-24 --tail=100 || true
     - kubectl describe pods -l app=frontend -n std-ext-013-24 | tail -n 100 || true
   after_script:
