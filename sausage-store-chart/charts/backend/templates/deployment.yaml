@@ -51,14 +51,14 @@ spec:
             successThreshold: 1
           env:
             - name: SERVER_PORT
-              value: {{ .Values.SERVER_PORT }}
+              value: "{{ .Values.SERVER_PORT }}"
             - name: SERVER_ADDRESS
-              value: {{ .Values.SERVER_ADDRESS }}
+              value: "{{ .Values.SERVER_ADDRESS }}"
             - name: LOG_PATH
               value: "{{ .Values.LOG_PATH }}"
             - name: REPORT_PATH
               value: "{{ .Values.REPORT_PATH }}"
           resources:
-            {{- toYaml .Values.resources | nindent 12 }}
+            "{{- toYaml .Values.resources | nindent 12 }}"
       imagePullSecrets:
         - name: docker-config-secret

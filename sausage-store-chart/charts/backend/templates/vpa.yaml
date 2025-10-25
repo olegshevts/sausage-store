@@ -17,7 +17,7 @@ spec:
     kind: Deployment
     name: backend
   updatePolicy:
-  updateMode: "Off "
+    updateMode: "Off"
   resourcePolicy:
     containerPolicies:
       - containerName: "*"
