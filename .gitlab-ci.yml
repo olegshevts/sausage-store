@@ -67,6 +67,7 @@ deploy_k8s:
     - kubectl delete secret nginx -n std-ext-013-24 || true
     - kubectl delete vpa backend-vpa -n std-ext-013-24 || true
     - kubectl delete hpa backend-report-hpa -n std-ext-013-24 || true
+    - kubectl delete ingress sausage-frontend -n std-ext-013-24 || true
     # 4. Загружаем переменные
 #    - export IMAGE_BACKEND="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}"
 #    - echo "Backend Image ${IMAGE_BACKEND}"
