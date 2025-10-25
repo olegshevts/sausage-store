@@ -39,8 +39,6 @@ backend:
     protocol: TCP
     targetPort: 8080
 
-  vpa:
-    controlledResources: ["cpu", "memory"]
 
 
 backend-report:
