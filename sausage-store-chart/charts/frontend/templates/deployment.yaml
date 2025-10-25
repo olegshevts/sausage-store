@@ -38,6 +38,6 @@ spec:
       volumes:
         - name: nginx-config-volume
           configMap:
-            name: sausage-frontend-nginx-conf
+            name: nginx-conf
       imagePullSecrets:
         - name: docker-config-secret
