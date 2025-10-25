@@ -212,7 +212,7 @@ helm_lint:
     
   after_script:
     - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
-    - kubectl get pods -n std-ext-013-24
+    - kubectl get pods -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml
   #only:
   #  - kubernetes-deployment
   allow_failure: false
