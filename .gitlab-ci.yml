@@ -86,7 +86,7 @@ deploy_k8s:
     # Pod's chacke
      - kubectl get pods
     # Deploying backend..."
-    - echo "Deploying backend..."
+#     - echo "Deploying backend..."
 #    - envsubst '${IMAGE_BACKEND} ${CI_REGISTRY_IMAGE}' < kubernetes/backend/configmap.yaml | kubectl apply -n std-ext-013-24 -f -
 #    - envsubst '${IMAGE_BACKEND} ${CI_REGISTRY_IMAGE}' < kubernetes/backend/deployment.yaml |  kubectl apply -n std-ext-013-24 -f - 
 #    - kubectl apply -n std-ext-013-24 -f kubernetes/backend/secrets.yaml  
