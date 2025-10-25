@@ -63,6 +63,7 @@ deploy_k8s:
     - kubectl delete configmap backend-config -n std-ext-013-24 --ignore-not-found
     - kubectl delete configmap backend-report-config -n std-ext-013-24 --ignore-not-found
     - kubectl delete configmap nginx-conf -n std-ext-013-24 --ignore-not-found
+    - kubectl delete ingress frontend -n std-ext-013-24
     # 4. Загружаем переменные
 #    - export IMAGE_BACKEND="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}"
 #    - echo "Backend Image ${IMAGE_BACKEND}"
@@ -187,6 +188,7 @@ helm_lint:
     - helm upgrade --install sausage-store ./sausage-store-chart -n std-ext-013-24 --set global.springDatasourceUrl="$SPRING_DATASOURCE_URL" --set global.springDatasourceUser="$SPRING_DATASOURCE_USERNAME" --set global.springDatasourcePass="$SPRING_DATASOURCE_PASSWORD" --set global.nexusUser="$NEXUS_REPO_USER" --set global.nexusPass="$NEXUS_REPO_PASS" --set global.psqlHost="$PSQL_HOST" --set global.psqlPort="$PSQL_PORT" --set global.psqlPass="$PSQL_PASSWORD" --set global.psqlDb="$PSQL_DBNAME" --set global.mongoHost="$MONGO_HOST" --set global.mongoDb="$MONGO_DATABASE" --set global.mongoUser="$MONGO_USER" --set global.mongoPass="$MONGO_PASSWORD" --set global.mongoUri="$SPRING_DATA_MONGODB_URI" --wait --timeout 180s --debug
     # Этап Проверки
     - helm repo list 
+    - kubectl get all -n std-ext-013-24
     - set -e
     - echo "=== Проверяем версию Helm ==="
     - helm version
