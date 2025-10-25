@@ -181,24 +181,7 @@ helm_lint:
     - helm lint $CHART_DIR --debug
     - helm template $CHART_DIR --debug
     #- helm upgrade --install sausage-store $CHART_DIR -n $KUBE_NAMESPACE --dry-run
-    - |
-      helm upgrade --install sausage-store ./sausage-store-chart \
-        -n std-ext-013-24 \
-        --set global.springDatasourceUrl="$SPRING_DATASOURCE_URL" \
-        --set global.springDatasourceUser="$SPRING_DATASOURCE_USERNAME" \
-        --set global.springDatasourcePass="$SPRING_DATASOURCE_PASSWORD" \
-        --set global.nexusUser="$NEXUS_REPO_USER" \
-        --set global.nexusPass="$NEXUS_REPO_PASS" \
-        --set global.psqlHost="$PSQL_HOST" \
-        --set global.psqlPort="$PSQL_PORT" \
-        --set global.psqlPass="$PSQL_PASSWORD" \
-        --set global.psqlDb="$PSQL_DBNAME" \
-        --set global.mongoHost="$MONGO_HOST" \
-        --set global.mongoDb="$MONGO_DATABASE" \
-        --set global.mongoUser="$MONGO_USER" \
-        --set global.mongoPass="$MONGO_PASSWORD" \
-        --set global.mongoUri="$SPRING_DATA_MONGODB_URI" \
-        --wait --timeout 180s --dry-run --debug
+    - helm upgrade --install sausage-store ./sausage-store-chart -n std-ext-013-24 --set global.springDatasourceUrl="$SPRING_DATASOURCE_URL" --set global.springDatasourceUser="$SPRING_DATASOURCE_USERNAME" --set global.springDatasourcePass="$SPRING_DATASOURCE_PASSWORD" --set global.nexusUser="$NEXUS_REPO_USER" --set global.nexusPass="$NEXUS_REPO_PASS" --set global.psqlHost="$PSQL_HOST" --set global.psqlPort="$PSQL_PORT" --set global.psqlPass="$PSQL_PASSWORD" --set global.psqlDb="$PSQL_DBNAME" --set global.mongoHost="$MONGO_HOST" --set global.mongoDb="$MONGO_DATABASE" --set global.mongoUser="$MONGO_USER" --set global.mongoPass="$MONGO_PASSWORD" --set global.mongoUri="$SPRING_DATA_MONGODB_URI" --wait --timeout 180s --dry-run --debug
     # Этап Проверки
     - set -e
     - echo "=== Проверяем версию Helm ==="
