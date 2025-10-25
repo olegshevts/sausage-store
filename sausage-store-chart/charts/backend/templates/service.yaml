@@ -17,6 +17,6 @@ spec:
     app: backend
   type: ClusterIP
   ports:
-    - port: 8080
-      protocol: TCP
-      targetPort: 8080
+    - port: {{ .Values.service.port }}
+      protocol: {{ .Values.service.protocol }}
+      targetPort: {{ .Values.service.targetPort }}
