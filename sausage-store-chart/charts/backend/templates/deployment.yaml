@@ -13,13 +13,13 @@ metadata:
     app.kubernetes.io/component: backend
     app.kubernetes.io/part-of: sausage-store
 spec:
-  replicas: "{{ .Values.replicas }}"
-  revisionHistoryLimit: "{{ .Values.revisionHistoryLimit }}"
+  replicas: {{ .Values.replicas }}
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit }}
   strategy:
     type: RollingUpdate
     rollingUpdate:
-      maxUnavailable: "{{ .Values.maxUnavailable }}"
-      maxSurge: "{{ .Values.maxSurge }}"
+      maxUnavailable: {{ .Values.maxUnavailable }}
+      maxSurge: {{ .Values.maxSurge }}
   selector:
     matchLabels:
       app: backend
@@ -34,7 +34,7 @@ spec:
           imagePullPolicy: IfNotPresent
           ports:
             - name: backend
-              containerPort: "{{ .Values.containerPort }}"
+              containerPort: {{ .Values.containerPort }}
           envFrom:
             - configMapRef:
                 name: backend-config
@@ -44,21 +44,21 @@ spec:
             httpGet:
               path: /actuator/health
               port: 8080
-            initialDelaySeconds: "{{ .Values.readinessDelay | default 40 }}"
+            initialDelaySeconds: {{ .Values.readinessDelay | default 40 }}
             periodSeconds: 10
             timeoutSeconds: 3
             failureThreshold: 3
             successThreshold: 1
           env:
             - name: SERVER_PORT
-              value: "{{ .Values.SERVER_PORT }}"
+              value: {{ .Values.SERVER_PORT }}
             - name: SERVER_ADDRESS
-              value: "{{ .Values.SERVER_ADDRESS }}"
+              value: {{ .Values.SERVER_ADDRESS }}
             - name: LOG_PATH
               value: "{{ .Values.LOG_PATH }}"
             - name: REPORT_PATH
               value: "{{ .Values.REPORT_PATH }}"
           resources:
-            "{{- toYaml .Values.resources | nindent 12 }}"
+            {{- toYaml .Values.resources | nindent 12 }}
       imagePullSecrets:
         - name: docker-config-secret

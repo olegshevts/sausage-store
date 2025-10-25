@@ -21,4 +21,4 @@ spec:
   resourcePolicy:
     containerPolicies:
       - containerName: "*"
-        controlledResources: "{{ .Values.vpa.controlledResources }}"
+        controlledResources: {{ .Values.vpa.controlledResources }}

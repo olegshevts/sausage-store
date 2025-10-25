@@ -20,7 +20,7 @@ backend:
   NEXUS_REPO_USER: ""
   NEXUS_REPO_PASS: ""
   PSQL_HOST: ""
-  PSQL_PORT: ""
+  PSQL_PORT: "6432"
   PSQL_PASSWORD: ""
   PSQL_DBNAME: ""
   MONGO_HOST: ""
