@@ -64,7 +64,7 @@ backend-report:
 frontend:
   image: ""
   imagePullPolicy: IfNotPresent
-  replicas: 2
+  replicas: 1
   revisionHistoryLimit: 12
   containerPort: 80
   resources:
