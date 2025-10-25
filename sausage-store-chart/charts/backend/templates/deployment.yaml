@@ -59,6 +59,6 @@ spec:
             - name: REPORT_PATH
               value: "{{ .Values.REPORT_PATH }}"
           resources:
-            "{{- toYaml .Values.resources | nindent 12 }}"
+            {{- toYaml .Values.resources | nindent 12 }}
       imagePullSecrets:
         - name: docker-config-secret
