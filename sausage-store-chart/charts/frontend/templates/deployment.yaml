@@ -13,8 +13,8 @@ metadata:
     app.kubernetes.io/component: frontend
     app.kubernetes.io/part-of: sausage-store
 spec:
-  replicas: 1
-  revisionHistoryLimit: 12
+  replicas: {{ .Values.replicas }}
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit }}
   selector:
     matchLabels:
       app: frontend
@@ -28,7 +28,7 @@ spec:
           image: "{{ .Values.image }}"
           imagePullPolicy: IfNotPresent
           ports:
-            - containerPort: 80
+            - containerPort: {{ .Values.containerPort }}
           volumeMounts:
             - name: nginx-config-volume
               mountPath: /etc/nginx/nginx.conf

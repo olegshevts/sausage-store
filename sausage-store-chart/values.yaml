@@ -61,22 +61,26 @@ backend-report:
 
 frontend:
   image: ""
-  imagePullPolicy: IfNotPresent
   replicas: 1
   revisionHistoryLimit: 12
   containerPort: 80
+
   resources:
     requests: { cpu: 100m, memory: 128Mi }
     limits:   { cpu: 200m, memory: 256Mi }
+
   fqdn: "std-ext-013-24.k8s.praktikum-services.tech"
   tlsSecretName: domain-name-secret
   clusterIssuer: http01-clusterissuer
   ingressClass: nginx
-  servicePort: 80
+
+  : 80
   serviceType: ClusterIP
   serverName: localhost
+
   backendServiceName: backend
   backendServicePort: 8080
+
   secrets:
     host: ZGItcG9zdGdyZQ==
     dbname: cG9zdGdyZXM=

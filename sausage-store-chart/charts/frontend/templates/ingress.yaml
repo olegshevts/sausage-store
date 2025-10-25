@@ -18,10 +18,10 @@ spec:
   ingressClassName: "nginx"
   tls:
     - hosts:
-        - "std-ext-013-24.k8s.praktikum-services.tech"
+        - "{{ .Values.fqdn}}"
       secretName: domain-name-secret
   rules:
-    - host: "std-ext-013-24.k8s.praktikum-services.tech"
+    - host: "{{ .Values.fqdn}}"
       http:
         paths:
           - path: /
@@ -30,4 +30,4 @@ spec:
               service:
                 name: frontend
                 port:
-                  number: 80
+                  number: {{ .Values.servicePort}}
