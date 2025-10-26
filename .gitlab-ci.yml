@@ -1,3 +1,6 @@
+variables:
+  VERSION: 1.0.${CI_PIPELINE_ID}
+
 cache:
   paths:
     - ${CI_PROJECT_DIR}/.m2/repository # для хранения зависимостей бэкенда
@@ -13,6 +16,136 @@ stages:
   - module-pipelines
   - release
   - deploy
+
+deploy_k8s:
+  stage: deploy
+  #needs:
+  #  - build-backend-docker 
+  #  - build-frontend-docker
+  image: alpine:3.20
+  variables:
+    KUBECTL_VERSION: "v1.28.3"
+    K8S_NAMESPACE: "default"
+  environment:
+    name: production
+    url: https://std-ext-013-24.k8s.praktikum-services.tech
+  #rules:
+  #  - changes:
+  #      - kubernetes/**/*
+  before_script:
+    # 1. Устанавливаем curl и kubectl
+    - apk add --no-cache curl ca-certificates bash gettext
+    - curl -LO https://storage.googleapis.com/kubernetes-release/release/`curl -s https://storage.googleapis.com/kubernetes-release/release/stable.txt`/bin/linux/amd64/kubectl
+    - chmod +x kubectl 
+    - cp kubectl /usr/local/bin/ 
+    # 2. Настраиваем kubeconfig
+    - mkdir -p /root/.kube/
+    - echo "$KUBECONFIG_PROD" > /root/.kube/kubeconfig.yaml
+    - export KUBECONFIG=/root/.kube/kubeconfig.yaml
+    - unset KUBERNETES_SERVICE_HOST
+    # 3. Проверяем подключение к кластеру
+    - echo "=== Checking cluster access ==="
+    - kubectl config use-context std-ext-013-24@yc-managed-k8s --kubeconfig=/root/.kube/kubeconfig.yaml
+    - kubectl config set-context --current --namespace=std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml
+    - kubectl config get-contexts --kubeconfig=/root/.kube/kubeconfig.yaml
+    # 3.1 Очистка старых запущенных подов
+    - kubectl delete all --all -n std-ext-013-24
+    - echo "Cleaning up only old pods..."
+    - kubectl delete pods --field-selector=status.phase=Failed -n std-ext-013-24 --ignore-not-found
+    - kubectl delete pods --field-selector=status.phase=Succeeded -n std-ext-013-24 --ignore-not-found
+    - kubectl get all -n std-ext-013-24
+    - kubectl describe quota -n std-ext-013-24
+    # 4. Загружаем переменные
+    - export IMAGE_BACKEND="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}"
+    - echo "Backend Image ${IMAGE_BACKEND}"
+    - export IMAGE_BACKEND_REPORT="${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}"
+    - echo "Backend-report Image ${IMAGE_BACKEND_REPORT}"
+    - export IMAGE_FRONTEND="${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}"
+    - echo "Frontend Image ${IMAGE_FRONTEND}"
+
+    # 5. docker-config-secret
+    - echo "Recreating docker-config-secret..."
+    - |
+      kubectl delete secret docker-config-secret -n std-ext-013-24 --ignore-not-found
+      kubectl create secret docker-registry docker-config-secret \
+        --docker-server=gitlab.praktikum-services.ru:5050 \
+        --docker-username=gitlab-ci-token \
+        --docker-password=$CI_JOB_TOKEN \
+        --docker-email=$GITLAB_USER_EMAIL \
+        -n std-ext-013-24
+  script:
+    # Deploying backend..."
+    - echo "Deploying backend..."
+    - envsubst '${IMAGE_BACKEND} ${CI_REGISTRY_IMAGE}' < kubernetes/backend/configmap.yaml | kubectl apply -n std-ext-013-24 -f -
+    - envsubst '${IMAGE_BACKEND} ${CI_REGISTRY_IMAGE}' < kubernetes/backend/deployment.yaml |  kubectl apply -n std-ext-013-24 -f - 
+    - kubectl apply -n std-ext-013-24 -f kubernetes/backend/secrets.yaml  
+    - kubectl apply -n std-ext-013-24 -f kubernetes/backend/service.yaml 
+
+    - echo "Checking rollout status for backend..."
+    - kubectl rollout status deploy/backend --timeout=180s || true
+
+    # Проверяем порты backend
+    #- echo "Checking backend ports..."
+    #- kubectl get svc backend -n std-ext-013-24 -o wide
+    #- kubectl exec -n std-ext-013-24 deploy/backend -- ps -ef | grep java || true
+    #- kubectl describe deploy backend -n std-ext-013-24 | grep -A2 SERVER
+    #- kubectl get pods -l app=backend -n std-ext-013-24
+    #- kubectl exec -n std-ext-013-24 deploy/backend -- printenv | grep -E 'SERVER|SPRING'
+    #- kubectl exec -n std-ext-013-24 deploy/backend -- ls -la /app
+    #- kubectl logs -l app=backend -n std-ext-013-24 --tail=200 | grep profile || true
+    #- kubectl logs -l app=backend -n std-ext-013-24 --tail=200 
+
+    # Deploy backend-report
+    - echo "Deploying backend-report..."
+    - envsubst '${IMAGE_BACKEND_REPORT} ${CI_REGISTRY_IMAGE}' < kubernetes/backend-report/configmap.yaml | kubectl apply -n std-ext-013-24 -f -
+    - envsubst < kubernetes/backend-report/deployment.yaml | kubectl apply -f -
+    - |
+      echo "Checking rollout status..."
+      if ! kubectl rollout status deploy/backend-report --timeout=180s; then
+        echo "=== Backend-report rollout failed, printing debug info ==="
+        kubectl get pods -l app=backend-report -n std-ext-013-24 -o wide
+        echo "--- DESCRIBE ---"
+        kubectl describe pods -l app=backend-report -n std-ext-013-24 | tail -n 40
+        echo "--- LOGS ---"
+        kubectl logs -l app=backend-report -n std-ext-013-24 --tail=50 || true
+        exit 1
+      fi
+    - kubectl get pods -n std-ext-013-24
+    
+    # "Deploying frontend..."
+    - echo "Deploying frontend..."
+    - envsubst '${IMAGE_FRONTEND} ${CI_REGISTRY_IMAGE}' < kubernetes/frontend/configmap.yaml | kubectl apply -n std-ext-013-24 -f -
+    - envsubst < kubernetes/frontend/deployment.yaml | kubectl apply -n std-ext-013-24 -f -
+    - envsubst < kubernetes/frontend/service.yaml | kubectl apply -n std-ext-013-24 -f -
+    - envsubst < kubernetes/frontend/ingress.yaml | kubectl apply -n std-ext-013-24 -f -
+    - kubectl apply -n std-ext-013-24 -f kubernetes/frontend/secrets.yaml 
+    
+    # проверка configmap
+    - kubectl get configmap nginx-conf -n std-ext-013-24 -o jsonpath='{.data.nginx\.conf}' | nl | sed -n '30,45p'
+    
+    # Debbuging
+    #- echo "Debbuging before rollout"
+    #- kubectl get all -n std-ext-013-24
+    #- kubectl describe deployment frontend -n std-ext-013-24
+    #- echo "Checking rollout status..."
+    #- kubectl rollout status deploy/frontend --timeout=180s || true
+    #- echo "=== frontend rollout failed, printing container logs ==="
+    #- kubectl logs -l app=frontend -n std-ext-013-24 --tail=50
+    #- kubectl describe pods -l app=frontend -n std-ext-013-24 | tail -n 40
+    #- kubectl describe rs -l app=frontend -n std-ext-013-24 | grep -A10 "Events"
+    
+    # Проверка связи frontend → backend
+    - echo "Checking backend connectivity from frontend pod..."
+    - |
+      kubectl run netcheck --rm -i --restart=Never --image=busybox:1.36 -- wget -qO- http://backend:8080/ || echo "Backend unreachable"
+    
+    - kubectl logs -l app=backend -n std-ext-013-24 --tail=300 
+    #- kubectl port-forward -n std-ext-013-24 deploy/backend 8080:8080 > /dev/null 2>&1 &
+    - kubectl get pods -n std-ext-013-24 -l app=backend 
+
+  after_script:
+    - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
+    
 
 backend:
   stage: module-pipelines
@@ -44,37 +177,37 @@ frontend:
     changes: # как только происходит изменение в папке frontend, запускается дочерний пайплайн, который лежит в этой папке
       - frontend/**/*
 
-deploy:
-  stage: deploy
-  image: docker:latest
-  services:
-    - docker:dind
-  before_script:
-    - apk add --no-cache openssh-client
-    - apk add --no-cache docker-cli  # ← оставляем по твоей просьбе
-    - eval $(ssh-agent -s)
-    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
-    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
-    - ssh-keyscan -H ${DEV_HOST} >> ~/.ssh/known_hosts
-    - chmod 644 ~/.ssh/known_hosts
-  script:
-    # Сохраняем переменные окружения в env-файл
-    - echo "SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_USERNAME}" >> sausage-store.env
-    - echo "SPRING_DATASOURCE_PASSWORD=${SPRING_DATASOURCE_PASSWORD}" >> sausage-store.env
-    - echo "SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}" >> sausage-store.env
-    - echo "PSQL_USER=${PSQL_USER}" >> sausage-store.env
-    - echo "PSQL_PASSWORD=${PSQL_PASSWORD}" >> sausage-store.env
-    - echo "MONGO_USER=${MONGO_USER}" >> sausage-store.env
-    - echo "MONGO_PASSWORD=${MONGO_PASSWORD}" >> sausage-store.env
-    - echo "SPRING_DATA_MONGODB_URI=${SPRING_DATA_MONGODB_URI}" >> sausage-store.env
-    - echo "CI_REGISTRY_USER=${CI_REGISTRY_USER}" >> sausage-store.env
-    - echo "CI_REGISTRY_PASSWORD=${CI_REGISTRY_PASSWORD}" >> sausage-store.env
-    - echo "CI_REGISTRY=${CI_REGISTRY}" >> sausage-store.env
-    - echo "VERSION=${VERSION}" >> sausage-store.env
-    - echo "CI_REGISTRY_IMAGE=${CI_REGISTRY_IMAGE}" >> sausage-store.env
-    - echo "REPORT_PORT=${REPORT_PORT}" >> sausage-store.env
-    - echo "REPORT_PATH=reports" >> sausage-store.env
-    - echo "REPORTS_MONGODB_URI=${REPORTS_MONGODB_URI}" >> sausage-store.env
+#deploy:
+#  stage: deploy
+#  image: docker:latest
+#  services:
+#    - docker:dind
+#  before_script:
+#    - apk add --no-cache openssh-client
+#    - apk add --no-cache docker-cli  # ← оставляем по твоей просьбе
+#    - eval $(ssh-agent -s)
+#    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+#    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+#    - ssh-keyscan -H ${DEV_HOST} >> ~/.ssh/known_hosts
+#    - chmod 644 ~/.ssh/known_hosts
+#  script:
+#    # Сохраняем переменные окружения в env-файл
+#    - echo "SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_USERNAME}" >> sausage-store.env
+#    - echo "SPRING_DATASOURCE_PASSWORD=${SPRING_DATASOURCE_PASSWORD}" >> sausage-store.env
+#    - echo "SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}" >> sausage-store.env
+#    - echo "PSQL_USER=${PSQL_USER}" >> sausage-store.env
+#    - echo "PSQL_PASSWORD=${PSQL_PASSWORD}" >> sausage-store.env
+#    - echo "MONGO_USER=${MONGO_USER}" >> sausage-store.env
+#    - echo "MONGO_PASSWORD=${MONGO_PASSWORD}" >> sausage-store.env
+#    - echo "SPRING_DATA_MONGODB_URI=${SPRING_DATA_MONGODB_URI}" >> sausage-store.env
+#    - echo "CI_REGISTRY_USER=${CI_REGISTRY_USER}" >> sausage-store.env
+#    - echo "CI_REGISTRY_PASSWORD=${CI_REGISTRY_PASSWORD}" >> sausage-store.env
+ #   - echo "CI_REGISTRY=${CI_REGISTRY}" >> sausage-store.env
+ #   - echo "VERSION=${VERSION}" >> sausage-store.env
+ #   - echo "CI_REGISTRY_IMAGE=${CI_REGISTRY_IMAGE}" >> sausage-store.env
+ #   - echo "REPORT_PORT=${REPORT_PORT}" >> sausage-store.env
+ #   - echo "REPORT_PATH=reports" >> sausage-store.env
+ #   - echo "REPORTS_MONGODB_URI=${REPORTS_MONGODB_URI}" >> sausage-store.env
 
     # Отправляем файлы на сервер
     #- scp sausage-store.env ${DEV_USER}@${DEV_HOST}:/tmp/sausage-store.env
@@ -83,67 +216,67 @@ deploy:
     #- ssh ${DEV_USER}@${DEV_HOST} "sudo mv /tmp/sausage-store.env /home/${DEV_USER}/sausage-store.env && sudo chown ${DEV_USER}:${DEV_USER} /home/${DEV_USER}/sausage-store.env"
 
     # Создаём docker context
-    - docker context create remote --docker "host=ssh://${DEV_USER}@${DEV_HOST}" || true
-    - docker context use remote
+ #   - docker context create remote --docker "host=ssh://${DEV_USER}@${DEV_HOST}" || true
+ #   - docker context use remote
 
     # Логинимся в GitLab Registry через контекст
-    - docker --context remote login -u "${CI_REGISTRY_USER}" -p "${CI_REGISTRY_PASSWORD}" "${CI_REGISTRY}"
+ #   - docker --context remote login -u "${CI_REGISTRY_USER}" -p "${CI_REGISTRY_PASSWORD}" "${CI_REGISTRY}"
 
     # Определяем активный backend из переменной окружения DEFAULT_HOST контейнера nginx-proxy
-    - |
-      ACTIVE=$(docker --context remote inspect sausage-store-nginx-proxy --format '{{ range .Config.Env }}{{ println . }}{{ end }}' | grep DEFAULT_HOST | cut -d= -f2)
-      if [ "$ACTIVE" == "blue" ]; then
-        NEW="green"
-        OLD="blue"
-      else
-        NEW="blue"
-        OLD="green"
-      fi
-      echo "🌀 Active backend: $ACTIVE"
-      echo "🔄 Deploying new version to: $NEW"
+  #  - |
+  #    ACTIVE=$(docker --context remote inspect sausage-store-nginx-proxy --format '{{ range .Config.Env }}{{ println . }}{{ end }}' | grep DEFAULT_HOST | cut -d= -f2)
+  #    if [ "$ACTIVE" == "blue" ]; then
+  #      NEW="green"
+  #      OLD="blue"
+  #    else
+  #      NEW="blue"
+  #      OLD="green"
+  #    fi
+  #    echo "🌀 Active backend: $ACTIVE"
+  #    echo "🔄 Deploying new version to: $NEW"
 
     # Обновляем образы
-    - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml pull backend-$NEW backend-report nginx-proxy
+  #  - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml pull backend-$NEW backend-report nginx-proxy
 
     # Перезапуск backend-$NEW
-    - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml stop backend-$NEW || true
-    - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml rm -f backend-$NEW || true
-    - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml up -d backend-$NEW
+  #  - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml stop backend-$NEW || true
+  #  - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml rm -f backend-$NEW || true
+  #  - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml up -d backend-$NEW
 
     # Проверка здоровья нового контейнера
-    - |
-      CONTAINER_ID=$(docker --context remote ps --filter "name=backend-$NEW" --format "{{.ID}}" | head -n1)
-      echo "⏳ Ожидание, пока $CONTAINER_ID станет healthy..."
-      for i in $(seq 1 30); do
-        STATUS=$(docker --context remote inspect --format='{{.State.Health.Status}}' "$CONTAINER_ID" 2>/dev/null || echo "not-found")
-        echo "STATUS: $STATUS"
-        if [ "$STATUS" = "healthy" ]; then
-          echo "✅ Контейнер $CONTAINER_ID здоров!"
-          break
-        fi
-        sleep 2
-      done
-      if [ "$STATUS" != "healthy" ]; then
-        echo "❌ Контейнер $CONTAINER_ID не стал healthy. Прерываем деплой."
-        docker --context remote logs "$CONTAINER_ID" || true
-        exit 1
-      fi
+  #  - |
+  #    CONTAINER_ID=$(docker --context remote ps --filter "name=backend-$NEW" --format "{{.ID}}" | head -n1)
+  #    echo "⏳ Ожидание, пока $CONTAINER_ID станет healthy..."
+  #    for i in $(seq 1 30); do
+  #      STATUS=$(docker --context remote inspect --format='{{.State.Health.Status}}' "$CONTAINER_ID" 2>/dev/null || echo "not-found")
+  #      echo "STATUS: $STATUS"
+  #      if [ "$STATUS" = "healthy" ]; then
+  #        echo "✅ Контейнер $CONTAINER_ID здоров!"
+  #        break
+  #      fi
+  #      sleep 2
+  #    done
+  #    if [ "$STATUS" != "healthy" ]; then
+  #      echo "❌ Контейнер $CONTAINER_ID не стал healthy. Прерываем деплой."
+  #      docker --context remote logs "$CONTAINER_ID" || true
+  #      exit 1
+  #    fi
 
     # Остановка старого backend-а
-    - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml stop backend-$OLD || true
-    - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml rm -f backend-$OLD || true
+   # - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml stop backend-$OLD || true
+   # - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml rm -f backend-$OLD || true
     
     #- docker --context remote compose --env-file sausage-store.env -f docker-compose.yml stop backend-report || true
     #- docker --context remote compose --env-file sausage-store.env -f docker-compose.yml rm -f backend-report || true
-    - docker --context remote stop sausage-store-backend-report || true
-    - docker --context remote rm -f sausage-store-backend-report || true
-    - docker --context remote stop sausage-store-nginx-proxy || true
-    - docker --context remote rm -f sausage-store-nginx-proxy || true
+  #  - docker --context remote stop sausage-store-backend-report || true
+  #  - docker --context remote rm -f sausage-store-backend-report || true
+  #  - docker --context remote stop sausage-store-nginx-proxy || true
+  #  - docker --context remote rm -f sausage-store-nginx-proxy || true
 
     # Перезапуск nginx-proxy
-    - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml up -d nginx-proxy
+  #  - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml up -d nginx-proxy
 
     # Страховочный запуск frontend и backend-report
-    - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml up -d backend-report
+  #  - docker --context remote compose --env-file sausage-store.env -f docker-compose.yml up -d backend-report
 
-    - echo "🎉 Blue-Green deployment complete. Now serving from backend-$NEW."
+  #  - echo "🎉 Blue-Green deployment complete. Now serving from backend-$NEW."

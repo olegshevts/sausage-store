@@ -25,6 +25,9 @@ release-backend-report:
   image: gcr.io/go-containerregistry/crane:debug
   needs:
     - build-backend-report
+  #only:
+  #  changes:
+  #    - backend-report/**/*
   script:
     - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - crane tag $REPORT_IMAGE $VERSION

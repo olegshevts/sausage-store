@@ -1,0 +1,50 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  labels:
+    app: backend
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+        - name: backend
+          image: "${IMAGE_BACKEND}"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: backend
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: backend-config
+            - secretRef:
+                name: backend-secrets
+          env:
+            - name: SERVER_PORT
+              value: "8080"
+            - name: SERVER_ADDRESS
+              value: "0.0.0.0"
+            - name: LOG_PATH
+              value: "/tmp"
+            - name: REPORT_PATH
+              value: "/tmp"
+      imagePullSecrets:
+         - name: docker-config-secret
+#      livenessProbe:
+#            httpGet:
+#              path: /actuator/health
+##              port: 8080
+#            initialDelaySeconds: 15
+#            periodSeconds: 30
+#            timeoutSeconds: 2
+#            failureThreshold: 6
