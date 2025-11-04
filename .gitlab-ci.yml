@@ -77,15 +77,15 @@ deploy_k8s:
 #    - echo "Frontend Image ${IMAGE_FRONTEND}"
 
     # 5. docker-config-secret
-#    - echo "Recreating docker-config-secret..."
-#    - |
-#      kubectl delete secret docker-config-secret -n std-ext-013-24 --ignore-not-found
-#      kubectl create secret docker-registry docker-config-secret \
-#        --docker-server=gitlab.praktikum-services.ru:5050 \
-#        --docker-username=gitlab-ci-token \
-#        --docker-password=$CI_JOB_TOKEN \
-#        --docker-email=$GITLAB_USER_EMAIL \
-#        -n std-ext-013-24
+    - echo "Recreating docker-config-secret..."
+    - |
+      kubectl delete secret docker-config-secret -n std-ext-013-24 --ignore-not-found
+      kubectl create secret docker-registry docker-config-secret \
+        --docker-server=gitlab.praktikum-services.ru:5050 \
+        --docker-username=gitlab-ci-token \
+        --docker-password=$CI_JOB_TOKEN \
+        --docker-email=$GITLAB_USER_EMAIL \
+        -n std-ext-013-24
   script:
     # Pod's chacke
      - kubectl get pods
@@ -93,7 +93,7 @@ deploy_k8s:
 #     - echo "Deploying backend..."
 #    - envsubst '${IMAGE_BACKEND} ${CI_REGISTRY_IMAGE}' < kubernetes/backend/configmap.yaml | kubectl apply -n std-ext-013-24 -f -
 #    - envsubst '${IMAGE_BACKEND} ${CI_REGISTRY_IMAGE}' < kubernetes/backend/deployment.yaml |  kubectl apply -n std-ext-013-24 -f - 
-#    - kubectl apply -n std-ext-013-24 -f kubernetes/backend/secrets.yaml  
+     - kubectl apply -n std-ext-013-24 -f kubernetes/backend/secrets.yaml  
 #    - kubectl apply -n std-ext-013-24 -f kubernetes/backend/service.yaml 
 #    - kubectl apply -n std-ext-013-24 -f kubernetes/backend/vpa.yaml 
 
@@ -113,6 +113,7 @@ deploy_k8s:
 
     # Deploy backend-report
 #    - echo "Deploying backend-report..."
+     - kubectl apply -n std-ext-013-24 -f kubernetes/backend-report/secrets.yaml  
 #    - envsubst '${IMAGE_BACKEND_REPORT} ${CI_REGISTRY_IMAGE}' < kubernetes/backend-report/configmap.yaml | kubectl apply -n std-ext-013-24 -f -
 #    - envsubst '${IMAGE_BACKEND_REPORT} ${CI_REGISTRY_IMAGE}' < kubernetes/backend-report/deployment.yaml | kubectl apply -n std-ext-013-24 -f -
 #    - kubectl apply -n std-ext-013-24 -f kubernetes/backend-report/hpa.yaml
@@ -140,7 +141,7 @@ deploy_k8s:
 #    - envsubst < kubernetes/frontend/deployment.yaml | kubectl apply -n std-ext-013-24 -f -
 #    - envsubst < kubernetes/frontend/service.yaml | kubectl apply -n std-ext-013-24 -f -
 #    - envsubst < kubernetes/frontend/ingress.yaml | kubectl apply -n std-ext-013-24 -f -
-#    - kubectl apply -n std-ext-013-24 -f kubernetes/frontend/secrets.yaml 
+     - kubectl apply -n std-ext-013-24 -f kubernetes/frontend/secrets.yaml 
     
     # проверка configmap
 #    - kubectl get configmap nginx-conf -n std-ext-013-24 -o jsonpath='{.data.nginx\.conf}' | nl | sed -n '30,45p'
