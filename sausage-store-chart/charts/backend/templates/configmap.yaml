@@ -1,0 +1,19 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-config
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: backend
+    app.kubernetes.io/instance: "{{ .Release.Name }}"
+    app.kubernetes.io/version: "{{ .Chart.AppVersion }}"
+    app.kubernetes.io/managed-by: "{{ .Release.Service }}"
+    helm.sh/chart: "{{ .Chart.Name }}-{{ .Chart.Version }}"
+    app.kubernetes.io/component: backend
+    app.kubernetes.io/part-of: sausage-store
+data:
+  SERVER_PORT: "{{ .Values.SERVER_PORT }}"
+  SERVER_ADDRESS: "{{ .Values.SERVER_ADDRESS }}"
+  LOG_PATH: "{{ .Values.LOG_PATH }}"
+  REPORT_PATH: "{{ .Values.REPORT_PATH }}"
