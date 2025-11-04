@@ -1,4 +1,6 @@
 environment: production
+imagePullSecrets:
+  - name: docker-config-secret
 
 backend:
   image: ""
