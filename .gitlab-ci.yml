@@ -211,6 +211,7 @@ helm_lint:
     - kubectl get secret docker-config-secret
     - kubectl get secret docker-config-secret -o yaml | grep '^type:'
     - kubectl get secret docker-config-secret -o jsonpath='{.data.\.dockerconfigjson}' | base64 -d | head -n 5
+    - kubectl get deploy sausage-backend -n std-ext-013-24 -o yaml | grep -A3 imagePullSecrets
 #    - kubectl logs -l app=frontend -n std-ext-013-24 --tail=50 || true
 #    - kubectl logs -l app=backend -n std-ext-013-24 --tail=50 || true
 #    - kubectl logs -l app=backend-report -n std-ext-013-24 --tail=50 || true
