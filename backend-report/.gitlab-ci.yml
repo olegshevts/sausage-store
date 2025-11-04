@@ -31,3 +31,4 @@ release-backend-report:
   script:
     - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - crane tag $REPORT_IMAGE $VERSION
+    - crane tag $REPORT_IMAGE 0.1.0
