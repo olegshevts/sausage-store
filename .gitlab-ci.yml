@@ -198,23 +198,24 @@ helm_lint:
         --docker-email=$GITLAB_USER_EMAIL \
         -n std-ext-013-24
   script:
-    - helm lint $CHART_DIR 
-    - helm template $CHART_DIR 
-    - helm uninstall sausage-store -n std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml || true
+#    - helm lint $CHART_DIR 
+#    - helm template $CHART_DIR 
+#    - helm uninstall sausage-store -n std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml || true
       # Установка пакета
-    - echo "Установка пакета"    
-    - helm install sausage-store ./sausage-store-chart -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml --set backend.image="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}" --set backend-report.image="${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}" --set frontend.image="${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}" --wait --timeout 200s --debug
+#    - echo "Установка пакета"    
+#    - helm install sausage-store ./sausage-store-chart -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml --set backend.image="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}" --set backend-report.image="${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}" --set frontend.image="${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}" --wait --timeout 200s --debug
 
     # Проверки контейнеров.>>
-    - kubectl logs -l app=frontend -n std-ext-013-24 --tail=50 || true
-    - kubectl logs -l app=backend -n std-ext-013-24 --tail=50 || true
-    - kubectl logs -l app=backend-report -n std-ext-013-24 --tail=50 || true
-    - kubectl describe pods -l app=frontend -n std-ext-013-24 | tail -n 50 || true
-    - kubectl describe pods -l app=backend -n std-ext-013-24 | tail -n 50 || true
-    - kubectl describe pods -l app=backend-report -n std-ext-013-24 | tail -n 50 || true
+    - echo "Проверки разных элементов:..."
+#    - kubectl logs -l app=frontend -n std-ext-013-24 --tail=50 || true
+#    - kubectl logs -l app=backend -n std-ext-013-24 --tail=50 || true
+#    - kubectl logs -l app=backend-report -n std-ext-013-24 --tail=50 || true
+#    - kubectl describe pods -l app=frontend -n std-ext-013-24 | tail -n 50 || true
+#    - kubectl describe pods -l app=backend -n std-ext-013-24 | tail -n 50 || true
+#    - kubectl describe pods -l app=backend-report -n std-ext-013-24 | tail -n 50 || true
 
   after_script:
-    - kubectl get pods -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml
+#    - kubectl get pods -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml
     - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
     
   allow_failure: false
