@@ -61,4 +61,4 @@ spec:
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
       imagePullSecrets:
-        - name: docker-config-secret
+        - name: {{- toYaml .Values.imagePullSecrets | nindent 12 }}
