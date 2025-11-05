@@ -32,9 +32,9 @@ release-frontend-docker:
     name: gcr.io/go-containerregistry/crane:debug
     entrypoint: [ "" ]
   stage: release
-  #only:
-  #  changes:
-  #    - frontend/**/*
+  only:
+    changes:
+      - frontend/**/*
   needs:
     - build-frontend-docker
   before_script:

@@ -37,9 +37,9 @@ release-backend-docker:
     GIT_STRATEGY: none
   needs:
     - build-backend-docker
-  #only:
-  #  changes:
-  #    - backend/**/*
+  only:
+    changes:
+      - backend/**/*
   image:
     name: gcr.io/go-containerregistry/crane:debug
     entrypoint: [ "" ]
