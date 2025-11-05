@@ -38,4 +38,4 @@ spec:
           configMap:
             name: nginx-conf
       imagePullSecrets:
-        - name: {{ toYaml .Values.imagePullSecrets | nindent 6 }}
+        - name: {{- toYaml .Values.imagePullSecrets | nindent 6 }}
