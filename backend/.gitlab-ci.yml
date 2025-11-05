@@ -19,9 +19,9 @@ build-backend-docker:
   image:
     name: gcr.io/kaniko-project/executor:v1.9.0-debug
     entrypoint: [""]
-  #only:
-  #  changes:
-  #    - backend/**/*
+  only:
+    changes:
+      - backend/**/*
   script:
     - echo "test"
     - /kaniko/executor

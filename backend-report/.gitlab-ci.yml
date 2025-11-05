@@ -10,6 +10,9 @@ stages:
 build-backend-report:
   stage: build
   image: gcr.io/kaniko-project/executor:v1.9.0-debug
+  only:
+    changes:
+      - backend-report/**/*
   script:
     - echo "Building backend-report..."
     - /kaniko/executor
