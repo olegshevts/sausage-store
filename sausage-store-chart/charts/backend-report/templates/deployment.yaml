@@ -42,4 +42,4 @@ spec:
                     values: ["backend-report"]
               topologyKey: kubernetes.io/hostname
       imagePullSecrets:
-         - name: docker-config-secret
+              - name: docker-config-secret
