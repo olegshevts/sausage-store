@@ -37,4 +37,5 @@ spec:
         - name: nginx-config-volume
           configMap:
             name: nginx-conf
-      imagePullSecrets: {{ toYaml .Values.imagePullSecrets | nindent 12 }}
+      imagePullSecrets: 
+        {{ toYaml .Values.imagePullSecrets | nindent 12 }}
