@@ -9,15 +9,9 @@ dependencies:
   - name: backend
     version: 0.1.0
     repository: "file://charts/backend"
-    import-values:
-      - backend
   - name: backend-report
     version: 0.1.0
     repository: "file://charts/backend-report"
-    import-values:
-      - backend-report
   - name: frontend
     version: 0.1.0
     repository: "file://charts/frontend"
-    import-values:
-      - frontend
