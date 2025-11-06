@@ -60,5 +60,4 @@ spec:
               value: "{{ .Values.REPORT_PATH }}"
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
-      imagePullSecrets:
-        - name: {{- toYaml .Values.imagePullSecrets | nindent 12 }}
+      imagePullSecrets: {{ toYaml .Values.imagePullSecrets | nindent 12 }}: 

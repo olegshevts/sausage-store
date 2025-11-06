@@ -41,5 +41,4 @@ spec:
                     operator: In
                     values: ["backend-report"]
               topologyKey: kubernetes.io/hostname
-      imagePullSecrets:
-        - name: {{- toYaml .Values.imagePullSecrets | nindent 12 }}
+      imagePullSecrets: {{ toYaml .Values.imagePullSecrets | nindent 12 }}
