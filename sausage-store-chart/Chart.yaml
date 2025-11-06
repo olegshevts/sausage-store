@@ -10,17 +10,14 @@ dependencies:
     version: 0.1.0
     repository: "file://charts/backend"
     import-values:
-      - child: backend
-        parent: backend
+      - backend
   - name: backend-report
     version: 0.1.0
     repository: "file://charts/backend-report"
     import-values:
-      - child: backend-report
-        parent: backend-report
+      - backend-report
   - name: frontend
     version: 0.1.0
     repository: "file://charts/frontend"
     import-values:
-      - child: frontend
-        parent: frontend
+      - frontend
