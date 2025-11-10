@@ -248,6 +248,42 @@ helm_publish:
   when: on_success
   allow_failure: false
 
+helm_monitor:
+  stage: helm
+  image: alpine/helm:3.14.2
+  before_script:
+    # 1. Устанавливаем curl и kubectl
+    - apk add --no-cache curl ca-certificates bash gettext
+    - curl -LO https://storage.googleapis.com/kubernetes-release/release/`curl -s https://storage.googleapis.com/kubernetes-release/release/stable.txt`/bin/linux/amd64/kubectl
+    - chmod +x kubectl 
+    - cp kubectl /usr/local/bin/ 
+    # 2. Настраиваем kubeconfig
+    - mkdir -p /root/.kube/
+    - echo "$KUBECONFIG_PROD" > /root/.kube/kubeconfig.yaml
+    - export KUBECONFIG=/root/.kube/kubeconfig.yaml
+    - unset KUBERNETES_SERVICE_HOST
+    # 3. Проверяем подключение к кластеру.
+    - echo "=== Checking cluster access ==="
+    - kubectl config use-context std-ext-013-24@yc-managed-k8s --kubeconfig=/root/.kube/kubeconfig.yaml
+    - kubectl config set-context --current --namespace=std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml
+    - kubectl config get-contexts --kubeconfig=/root/.kube/kubeconfig.yaml
+    # 5. docker-config-secret
+    - echo "Recreating docker-config-secret..."
+    - |
+      kubectl delete secret docker-config-secret -n std-ext-013-24 --ignore-not-found
+      kubectl create secret docker-registry docker-config-secret \
+        --docker-server=gitlab.praktikum-services.ru:5050 \
+        --docker-username=gitlab-ci-token \
+        --docker-password=$CI_JOB_TOKEN \
+        --docker-email=$GITLAB_USER_EMAIL \
+        -n std-ext-013-24
+  script:
+    - cd monitoring-tools 
+    - helm upgrade -n std-ext-013-24 --atomic --install grafana grafana
+  after_script:
+    - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
+    
+  allow_failure: false
 
 backend:
   stage: module-pipelines
