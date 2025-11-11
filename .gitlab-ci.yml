@@ -130,10 +130,11 @@ helm_monitor:
         -n std-ext-013-24
   script:
     - cd monitoring-tools 
+    - kubectl get secrets -n std-ext-013-24 
     - helm upgrade -n std-ext-013-24 --atomic --install grafana grafana
     - helm upgrade -n std-ext-013-24 --atomic --install prometheus prometheus
   after_script:
-    - kubectl get ingress/prometheus || true
+    - kubectl get ingress/prometheus -n std-ext-013-24 || true
     - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
     
   allow_failure: false
