@@ -81,7 +81,7 @@ helm_monitor:
     - kubectl delete secret -n std-ext-013-24 sh.helm.release.v1.grafana.v10 || true
     #- kubectl delete secret -n std-ext-013-24 sh.helm.release.v1.prometheus.v1 || true
     - helm upgrade -n std-ext-013-24 --atomic --install grafana grafana
-    - helm upgrade -n std-ext-013-24 --timeout 10m0s --wait --atomic --install prometheus prometheus
+    - helm upgrade -n std-ext-013-24 --timeout 30m0s --wait --atomic --install prometheus prometheus
     - kubectl get secrets -n std-ext-013-24 || true
     - kubectl get ingress/prometheus -n std-ext-013-24 || true
   after_script:
