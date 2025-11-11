@@ -75,12 +75,7 @@ helm_monitor:
   script:
     - cd monitoring-tools 
     - kubectl get secrets -n std-ext-013-24 || true
-    - kubectl delete secret -n std-ext-013-24 sh.helm.release.v1.grafana.v1 || true
-    - kubectl delete secret -n std-ext-013-24 sh.helm.release.v1.grafana.v2 || true
-    - kubectl delete secret -n std-ext-013-24 sh.helm.release.v1.grafana.v3 || true
-    - kubectl delete secret -n std-ext-013-24 sh.helm.release.v1.grafana.v4 || true
-    - kubectl delete secret -n std-ext-013-24 sh.helm.release.v1.grafana.v5 || true
-    - kubectl delete secret -n std-ext-013-24 sh.helm.release.v1.grafana.v6 || true
+    #- kubectl delete secret -n std-ext-013-24 sh.helm.release.v1.grafana.v1 || true
 
     - helm upgrade -n std-ext-013-24 --atomic --install grafana grafana
     - helm upgrade -n std-ext-013-24 --atomic --install prometheus prometheus
