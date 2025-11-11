@@ -81,10 +81,10 @@ helm_monitor:
     - kubectl delete secret -n std-ext-013-24 sh.helm.release.v1.grafana.v8 || true
     - kubectl delete secret -n std-ext-013-24 sh.helm.release.v1.prometheus.v1 || true
     - helm upgrade -n std-ext-013-24 --atomic --install grafana grafana
-    - helm upgrade -n std-ext-013-24 --atomic --install prometheus prometheus
-  after_script:
+    - helm upgrade -n std-ext-013-24 --timeout 10m0s --wait --atomic --install prometheus prometheus
     - kubectl get secrets -n std-ext-013-24 || true
     - kubectl get ingress/prometheus -n std-ext-013-24 || true
+  after_script:
     - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
     
   allow_failure: false
