@@ -3,7 +3,7 @@ apiVersion: v2
 name: backend-report
 description: Backend-report chart for Sausage Store
 type: application
-version: 0.1.0
+version: 0.1.1
 appVersion: "latest"
 #dependencies:
 #  - name: backend-report
