@@ -133,6 +133,7 @@ helm_monitor:
     - helm upgrade -n std-ext-013-24 --atomic --install grafana grafana
     - helm upgrade -n std-ext-013-24 --atomic --install prometheus prometheus
   after_script:
+    - kubectl get ingress/prometheus || true
     - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
     
   allow_failure: false
