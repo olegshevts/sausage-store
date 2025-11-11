@@ -18,156 +18,7 @@ stages:
   - build
   - module-pipelines
   - release
-  - deploy
   - helm
-
-deploy_k8s:
-  stage: deploy
-  #needs:
-  #  - build-backend-docker 
-  #  - build-frontend-docker
-  image: alpine:3.20
-  variables:
-    KUBECTL_VERSION: "v1.28.3"
-    K8S_NAMESPACE: "default"
-  environment:
-    name: production
-    url: https://std-ext-013-24.k8s.praktikum-services.tech
-  #rules:
-  #  - changes:
-  #      - kubernetes/**/*
-  before_script:
-    # 1. Устанавливаем curl и kubectl
-    - apk add --no-cache curl ca-certificates bash gettext
-    - curl -LO https://storage.googleapis.com/kubernetes-release/release/`curl -s https://storage.googleapis.com/kubernetes-release/release/stable.txt`/bin/linux/amd64/kubectl
-    - chmod +x kubectl 
-    - cp kubectl /usr/local/bin/ 
-    # 2. Настраиваем kubeconfig
-    - mkdir -p /root/.kube/
-    - echo "$KUBECONFIG_PROD" > /root/.kube/kubeconfig.yaml
-    - export KUBECONFIG=/root/.kube/kubeconfig.yaml
-    - unset KUBERNETES_SERVICE_HOST
-    # 3. Проверяем подключение к кластеру.
-    - echo "=== Checking cluster access ==="
-    - kubectl config use-context std-ext-013-24@yc-managed-k8s --kubeconfig=/root/.kube/kubeconfig.yaml
-    - kubectl config set-context --current --namespace=std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml
-    - kubectl config get-contexts --kubeconfig=/root/.kube/kubeconfig.yaml
-    # 3.1 Очистка старых запущенных подов
-    - kubectl delete all --all -n std-ext-013-24
-    - echo "Cleaning up only old pods..."
-    - kubectl delete pods --field-selector=status.phase=Failed -n std-ext-013-24 --ignore-not-found
-    - kubectl delete pods --field-selector=status.phase=Succeeded -n std-ext-013-24 --ignore-not-found
-    - kubectl get all -n std-ext-013-24
-    - kubectl describe quota -n std-ext-013-24
-    - kubectl delete secret backend-secrets -n std-ext-013-24 --ignore-not-found
-    - kubectl delete configmap backend-config -n std-ext-013-24 --ignore-not-found
-    - kubectl delete configmap backend-report-config -n std-ext-013-24 --ignore-not-found
-    - kubectl delete configmap nginx-conf -n std-ext-013-24 --ignore-not-found
-    - kubectl delete ingress frontend -n std-ext-013-24 || true
-    - kubectl delete secret nginx -n std-ext-013-24 || true
-    - kubectl delete vpa backend-vpa -n std-ext-013-24 || true
-    - kubectl delete hpa backend-report-hpa -n std-ext-013-24 || true
-    - kubectl delete ingress sausage-frontend -n std-ext-013-24 || true
-    # 4. Загружаем переменные
-#    - export IMAGE_BACKEND="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}"
-#    - echo "Backend Image ${IMAGE_BACKEND}"
-#    - export IMAGE_BACKEND_REPORT="${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}"
-#    - echo "Backend-report Image ${IMAGE_BACKEND_REPORT}"
-#    - export IMAGE_FRONTEND="${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}"
-#    - echo "Frontend Image ${IMAGE_FRONTEND}"
-
-    # 5. docker-config-secret
-    - echo "Recreating docker-config-secret..."
-    - |
-      kubectl delete secret docker-config-secret -n std-ext-013-24 --ignore-not-found
-      kubectl create secret docker-registry docker-config-secret \
-        --docker-server=gitlab.praktikum-services.ru:5050 \
-        --docker-username=gitlab-ci-token \
-        --docker-password=$CI_JOB_TOKEN \
-        --docker-email=$GITLAB_USER_EMAIL \
-        -n std-ext-013-24
-  script:
-    # Pod's chacke
-     - kubectl get pods
-    # Deploying backend..."
-#     - echo "Deploying backend..."
-#    - envsubst '${IMAGE_BACKEND} ${CI_REGISTRY_IMAGE}' < kubernetes/backend/configmap.yaml | kubectl apply -n std-ext-013-24 -f -
-#    - envsubst '${IMAGE_BACKEND} ${CI_REGISTRY_IMAGE}' < kubernetes/backend/deployment.yaml |  kubectl apply -n std-ext-013-24 -f - 
-     - kubectl apply -n std-ext-013-24 -f kubernetes/backend/secrets.yaml  
-#    - kubectl apply -n std-ext-013-24 -f kubernetes/backend/service.yaml 
-#    - kubectl apply -n std-ext-013-24 -f kubernetes/backend/vpa.yaml 
-
-#    - echo "Checking rollout status for backend..."
-#    - kubectl rollout status deploy/backend --timeout=180s || true
-
-    # Проверяем порты backend
-    #- echo "Checking backend ports..."
-    #- kubectl get svc backend -n std-ext-013-24 -o wide
-    #- kubectl exec -n std-ext-013-24 deploy/backend -- ps -ef | grep java || true
-    #- kubectl describe deploy backend -n std-ext-013-24 | grep -A2 SERVER
-    #- kubectl get pods -l app=backend -n std-ext-013-24
-    #- kubectl exec -n std-ext-013-24 deploy/backend -- printenv | grep -E 'SERVER|SPRING'
-    #- kubectl exec -n std-ext-013-24 deploy/backend -- ls -la /app
-    #- kubectl logs -l app=backend -n std-ext-013-24 --tail=200 | grep profile || true
-    #- kubectl logs -l app=backend -n std-ext-013-24 --tail=200 
-
-    # Deploy backend-report
-#    - echo "Deploying backend-report..."
-     - kubectl apply -n std-ext-013-24 -f kubernetes/backend-report/secrets.yaml  
-#    - envsubst '${IMAGE_BACKEND_REPORT} ${CI_REGISTRY_IMAGE}' < kubernetes/backend-report/configmap.yaml | kubectl apply -n std-ext-013-24 -f -
-#    - envsubst '${IMAGE_BACKEND_REPORT} ${CI_REGISTRY_IMAGE}' < kubernetes/backend-report/deployment.yaml | kubectl apply -n std-ext-013-24 -f -
-#    - kubectl apply -n std-ext-013-24 -f kubernetes/backend-report/hpa.yaml
-#    - |
-#      echo "Checking rollout status..."
-#      if ! kubectl rollout status deploy/backend-report --timeout=180s; then
-#        echo "=== Backend-report rollout failed, printing debug info ==="
-#        kubectl get pods -l app=backend-report -n std-ext-013-24 -o wide
-#        echo "--- DESCRIBE ---"
-#        kubectl describe pods -l app=backend-report -n std-ext-013-24 | tail -n 40
-#        echo "--- LOGS ---"
-#        kubectl logs -l app=backend-report -n std-ext-013-24 --tail=50 || true
-#        exit 1
-#      fi
-#    - kubectl get pods -n std-ext-013-24
-    
-    # Проверка HPA
-#    - echo "Checking HPA status for backend-report..."
-#    - kubectl get hpa backend-report-hpa -n std-ext-013-24 -o wide || echo "HPA not found!"
-#    - kubectl describe hpa backend-report-hpa -n std-ext-013-24
-
-    # "Deploying frontend..."
-#    - echo "Deploying frontend..."
-#    - envsubst '${IMAGE_FRONTEND} ${CI_REGISTRY_IMAGE}' < kubernetes/frontend/configmap.yaml | kubectl apply -n std-ext-013-24 -f -
-#    - envsubst < kubernetes/frontend/deployment.yaml | kubectl apply -n std-ext-013-24 -f -
-#    - envsubst < kubernetes/frontend/service.yaml | kubectl apply -n std-ext-013-24 -f -
-#    - envsubst < kubernetes/frontend/ingress.yaml | kubectl apply -n std-ext-013-24 -f -
-     - kubectl apply -n std-ext-013-24 -f kubernetes/frontend/secrets.yaml 
-    
-    # проверка configmap
-#    - kubectl get configmap nginx-conf -n std-ext-013-24 -o jsonpath='{.data.nginx\.conf}' | nl | sed -n '30,45p'
-    
-    # Debbuging
-    #- echo "Debbuging before rollout"
-    #- kubectl get all -n std-ext-013-24
-    #- kubectl describe deployment frontend -n std-ext-013-24
-    #- echo "Checking rollout status..."
-    #- kubectl rollout status deploy/frontend --timeout=180s || true
-    #- echo "=== frontend rollout failed, printing container logs ==="
-    #- kubectl logs -l app=frontend -n std-ext-013-24 --tail=50
-    #- kubectl describe pods -l app=frontend -n std-ext-013-24 | tail -n 40
-    #- kubectl describe rs -l app=frontend -n std-ext-013-24 | grep -A10 "Events"
-    
-    # Проверки разных элементов:
-#    - echo "Проверки разных элементов:..."
-    #- |
-    #  kubectl run netcheck --rm -i --restart=Never --image=busybox:1.36 -- wget -qO- http://backend:8080/ || echo "Backend unreachable"  
-    #- kubectl logs -l app=backend -n std-ext-013-24 --tail=300 
-#    - kubectl get pods -n std-ext-013-24 -l app=backend -o wide
-#    - kubectl describe pod -l app=backend -n std-ext-013-24 | grep -A5 "Readiness probe" || true
-#    - kubectl describe pod -l app=backend -n std-ext-013-24 | grep -A5 Readiness || true
-#    - kubectl logs -l app=backend -n std-ext-013-24 --tail=50
-  after_script:
-    - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
 
 helm_lint:
   stage: helm
@@ -248,6 +99,43 @@ helm_publish:
   when: on_success
   allow_failure: false
 
+helm_monitor:
+  stage: helm
+  image: alpine/helm:3.14.2
+  before_script:
+    # 1. Устанавливаем curl и kubectl
+    - apk add --no-cache curl ca-certificates bash gettext
+    - curl -LO https://storage.googleapis.com/kubernetes-release/release/`curl -s https://storage.googleapis.com/kubernetes-release/release/stable.txt`/bin/linux/amd64/kubectl
+    - chmod +x kubectl 
+    - cp kubectl /usr/local/bin/ 
+    # 2. Настраиваем kubeconfig
+    - mkdir -p /root/.kube/
+    - echo "$KUBECONFIG_PROD" > /root/.kube/kubeconfig.yaml
+    - export KUBECONFIG=/root/.kube/kubeconfig.yaml
+    - unset KUBERNETES_SERVICE_HOST
+    # 3. Проверяем подключение к кластеру.
+    - echo "=== Checking cluster access ==="
+    - kubectl config use-context std-ext-013-24@yc-managed-k8s --kubeconfig=/root/.kube/kubeconfig.yaml
+    - kubectl config set-context --current --namespace=std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml
+    - kubectl config get-contexts --kubeconfig=/root/.kube/kubeconfig.yaml
+    # 5. docker-config-secret
+    - echo "Recreating docker-config-secret..."
+    - |
+      kubectl delete secret docker-config-secret -n std-ext-013-24 --ignore-not-found
+      kubectl create secret docker-registry docker-config-secret \
+        --docker-server=gitlab.praktikum-services.ru:5050 \
+        --docker-username=gitlab-ci-token \
+        --docker-password=$CI_JOB_TOKEN \
+        --docker-email=$GITLAB_USER_EMAIL \
+        -n std-ext-013-24
+  script:
+    - cd monitoring-tools 
+    - helm upgrade -n std-ext-013-24 --atomic --install grafana grafana
+    - helm upgrade -n std-ext-013-24 --atomic --install prometheus prometheus
+  after_script:
+    - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
+    
+  allow_failure: false
 
 backend:
   stage: module-pipelines
