@@ -77,15 +77,15 @@ deploy_k8s:
 #    - echo "Frontend Image ${IMAGE_FRONTEND}"
 
     # 5. docker-config-secret
-#    - echo "Recreating docker-config-secret..."
-#    - |
-#      kubectl delete secret docker-config-secret -n std-ext-013-24 --ignore-not-found
-#      kubectl create secret docker-registry docker-config-secret \
-#        --docker-server=gitlab.praktikum-services.ru:5050 \
-#        --docker-username=gitlab-ci-token \
-#        --docker-password=$CI_JOB_TOKEN \
-#        --docker-email=$GITLAB_USER_EMAIL \
-#        -n std-ext-013-24
+    - echo "Recreating docker-config-secret..."
+    - |
+      kubectl delete secret docker-config-secret -n std-ext-013-24 --ignore-not-found
+      kubectl create secret docker-registry docker-config-secret \
+        --docker-server=gitlab.praktikum-services.ru:5050 \
+        --docker-username=gitlab-ci-token \
+        --docker-password=$CI_JOB_TOKEN \
+        --docker-email=$GITLAB_USER_EMAIL \
+        -n std-ext-013-24
   script:
     # Pod's chacke
      - kubectl get pods
@@ -93,7 +93,7 @@ deploy_k8s:
 #     - echo "Deploying backend..."
 #    - envsubst '${IMAGE_BACKEND} ${CI_REGISTRY_IMAGE}' < kubernetes/backend/configmap.yaml | kubectl apply -n std-ext-013-24 -f -
 #    - envsubst '${IMAGE_BACKEND} ${CI_REGISTRY_IMAGE}' < kubernetes/backend/deployment.yaml |  kubectl apply -n std-ext-013-24 -f - 
-#    - kubectl apply -n std-ext-013-24 -f kubernetes/backend/secrets.yaml  
+     - kubectl apply -n std-ext-013-24 -f kubernetes/backend/secrets.yaml  
 #    - kubectl apply -n std-ext-013-24 -f kubernetes/backend/service.yaml 
 #    - kubectl apply -n std-ext-013-24 -f kubernetes/backend/vpa.yaml 
 
@@ -113,6 +113,7 @@ deploy_k8s:
 
     # Deploy backend-report
 #    - echo "Deploying backend-report..."
+     - kubectl apply -n std-ext-013-24 -f kubernetes/backend-report/secrets.yaml  
 #    - envsubst '${IMAGE_BACKEND_REPORT} ${CI_REGISTRY_IMAGE}' < kubernetes/backend-report/configmap.yaml | kubectl apply -n std-ext-013-24 -f -
 #    - envsubst '${IMAGE_BACKEND_REPORT} ${CI_REGISTRY_IMAGE}' < kubernetes/backend-report/deployment.yaml | kubectl apply -n std-ext-013-24 -f -
 #    - kubectl apply -n std-ext-013-24 -f kubernetes/backend-report/hpa.yaml
@@ -140,7 +141,7 @@ deploy_k8s:
 #    - envsubst < kubernetes/frontend/deployment.yaml | kubectl apply -n std-ext-013-24 -f -
 #    - envsubst < kubernetes/frontend/service.yaml | kubectl apply -n std-ext-013-24 -f -
 #    - envsubst < kubernetes/frontend/ingress.yaml | kubectl apply -n std-ext-013-24 -f -
-#    - kubectl apply -n std-ext-013-24 -f kubernetes/frontend/secrets.yaml 
+     - kubectl apply -n std-ext-013-24 -f kubernetes/frontend/secrets.yaml 
     
     # проверка configmap
 #    - kubectl get configmap nginx-conf -n std-ext-013-24 -o jsonpath='{.data.nginx\.conf}' | nl | sed -n '30,45p'
@@ -198,23 +199,28 @@ helm_lint:
         --docker-email=$GITLAB_USER_EMAIL \
         -n std-ext-013-24
   script:
-    - helm lint $CHART_DIR 
-    - helm template $CHART_DIR 
-    - helm uninstall sausage-store -n std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml || true
+#    - helm lint $CHART_DIR 
+#    - helm template $CHART_DIR 
+#    - helm uninstall sausage-store -n std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml || true
       # Установка пакета
-    - echo "Установка пакета"    
-    - helm install sausage-store ./sausage-store-chart -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml --set backend.image="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}" --set backend-report.image="${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}" --set frontend.image="${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}" --wait --timeout 200s --debug
+#    - echo "Установка пакета"    
+#    - helm install sausage-store ./sausage-store-chart -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml --set backend.image="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}" --set backend-report.image="${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}" --set frontend.image="${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}" --wait --timeout 200s --debug
 
     # Проверки контейнеров.>>
-    - kubectl logs -l app=frontend -n std-ext-013-24 --tail=50 || true
-    - kubectl logs -l app=backend -n std-ext-013-24 --tail=50 || true
-    - kubectl logs -l app=backend-report -n std-ext-013-24 --tail=50 || true
-    - kubectl describe pods -l app=frontend -n std-ext-013-24 | tail -n 50 || true
-    - kubectl describe pods -l app=backend -n std-ext-013-24 | tail -n 50 || true
-    - kubectl describe pods -l app=backend-report -n std-ext-013-24 | tail -n 50 || true
+    - echo "Проверки разных элементов:..."
+    - kubectl get secret docker-config-secret
+    - kubectl get secret docker-config-secret -o yaml | grep '^type:'
+    - kubectl get secret docker-config-secret -o jsonpath='{.data.\.dockerconfigjson}' | base64 -d | head -n 5
+
+#    - kubectl logs -l app=frontend -n std-ext-013-24 --tail=50 || true
+#    - kubectl logs -l app=backend -n std-ext-013-24 --tail=50 || true
+#    - kubectl logs -l app=backend-report -n std-ext-013-24 --tail=50 || true
+#    - kubectl describe pods -l app=frontend -n std-ext-013-24 | tail -n 50 || true
+#    - kubectl describe pods -l app=backend -n std-ext-013-24 | tail -n 50 || true
+#    - kubectl describe pods -l app=backend-report -n std-ext-013-24 | tail -n 50 || true
 
   after_script:
-    - kubectl get pods -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml
+#    - kubectl get pods -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml
     - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
     
   allow_failure: false
@@ -225,7 +231,7 @@ helm_publish:
   script:
     - cd sausage-store-chart
     - helm package .
-    - curl -u $NEXUS_REPO_USER:$NEXUS_REPO_PASS --upload-file sausage-store-0.1.0.tgz https://nexus.praktikum-services.tech/repository/std-ext-013-24-helm/  
+    - curl -u $NEXUS_REPO_USER:$NEXUS_REPO_PASS --upload-file sausage-store-0.1.1.tgz https://nexus.praktikum-services.tech/repository/std-ext-013-24-helm/  
     - set -e
     - echo "=== Сборка Helm-чарта ==="
     - helm package .
@@ -234,7 +240,7 @@ helm_publish:
     - echo "===  Публикация чарта в Nexus ==="
     - |
       curl -v -u $NEXUS_REPO_USER:$NEXUS_REPO_PASS \
-        --upload-file sausage-store-0.1.0.tgz \
+        --upload-file sausage-store-0.1.1.tgz \
         https://nexus.praktikum-services.tech/repository/std-ext-013-24-helm/
     - echo "✅ Helm-чарт успешно опубликован!"
   #only:

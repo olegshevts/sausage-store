@@ -19,9 +19,9 @@ build-backend-docker:
   image:
     name: gcr.io/kaniko-project/executor:v1.9.0-debug
     entrypoint: [""]
-  #only:
-  #  changes:
-  #    - backend/**/*
+  only:
+    changes:
+      - backend/**/*
   script:
     - echo "test"
     - /kaniko/executor
@@ -37,9 +37,9 @@ release-backend-docker:
     GIT_STRATEGY: none
   needs:
     - build-backend-docker
-  #only:
-  #  changes:
-  #    - backend/**/*
+  only:
+    changes:
+      - backend/**/*
   image:
     name: gcr.io/go-containerregistry/crane:debug
     entrypoint: [ "" ]
@@ -49,4 +49,5 @@ release-backend-docker:
     - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
     - crane tag $CI_REGISTRY_IMAGE/sausage-backend:$CI_COMMIT_SHA $VERSION
+    - crane tag $CI_REGISTRY_IMAGE/sausage-backend:$CI_COMMIT_SHA 0.1.0
 

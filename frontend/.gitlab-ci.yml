@@ -10,9 +10,9 @@ build-frontend-docker:
   image: 
     name: gcr.io/kaniko-project/executor:v1.9.0-debug
     entrypoint: [""]
-  #only:
-  #  changes:
-  #    - frontend/**/*
+  only:
+    changes:
+      - frontend/**/*
   script:
   - echo "test"
   - /kaniko/executor
@@ -32,13 +32,14 @@ release-frontend-docker:
     name: gcr.io/go-containerregistry/crane:debug
     entrypoint: [ "" ]
   stage: release
-  #only:
-  #  changes:
-  #    - frontend/**/*
+  only:
+    changes:
+      - frontend/**/*
   needs:
     - build-frontend-docker
   before_script:
     - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
     - crane tag $CI_REGISTRY_IMAGE/sausage-frontend:$CI_COMMIT_SHA $VERSION
+    - crane tag $CI_REGISTRY_IMAGE/sausage-frontend:$CI_COMMIT_SHA 0.1.0
     

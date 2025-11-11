@@ -38,4 +38,4 @@ spec:
           configMap:
             name: nginx-conf
       imagePullSecrets:
-        - name: docker-config-secret
+              - name: docker-config-secret
