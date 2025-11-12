@@ -72,7 +72,7 @@ helm_publish:
   script:
     - cd sausage-store-chart
     - helm package .
-    - curl -u $NEXUS_REPO_USER:$NEXUS_REPO_PASS --upload-file sausage-store-0.1.8.tgz https://nexus.praktikum-services.tech/repository/std-ext-013-24-helm/  
+    - curl -u $NEXUS_REPO_USER:$NEXUS_REPO_PASS --upload-file sausage-store-0.1.9.tgz https://nexus.praktikum-services.tech/repository/std-ext-013-24-helm/  
     - set -e
     - echo "=== Сборка Helm-чарта ==="
     - helm package .
@@ -81,7 +81,7 @@ helm_publish:
     - echo "===  Публикация чарта в Nexus ==="
     - |
       curl -v -u $NEXUS_REPO_USER:$NEXUS_REPO_PASS \
-        --upload-file sausage-store-0.1.8.tgz \
+        --upload-file sausage-store-0.1.9.tgz \
         https://nexus.praktikum-services.tech/repository/std-ext-013-24-helm/
     - echo "✅ Helm-чарт успешно опубликован!"
   #only:
@@ -121,13 +121,13 @@ helm_monitor:
   script:
     - cd monitoring-tools 
     - kubectl get secrets -n std-ext-013-24 || true
-    #- helm uninstall prometheus -n std-ext-013-24 || true
+    - helm uninstall prometheus -n std-ext-013-24 || true
     #- kubectl delete secret -n std-ext-013-24 sh.helm.release.v1.grafana.v1 || true
     #- kubectl delete secret -n std-ext-013-24 sh.helm.release.v1.prometheus.v1 || true
     #- helm upgrade -n std-ext-013-24 --install grafana grafana
     # Устанавливаем prometheus
     - echo "=== Устанавливаем prometheus... ==="
-    #- helm upgrade -n std-ext-013-24 --timeout 10m0s --debug --wait --install prometheus prometheus
+    - helm upgrade -n std-ext-013-24 --timeout 10m0s --debug --wait --install prometheus prometheus
   after_script:
     - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
   allow_failure: false
