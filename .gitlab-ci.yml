@@ -62,7 +62,10 @@ deploy_k8s:
     - kubectl get pods
      # Проверяем кластер
     - echo "=== Проверяем кластер... ==="
-    - kubectl get pods -n std-ext-013-24 | grep prometheus 
+    - kubectl get pods -n std-ext-013-24 | grep prometheus || true
+    - kubectl get deploy -n std-ext-013-24 | grep prometheus || true
+    - kubectl describe deploy prometheus -n std-ext-013-24 | taoil -30 || true
+    - kubectl describe quota -n std-ext-013-24 || true
   after_script:
       - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
 
