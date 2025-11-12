@@ -61,8 +61,6 @@ deploy_k8s:
     - echo "=== Pod's check... ==="
     - kubectl get pods -n std-ext-013-24 -o wide || true
     - kubectl describe quota  mem-cpu-quota-std-ext-013-24 -n std-ext-013-24 || true
-    - kubectl get deploy -n std-ext-013-24 | grep prometheus || true
-    - kubectl describe deploy prometheus -n std-ext-013-24 | taoil -30 || true
   after_script:
       - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
 
@@ -72,7 +70,7 @@ helm_publish:
   script:
     - cd sausage-store-chart
     - helm package .
-    - curl -u $NEXUS_REPO_USER:$NEXUS_REPO_PASS --upload-file sausage-store-0.1.3.tgz https://nexus.praktikum-services.tech/repository/std-ext-013-24-helm/  
+    - curl -u $NEXUS_REPO_USER:$NEXUS_REPO_PASS --upload-file sausage-store-0.1.4.tgz https://nexus.praktikum-services.tech/repository/std-ext-013-24-helm/  
     - set -e
     - echo "=== Сборка Helm-чарта ==="
     - helm package .
@@ -81,7 +79,7 @@ helm_publish:
     - echo "===  Публикация чарта в Nexus ==="
     - |
       curl -v -u $NEXUS_REPO_USER:$NEXUS_REPO_PASS \
-        --upload-file sausage-store-0.1.3.tgz \
+        --upload-file sausage-store-0.1.4.tgz \
         https://nexus.praktikum-services.tech/repository/std-ext-013-24-helm/
     - echo "✅ Helm-чарт успешно опубликован!"
   #only:

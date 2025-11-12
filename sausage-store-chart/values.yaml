@@ -7,8 +7,8 @@ backend:
   readinessDelay: 40
 
   resources:
-    requests: { cpu: 200m, memory: 512Mi }
-    limits: { cpu: 200m, memory: 512Mi }
+    requests: { cpu: 200m, memory: 256Mi }
+    limits: { cpu: 200m, memory: 256Mi }
 
   revisionHistoryLimit: 12
   maxUnavailable: 0
@@ -56,8 +56,8 @@ backend-report:
   REPORT_PATH: "/tmp"
 
   hpa:
-    minReplicas: 2
-    maxReplicas: 2
+    minReplicas: 1
+    maxReplicas: 1
     targetCPUUtilizationPercentage: 75
 
 frontend:
