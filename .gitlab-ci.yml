@@ -18,7 +18,53 @@ stages:
   - build
   - module-pipelines
   - release
+  - deploy
   - helm
+
+deploy_k8s:
+  stage: deploy
+  image: alpine:3.20
+  variables:
+    KUBECTL_VERSION: "v1.28.3"
+    K8S_NAMESPACE: "default"
+  environment:
+    name: production
+    url: https://std-ext-013-24.k8s.praktikum-services.tech
+  before_script:
+    # 1. Устанавливаем curl и kubectl
+    - apk add --no-cache curl ca-certificates bash gettext
+    - curl -LO https://storage.googleapis.com/kubernetes-release/release/`curl -s https://storage.googleapis.com/kubernetes-release/release/stable.txt`/bin/linux/amd64/kubectl
+    - chmod +x kubectl 
+    - cp kubectl /usr/local/bin/ 
+    # 2. Настраиваем kubeconfig
+    - mkdir -p /root/.kube/
+    - echo "$KUBECONFIG_PROD" > /root/.kube/kubeconfig.yaml
+    - export KUBECONFIG=/root/.kube/kubeconfig.yaml
+    - unset KUBERNETES_SERVICE_HOST
+    # 3. Проверяем подключение к кластеру.
+    - echo "=== Checking cluster access ==="
+    - kubectl config use-context std-ext-013-24@yc-managed-k8s --kubeconfig=/root/.kube/kubeconfig.yaml
+    - kubectl config set-context --current --namespace=std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml
+    - kubectl config get-contexts --kubeconfig=/root/.kube/kubeconfig.yaml
+    # 5. docker-config-secret
+    - echo "Recreating docker-config-secret..."
+    - |
+      kubectl delete secret docker-config-secret -n std-ext-013-24 --ignore-not-found
+      kubectl create secret docker-registry docker-config-secret \
+        --docker-server=gitlab.praktikum-services.ru:5050 \
+        --docker-username=gitlab-ci-token \
+        --docker-password=$CI_JOB_TOKEN \
+        --docker-email=$GITLAB_USER_EMAIL \
+        -n std-ext-013-24
+  script:
+    # Pod's chacke
+    - echo "=== Pod's check... ==="
+    - kubectl get pods
+     # Проверяем кластер
+    - echo "=== Проверяем кластер... ==="
+    - kubectl get pods -n std-ext-013-24 | grep prometheus 
+  after_script:
+      - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
 
 helm_publish:
   stage: helm
@@ -77,11 +123,13 @@ helm_monitor:
     - kubectl get secrets -n std-ext-013-24 || true
     #- helm uninstall prometheus -n std-ext-013-24 || true
     #- kubectl delete secret -n std-ext-013-24 sh.helm.release.v1.grafana.v1 || true
+    - kubectl delete secret -n std-ext-013-24 sh.helm.release.v1.grafana.v15 || true
+    - kubectl delete secret -n std-ext-013-24 sh.helm.release.v1.grafana.v16 || true
+    - kubectl delete secret -n std-ext-013-24 sh.helm.release.v1.grafana.v17 || true
+    - kubectl delete secret -n std-ext-013-24 sh.helm.release.v1.grafana.v18 || true
     #- kubectl delete secret -n std-ext-013-24 sh.helm.release.v1.prometheus.v1 || true
     #- helm upgrade -n std-ext-013-24 --atomic --install grafana grafana
-    # Проверяем кластер
-    - echo "=== Проверяем кластер... ==="
-    - kubectl get pods -n std-ext-013-24 | grep prometheus 
+    
     # Устанавливаем prometheus
     - echo "=== Устанавливаем prometheus... ==="
     #- helm upgrade -n std-ext-013-24 --timeout 10m0s --debug --wait --install prometheus prometheus
