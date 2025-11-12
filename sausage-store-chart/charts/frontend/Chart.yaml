@@ -3,7 +3,7 @@ apiVersion: v2
 name: frontend
 description: Frontend chart for Sausage Store
 type: application
-version: 0.1.4
+version: 0.1.5
 appVersion: "latest"
 #dependencies:
 #  - name: frontend
