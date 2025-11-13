@@ -44,8 +44,8 @@ spec:
             timeoutSeconds: 1
           resources:
             requests:
-              cpu: 250m
-              memory: 500Mi
+              cpu: 200m
+              memory: 256Mi
           volumeMounts:
             - mountPath: /var/lib/grafana
               name: grafana-pv
