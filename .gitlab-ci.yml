@@ -62,6 +62,7 @@ deploy_k8s:
     - kubectl get pods -n std-ext-013-24 -o wide || true
     - kubectl describe quota  mem-cpu-quota-std-ext-013-24 -n std-ext-013-24 || true
     - kubectl get ingress/prometheus -n std-ext-013-24 -o wide || true
+    - kubectl delete pod grafana-75668d59f8-cdzct -n std-ext-013-24 || true
     #- kubectl port-forward deployment/backend -n std-ext-013-24 8080:8080 || true
   after_script:
       - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
