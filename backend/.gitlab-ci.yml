@@ -31,7 +31,7 @@ build-backend-docker:
       --build-arg VERSION=$VERSION
       --cache=true
 
-# 🔹 Тегирование Docker-образа
+# 🔹 Тегирование Docker-образа >>>
 release-backend-docker:
   variables:
     GIT_STRATEGY: none
