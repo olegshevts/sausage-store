@@ -61,8 +61,14 @@ deploy_k8s:
     - echo "=== Pod's check... ==="
     - kubectl get pods -n std-ext-013-24 -o wide || true
     - kubectl describe quota  mem-cpu-quota-std-ext-013-24 -n std-ext-013-24 || true
-    - kubectl get configmaps -n std-ext-013-24
-    - kubectl get ingress/prometheus -n std-ext-013-24 -o wide || true
+    - kubectl delete configmap alertmanager -n std-ext-013-24
+    - kubectl delete configmap backend-report-config -n std-ext-013-24
+    - kubectl delete configmap sausage-backend-report-config -n std-ext-013-24
+    - kubectl delete configmap nginx-conf -n std-ext-013-24
+    - kubectl get configmaps -n std-ext-013-24 
+    - kubectl delete deploy sausage-backend-report -n std-ext-013-24
+    - kubectl get secrets -n std-ext-013-24
+    #- kubectl get ingress/prometheus -n std-ext-013-24 -o wide || true
     #- kubectl port-forward deployment/backend -n std-ext-013-24 8080:8080 || true
   after_script:
       - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
