@@ -61,17 +61,59 @@ deploy_k8s:
     - echo "=== Pod's check... ==="
     - kubectl get pods -n std-ext-013-24 -o wide || true
     - kubectl describe quota  mem-cpu-quota-std-ext-013-24 -n std-ext-013-24 || true
-    - kubectl delete configmap alertmanager -n std-ext-013-24
-    - kubectl delete configmap backend-report-config -n std-ext-013-24
-    - kubectl delete configmap sausage-backend-report-config -n std-ext-013-24
-    - kubectl delete configmap nginx-conf -n std-ext-013-24
-    - kubectl get configmaps -n std-ext-013-24 
-    - kubectl delete deploy sausage-backend-report -n std-ext-013-24
-    - kubectl get secrets -n std-ext-013-24
+    - kubectl delete configmap alertmanager -n std-ext-013-24 || true
+    - kubectl delete configmap backend-report-config -n std-ext-013-24 || true
+    - kubectl delete configmap sausage-backend-report-config -n std-ext-013-24 || true
+    - kubectl delete configmap nginx-conf -n std-ext-013-24 || true
+    - kubectl get configmaps -n std-ext-013-24 || true
+    - kubectl delete deploy sausage-backend-report -n std-ext-013-24 || true
+    - kubectl get secrets -n std-ext-013-24 || true
     #- kubectl get ingress/prometheus -n std-ext-013-24 -o wide || true
     #- kubectl port-forward deployment/backend -n std-ext-013-24 8080:8080 || true
   after_script:
       - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
+
+helm_lint:
+  stage: helm
+  image: alpine/helm:3.14.2
+  before_script:
+    # 1. Устанавливаем curl и kubectl
+    - apk add --no-cache curl ca-certificates bash gettext
+    - curl -LO https://storage.googleapis.com/kubernetes-release/release/`curl -s https://storage.googleapis.com/kubernetes-release/release/stable.txt`/bin/linux/amd64/kubectl
+    - chmod +x kubectl 
+    - cp kubectl /usr/local/bin/ 
+    # 2. Настраиваем kubeconfig
+    - mkdir -p /root/.kube/
+    - echo "$KUBECONFIG_PROD" > /root/.kube/kubeconfig.yaml
+    - export KUBECONFIG=/root/.kube/kubeconfig.yaml
+    - unset KUBERNETES_SERVICE_HOST
+    # 3. Проверяем подключение к кластеру.
+    - echo "=== Checking cluster access ==="
+    - kubectl config use-context std-ext-013-24@yc-managed-k8s --kubeconfig=/root/.kube/kubeconfig.yaml
+    - kubectl config set-context --current --namespace=std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml
+    - kubectl config get-contexts --kubeconfig=/root/.kube/kubeconfig.yaml
+    # 5. docker-config-secret
+    - echo "Recreating docker-config-secret..."
+    - |
+      kubectl delete secret docker-config-secret -n std-ext-013-24 --ignore-not-found
+      kubectl create secret docker-registry docker-config-secret \
+        --docker-server=gitlab.praktikum-services.ru:5050 \
+        --docker-username=gitlab-ci-token \
+        --docker-password=$CI_JOB_TOKEN \
+        --docker-email=$GITLAB_USER_EMAIL \
+        -n std-ext-013-24
+  script:
+#    - helm lint $CHART_DIR 
+#    - helm template $CHART_DIR 
+#    - helm uninstall sausage-store -n std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml || true
+      # Установка пакета
+    - echo "Установка пакета"    
+#    - helm install sausage-store ./sausage-store-chart -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml --set backend.image="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}" --set backend-report.image="${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}" --set frontend.image="${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}" --wait --timeout 200s --debug
+  after_script:
+    - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
+    
+  allow_failure: false
+
 
 helm_publish:
   stage: helm
@@ -91,8 +133,6 @@ helm_publish:
         --upload-file sausage-store-0.1.9.tgz \
         https://nexus.praktikum-services.tech/repository/std-ext-013-24-helm/
     - echo "✅ Helm-чарт успешно опубликован!"
-  #only:
-  #  - kubernetes-deployment
   when: on_success
   allow_failure: false
 
@@ -128,12 +168,14 @@ helm_monitor:
   script:
     - cd monitoring-tools 
     #- kubectl get secrets -n std-ext-013-24 || true
-    #- kubectl delete pod prometheus-74949c84d7-5lxpd -n std-ext-013-24 || true
+    - kubectl delete pod grafana-8dd66c9cf-mdljw -n std-ext-013-24 || true
+    - kubectl delete pod grafana-75668d59f8-2nbsn -n std-ext-013-24 || true
+    - kubectl delete pod prometheus-6dd7f4bbff-br6pp -n std-ext-013-24 || true
     - helm upgrade -n std-ext-013-24 --install grafana grafana
     - helm upgrade -n std-ext-013-24 --install prometheus prometheus
-    - helm upgrade -n std-ext-013-24 --install alertmanager alertmanager
-    - kubectl get pods -n std-ext-013-24 -o wide || true
-    - kubectl get all -n std-ext-013-24 | grep alertmanager
+    #- helm upgrade -n std-ext-013-24 --install alertmanager alertmanager
+    #- kubectl get pods -n std-ext-013-24 -o wide || true
+    #- kubectl get all -n std-ext-013-24 | grep alertmanager
     #- helm uninstall prometheus -n std-ext-013-24 || true
     #- helm uninstall grafana -n std-ext-013-24 || true
     #- kubectl delete secret -n std-ext-013-24 sh.helm.release.v1.grafana.v1 || true
