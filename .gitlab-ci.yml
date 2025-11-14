@@ -61,6 +61,7 @@ deploy_k8s:
     - echo "=== Pod's check... ==="
     - kubectl get pods -n std-ext-013-24 -o wide || true
     - kubectl describe quota  mem-cpu-quota-std-ext-013-24 -n std-ext-013-24 || true
+    - kubectl get configmaps -n std-ext-013-24
     - kubectl get ingress/prometheus -n std-ext-013-24 -o wide || true
     #- kubectl port-forward deployment/backend -n std-ext-013-24 8080:8080 || true
   after_script:
@@ -127,7 +128,6 @@ helm_monitor:
     - helm upgrade -n std-ext-013-24 --install alertmanager alertmanager
     - kubectl get pods -n std-ext-013-24 -o wide || true
     - kubectl get all -n std-ext-013-24 | grep alertmanager
-    - kubectl get configmaps -n std-ext-013-24
     #- helm uninstall prometheus -n std-ext-013-24 || true
     #- helm uninstall grafana -n std-ext-013-24 || true
     #- kubectl delete secret -n std-ext-013-24 sh.helm.release.v1.grafana.v1 || true
