@@ -120,9 +120,10 @@ helm_monitor:
         -n std-ext-013-24
   script:
     - cd monitoring-tools 
-    - kubectl get secrets -n std-ext-013-24 || true
-    - kubectl delete prometheus-74949c84d7-5lxpd -n std-ext-013-24 || true
-    - helm upgrade -n std-ext-013-24 --install alertmanager alertmanager
+    #- kubectl get secrets -n std-ext-013-24 || true
+    - kubectl delete pod prometheus-74949c84d7-5lxpd -n std-ext-013-24 || true
+    - helm upgrade -n std-ext-013-24 --install alertmanager alertmanager || true
+    - kubectl get pods -n std-ext-013-24 -o wide || true
     #- helm uninstall prometheus -n std-ext-013-24 || true
     #- helm uninstall grafana -n std-ext-013-24 || true
     #- kubectl delete secret -n std-ext-013-24 sh.helm.release.v1.grafana.v1 || true
