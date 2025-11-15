@@ -66,7 +66,7 @@ deploy_k8s:
     #- kubectl delete pods alertmanager-5dbd8fd878-wjwnm -n std-ext-013-24 || true
     #- kubectl delete secret sh.helm.release.v1.prometheus.v5 -n std-ext-013-24 || true
     #- kubectl delete secret sh.helm.release.v1.prometheus.v6 -n std-ext-013-24 || true
-    - kubectl describe pods alertmanager-699fdf5c89-d4p69 -n std-ext-013-24 | tail -n 50 
+    - kubectl describe pods alertmanager-699fdf5c89-d4p69 -n std-ext-013-24 | tail -n 50 || true
     - kubectl get pods -n std-ext-013-24 -o wide || true
     - kubectl get secrets -n std-ext-013-24 || true
   after_script:
@@ -103,10 +103,9 @@ helm_lint:
         -n std-ext-013-24 || true
   script:
     - helm lint $CHART_DIR 
-    - helm template $CHART_DIR 
+    - helm template $CHART_DIR  
     #- helm uninstall sausage-store -n std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml || true
     # Установка пакета
-    #- helm install sausage-store ./sausage-store-chart -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml --set backend.image="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}" --set backend-report.image="${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}" --set frontend.image="${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}" --wait --timeout 200s --debug
     #- helm upgrade -n std-ext-013-24 --install sausage-store ./sausage-store-chart --kubeconfig /root/.kube/kubeconfig.yaml 
     #- helm install sausage-store ./sausage-store-chart -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml --wait --timeout 200s --debug
   after_script:
@@ -146,11 +145,13 @@ helm_monitor:
     #    -n std-ext-013-24
   script:
     - cd monitoring-tools 
-    #- helm uninstall alertmanager -n std-ext-013-24
+    - kubectl delete pods alertmanager-699fdf5c89-d4p69 -n std-ext-013-24 
+    - kubectl delete configmap alertmanager -n std-ext-013-24
+    - helm uninstall alertmanager -n std-ext-013-24
     #- kubectl get secrets -n std-ext-013-24 || true
     #- helm upgrade -n std-ext-013-24 --install grafana grafana
     #- helm upgrade -n std-ext-013-24 --install prometheus prometheus --debug
-    #- helm upgrade -n std-ext-013-24 --install alertmanager alertmanager --debug
+    - helm upgrade -n std-ext-013-24 --install alertmanager alertmanager --debug
     #- kubectl delete pod -l app=prometheus -n std-ext-013-24
     #- kubectl delete pod -l app=alertmanager -n std-ext-013-24
   after_script:
