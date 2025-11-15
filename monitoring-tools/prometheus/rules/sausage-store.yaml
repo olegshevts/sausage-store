@@ -12,8 +12,8 @@ groups:
       annotations:
         summary: "std-ext-013-24 Backend service is down"
         description: "Backend (job=backend) is not responding for more than 1 minute."
-    - alert: Http500Errors
-      expr: increase(http_server_requests_seconds_count{status="500"}[2m]) > 0
+    - alert: Http404Errors
+      expr: increase(http_server_requests_seconds_count{status="404"}[2m]) > 0
       for: 30s
       labels:
         severity: critical

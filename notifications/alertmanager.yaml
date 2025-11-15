@@ -18,5 +18,5 @@ receivers:
     telegram_configs:
       - send_resolved: true
         bot_token: '5933756043:AAG6cdxMAdOtN3-NQ9sfS4CdpGuS8ilASwA'
-        chat_id: '-1002676216568'
+        chat_id: -1002676216568
         message: "{{ range .Alerts }}{{ .Annotations.description }}\\n{{ end }}"
