@@ -2,13 +2,13 @@ environment: production
 imagePullSecrets:
         - name: docker-config-secret
 backend:
-  image: ""
-  replicas: 2
+  image: "gitlab.praktikum-services.ru:5050/std-ext-013-24/sausage-store/sausage-backend:0.1.1"
+  replicas: 1
   readinessDelay: 40
 
   resources:
-    requests: { cpu: 200m, memory: 128Mi }
-    limits: { cpu: 200m, memory: 128Mi }
+    requests: { cpu: 150m, memory: 128Mi }
+    limits: { cpu: 1000m, memory: 512Mi }
 
   revisionHistoryLimit: 12
   maxUnavailable: 0
@@ -42,13 +42,13 @@ backend:
 
 
 backend-report:
-  image: ""
-  replicas: 2
+  image: "gitlab.praktikum-services.ru:5050/std-ext-013-24/sausage-store/sausage-backend-report:0.1.1"
+  replicas: 1
   revisionHistoryLimit: 12
   containerPort: 8080
   resources:
-    requests: { cpu: 100m, memory: 128Mi }
-    limits:   { cpu: 100m, memory: 128Mi }
+    requests: { cpu: 50m, memory: 128Mi }
+    limits:   { cpu: 500m, memory: 512Mi }
 
   SERVER_PORT: "8080"
   SERVER_ADDRESS: "0.0.0.0"
@@ -61,14 +61,14 @@ backend-report:
     targetCPUUtilizationPercentage: 75
 
 frontend:
-  image: ""
-  replicas: 2
+  image: "gitlab.praktikum-services.ru:5050/std-ext-013-24/sausage-store/sausage-frontend:0.1.0"
+  replicas: 1
   revisionHistoryLimit: 12
   containerPort: 80
 
   resources:
-    requests: { cpu: 100m, memory: 128Mi }
-    limits:   { cpu: 200m, memory: 256Mi }
+    requests: { cpu: 50m, memory: 128Mi }
+    limits:   { cpu: 500m, memory: 512Mi }
 
   fqdn: "std-ext-013-24.k8s.praktikum-services.tech"
   tlsSecretName: domain-name-secret

@@ -67,7 +67,14 @@ deploy_k8s:
     - kubectl delete configmap nginx-conf -n std-ext-013-24 || true
     - kubectl get configmaps -n std-ext-013-24 || true
     - kubectl delete deploy sausage-backend-report -n std-ext-013-24 || true
-    - kubectl get secrets -n std-ext-013-24 || true
+    - kubectl delete secret sh.helm.release.v1.alertmanager.v1 -n std-ext-013-24 || true
+    - kubectl delete secret sh.helm.release.v1.alertmanager.v2 -n std-ext-013-24 || true
+    - kubectl delete secret sh.helm.release.v1.grafana.v1 -n std-ext-013-24 || true
+    - kubectl delete secret sh.helm.release.v1.grafana.v2 -n std-ext-013-24 || true
+    - kubectl delete secret sh.helm.release.v1.prometheus.v1 -n std-ext-013-24 || true
+    - kubectl delete secret sh.helm.release.v1.prometheus.v2 -n std-ext-013-24 || true  
+    - kubectl get secrets -n std-ext-013-24 || true 
+    - kubectl get pods -n std-ext-013-24 -o wide || true
     #- kubectl get ingress/prometheus -n std-ext-013-24 -o wide || true
     #- kubectl port-forward deployment/backend -n std-ext-013-24 8080:8080 || true
   after_script:
@@ -107,7 +114,7 @@ helm_lint:
 #    - helm template $CHART_DIR 
 #    - helm uninstall sausage-store -n std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml || true
       # Установка пакета
-    - echo "Установка пакета"    
+    - echo "Установка пакета"
 #    - helm install sausage-store ./sausage-store-chart -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml --set backend.image="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}" --set backend-report.image="${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}" --set frontend.image="${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}" --wait --timeout 200s --debug
   after_script:
     - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
@@ -168,12 +175,9 @@ helm_monitor:
   script:
     - cd monitoring-tools 
     #- kubectl get secrets -n std-ext-013-24 || true
-    - kubectl delete pod grafana-8dd66c9cf-mdljw -n std-ext-013-24 || true
-    - kubectl delete pod grafana-75668d59f8-2nbsn -n std-ext-013-24 || true
-    - kubectl delete pod prometheus-6dd7f4bbff-br6pp -n std-ext-013-24 || true
     - helm upgrade -n std-ext-013-24 --install grafana grafana
     - helm upgrade -n std-ext-013-24 --install prometheus prometheus
-    #- helm upgrade -n std-ext-013-24 --install alertmanager alertmanager
+    - helm upgrade -n std-ext-013-24 --install alertmanager alertmanager
     #- kubectl get pods -n std-ext-013-24 -o wide || true
     #- kubectl get all -n std-ext-013-24 | grep alertmanager
     #- helm uninstall prometheus -n std-ext-013-24 || true
