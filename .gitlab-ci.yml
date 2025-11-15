@@ -65,7 +65,8 @@ deploy_k8s:
     #- kubectl delete configmap alertmanager -n std-ext-013-24 || true
     - kubectl get configmaps -n std-ext-013-24 || true
     #- kubectl delete deploy sausage-backend-report -n std-ext-013-24 || true
-    #- kubectl delete secret sh.helm.release.v1.alertmanager.v1 -n std-ext-013-24 || true
+    - kubectl delete secret sh.helm.release.v1.grafana.v4 -n std-ext-013-24 || true
+    - kubectl delete secret sh.helm.release.v1.prometheus.v4 -n std-ext-013-24 || true
     #- kubectl delete pods alertmanager-5dbd8fd878-wjwnm -n std-ext-013-24 || true
     - kubectl get pods -n std-ext-013-24 -o wide || true
     - kubectl get secrets -n std-ext-013-24 || true
@@ -178,9 +179,9 @@ helm_monitor:
   script:
     - cd monitoring-tools 
     #- kubectl get secrets -n std-ext-013-24 || true
-    - helm upgrade -n std-ext-013-24 --install grafana grafana
-    - helm upgrade -n std-ext-013-24 --install prometheus prometheus
-    - helm upgrade -n std-ext-013-24 --install alertmanager alertmanager
+    #- helm upgrade -n std-ext-013-24 --install grafana grafana
+    #- helm upgrade -n std-ext-013-24 --install prometheus prometheus
+    #- helm upgrade -n std-ext-013-24 --install alertmanager alertmanager
     #- helm uninstall alertmanager -n std-ext-013-24 || true
     #- kubectl logs -l app=alertmanager -n std-ext-013-24 --tail=50 || true
     #- kubectl describe pods -l app=alertmanager -n std-ext-013-24 | tail -n 50 || true
