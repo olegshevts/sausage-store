@@ -65,8 +65,7 @@ deploy_k8s:
     - kubectl get configmaps -n std-ext-013-24 || true
     #- kubectl delete deploy sausage-backend-report -n std-ext-013-24 || true
     #- kubectl delete pods alertmanager-5dbd8fd878-wjwnm -n std-ext-013-24 || true
-    - kubectl delete pods frontend-65b57f8858-4xlz9 -n std-ext-013-24 || true 
-    - kubectl delete pods grafana-5949664db5-qzzgh -n std-ext-013-24 || true 
+    - kubectl delete pods grafana-8dd66c9cf-qb657 -n std-ext-013-24 || true 
     - kubectl get pods -n std-ext-013-24 -o wide || true
     - kubectl get secrets -n std-ext-013-24 || true
   after_script:
@@ -108,18 +107,9 @@ helm_lint:
     - helm uninstall sausage-store -n std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml || true
     # Установка пакета
     - echo "Установка пакета"
-    - helm uninstall sausage-store ./sausage-store-chart -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml -
     #- helm install sausage-store ./sausage-store-chart -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml --set backend.image="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}" --set backend-report.image="${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}" --set frontend.image="${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}" --wait --timeout 200s --debug
     - helm upgrade -n std-ext-013-24 --install sausage-store ./sausage-store-chart --kubeconfig /root/.kube/kubeconfig.yaml 
     #- helm install sausage-store ./sausage-store-chart -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml --wait --timeout 200s --debug
-    # Проверки контейнеров.>>
-    - kubectl logs -l app=frontend -n std-ext-013-24 --tail=50 || true
-    - kubectl logs -l app=backend -n std-ext-013-24 --tail=50 || true
-    - kubectl logs -l app=backend-report -n std-ext-013-24 --tail=50 || true
-    - kubectl describe pods -l app=frontend -n std-ext-013-24 | tail -n 50 || true
-    - kubectl describe pods -l app=backend -n std-ext-013-24 | tail -n 50 || true
-    - kubectl describe pods -l app=backend-report -n std-ext-013-24 | tail -n 50 || true
-    - kubectl get pods -n std-ext-013-24 || true
   after_script:
     - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
     
@@ -132,7 +122,7 @@ helm_lint:
 #  script:
 #    - cd sausage-store-chart
 #    - helm package .
-#    - curl -u $NEXUS_REPO_USER:$NEXUS_REPO_PASS --upload-file sausage-store-0.1.9.tgz https://nexus.praktikum-services.tech/repository/std-ext-013-24-helm/  
+#    - curl -u $NEXUS_REPO_USER:$NEXUS_REPO_PASS --upload-file sausage-store-0.2.0.tgz https://nexus.praktikum-services.tech/repository/std-ext-013-24-helm/  
 #    - set -e
 #    - echo "=== Сборка Helm-чарта ==="
 #    - helm package .
@@ -141,7 +131,7 @@ helm_lint:
 #    - echo "===  Публикация чарта в Nexus ==="
 #    - |
 #      curl -v -u $NEXUS_REPO_USER:$NEXUS_REPO_PASS \
-#        --upload-file sausage-store-0.1.9.tgz \
+#        --upload-file sausage-store-0.2.0.tgz \
 #        https://nexus.praktikum-services.tech/repository/std-ext-013-24-helm/
 #    - echo "✅ Helm-чарт успешно опубликован!"
 #  when: on_success
@@ -184,7 +174,8 @@ helm_monitor:
     #- helm upgrade -n std-ext-013-24 --install alertmanager alertmanager
     #- helm uninstall alertmanager -n std-ext-013-24 || true
     #- kubectl logs -l app=alertmanager -n std-ext-013-24 --tail=50 || true
-    #- kubectl describe pods -l app=alertmanager -n std-ext-013-24 | tail -n 50 || true
+    - kubectl describe pods alertmanager-699fdf5c89-hn2ld | tail -n 50 || true
+    - kubectl logs -l alertmanager-699fdf5c89-hn2ld --tail=50 || true
     - kubectl get pods -n std-ext-013-24 -o wide || true
     #- kubectl get all -n std-ext-013-24 | grep alertmanager
     #- helm uninstall prometheus -n std-ext-013-24 || true
