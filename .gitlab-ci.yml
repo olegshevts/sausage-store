@@ -170,13 +170,14 @@ helm_monitor:
     #- helm upgrade -n std-ext-013-24 --install grafana grafana
     #- helm upgrade -n std-ext-013-24 --install prometheus prometheus
     #- kubectl delete configmap alertmanager -n std-ext-013-24 || true
-    #- helm upgrade -n std-ext-013-24 --install alertmanager alertmanager --debug
-    - kubectl logs alertmanager-699fdf5c89-rtwhk -n std-ext-013-24
+    - helm upgrade -n std-ext-013-24 --install alertmanager alertmanager --debug
+    #- kubectl logs alertmanager-699fdf5c89-rtwhk -n std-ext-013-24
     #- helm uninstall alertmanager -n std-ext-013-24 || true
     #- kubectl logs -l app=alertmanager -n std-ext-013-24 --tail=50 || true
     #- kubectl describe pods alertmanager-699fdf5c89-hn2ld | tail -n 50 || true
     #- kubectl logs -l alertmanager-699fdf5c89-hn2ld --tail=50 || true
     - kubectl get pods -n std-ext-013-24 -o wide || true
+    - kubectl logs -l app=alertmanager -n std-ext-013-24 --tail=50 || true
     #- kubectl get all -n std-ext-013-24 | grep alertmanager
     #- helm uninstall prometheus -n std-ext-013-24 || true
     #- helm uninstall grafana -n std-ext-013-24 || true
