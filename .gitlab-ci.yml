@@ -65,16 +65,17 @@ deploy_k8s:
     #- kubectl delete configmap backend-report-config -n std-ext-013-24 || true
     #- kubectl delete configmap sausage-backend-report-config -n std-ext-013-24 || true
     #- kubectl delete configmap nginx-conf -n std-ext-013-24 || true
-    #- kubectl get configmaps -n std-ext-013-24 || true
+    - kubectl get configmaps -n std-ext-013-24 || true
     #- kubectl delete deploy sausage-backend-report -n std-ext-013-24 || true
     #- kubectl delete secret sh.helm.release.v1.alertmanager.v3 -n std-ext-013-24 || true
     #- kubectl delete secret sh.helm.release.v1.alertmanager.v4 -n std-ext-013-24 || true
     #- kubectl delete secret sh.helm.release.v1.grafana.v3 -n std-ext-013-24 || true
     #- kubectl delete secret sh.helm.release.v1.prometheus.v3 -n std-ext-013-24 || true
-    - kubectl delete secret docker-config-secret -n std-ext-013-24 || true
+    #- kubectl delete secret docker-config-secret -n std-ext-013-24 || true
     #- kubectl delete deploy alertmanager -n std-ext-013-24 || true
     #- kubectl delete pods alertmanager-5dbd8fd878-wjwnm -n std-ext-013-24 || true
     - kubectl get pods -n std-ext-013-24 -o wide || true
+    - kubectl get secrets -n std-ext-013-24 || true
     #- kubectl get ingress/prometheus -n std-ext-013-24 -o wide || true
     #- kubectl port-forward deployment/backend -n std-ext-013-24 8080:8080 || true
   after_script:
