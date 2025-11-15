@@ -71,8 +71,8 @@ deploy_k8s:
     #- kubectl delete secret sh.helm.release.v1.alertmanager.v4 -n std-ext-013-24 || true
     #- kubectl delete secret sh.helm.release.v1.grafana.v3 -n std-ext-013-24 || true
     #- kubectl delete secret sh.helm.release.v1.prometheus.v3 -n std-ext-013-24 || true
-    - kubectl delete secret sausage-frontend-secrets -n std-ext-013-24 || true
-    - kubectl delete pods alertmanager-5dbd8fd878-9rcph -n std-ext-013-24 || true
+    - kubectl delete secret sh.helm.release.v1.sausage-store.v1 -n std-ext-013-24 || true
+    - kubectl delete deploy alertmanager -n std-ext-013-24 || true
     - kubectl get secrets -n std-ext-013-24 || true 
     - kubectl get pods -n std-ext-013-24 -o wide || true
     #- kubectl get ingress/prometheus -n std-ext-013-24 -o wide || true
