@@ -47,15 +47,15 @@ deploy_k8s:
     - kubectl config set-context --current --namespace=std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml
     - kubectl config get-contexts --kubeconfig=/root/.kube/kubeconfig.yaml
     # 5. docker-config-secret
-    - echo "Recreating docker-config-secret..."
-    - |
-      kubectl delete secret docker-config-secret -n std-ext-013-24 --ignore-not-found
-      kubectl create secret docker-registry docker-config-secret \
-        --docker-server=gitlab.praktikum-services.ru:5050 \
-        --docker-username=gitlab-ci-token \
-        --docker-password=$CI_JOB_TOKEN \
-        --docker-email=$GITLAB_USER_EMAIL \
-        -n std-ext-013-24
+    #- echo "Recreating docker-config-secret..."
+    #- |
+    #  kubectl delete secret docker-config-secret -n std-ext-013-24 --ignore-not-found
+    #  kubectl create secret docker-registry docker-config-secret \
+    #    --docker-server=gitlab.praktikum-services.ru:5050 \
+    #    --docker-username=gitlab-ci-token \
+    #    --docker-password=$CI_JOB_TOKEN \
+    #    --docker-email=$GITLAB_USER_EMAIL \
+    #    -n std-ext-013-24
   script:
     # Pod's chacke
     - echo "=== Pod's check... ==="
@@ -173,15 +173,15 @@ helm_monitor:
     - kubectl config set-context --current --namespace=std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml
     - kubectl config get-contexts --kubeconfig=/root/.kube/kubeconfig.yaml
     # 5. docker-config-secret
-    - echo "Recreating docker-config-secret..."
-    - |
-      kubectl delete secret docker-config-secret -n std-ext-013-24 --ignore-not-found
-      kubectl create secret docker-registry docker-config-secret \
-        --docker-server=gitlab.praktikum-services.ru:5050 \
-        --docker-username=gitlab-ci-token \
-        --docker-password=$CI_JOB_TOKEN \
-        --docker-email=$GITLAB_USER_EMAIL \
-        -n std-ext-013-24
+    #- echo "Recreating docker-config-secret..."
+    #- |
+    #  kubectl delete secret docker-config-secret -n std-ext-013-24 --ignore-not-found
+    #  kubectl create secret docker-registry docker-config-secret \
+    #    --docker-server=gitlab.praktikum-services.ru:5050 \
+    #    --docker-username=gitlab-ci-token \
+    #    --docker-password=$CI_JOB_TOKEN \
+    #    --docker-email=$GITLAB_USER_EMAIL \
+    #    -n std-ext-013-24
   script:
     - cd monitoring-tools 
     #- kubectl get secrets -n std-ext-013-24 || true
