@@ -17,15 +17,15 @@ data:
        repeat_interval: 30m
        receiver: "telegram"
        routes:
-         - receiver: "telegram"
-           group_wait: 10s
-           match_re:
-             severity: critical|warning
-           continue: true
+        - match_re:
+            severity: critical|warning
+          receiver: "telegram"
+          group_wait: 10s
+          continue: true
     receivers:
      - name: "telegram"
        telegram_configs:
          - send_resolved: true
-           bot_token: '{{ .Values.bot_token }}'
-           chat_id: '{{ .Values.chat_id }}'
-           message: "{{ range .Alerts }}{{ .Annotations.description }}\n{{ end }}"
+           bot_token: "{{ .Values.bot_token }}"
+           chat_id: "{{ .Values.chat_id }}"
+           message: "Alerts: {{ .CommonAnnotations.description }}"
