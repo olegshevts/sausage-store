@@ -109,7 +109,7 @@ helm_lint:
         --docker-username=gitlab-ci-token \
         --docker-password=$CI_JOB_TOKEN \
         --docker-email=$GITLAB_USER_EMAIL \
-        -n std-ext-013-24
+        -n std-ext-013-24 || true
   script:
     - helm lint $CHART_DIR 
     - helm template $CHART_DIR 
