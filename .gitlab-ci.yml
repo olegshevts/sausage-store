@@ -150,25 +150,26 @@ helm_monitor:
     #- helm upgrade -n std-ext-013-24 --install grafana grafana
     #- helm upgrade -n std-ext-013-24 --install prometheus prometheus --debug
     #- helm upgrade -n std-ext-013-24 --install alertmanager alertmanager --debug
-    - echo "=== ТЕСТ 1 Падение backend ==="
+    
+    #- echo "=== ТЕСТ 1 Падение backend ==="
     # Kill backend, чтобы вызвать backend_down
-    - kubectl scale deployment backend -n std-ext-013-24 --replicas=0
-    - sleep 60
+    #- kubectl scale deployment backend -n std-ext-013-24 --replicas=0
+    #- sleep 60
 
-    - echo "=== ТЕСТ 2 Ошибки 500 ==="
+    #- echo "=== ТЕСТ 2 Ошибки 500 ==="
     # 20 запросов на ошибочный endpoint
-    - for i in $(seq 1 20); do curl -s -o /dev/null -w "%{http_code}\n" https://std-ext-013-24.k8s.praktikum-services.tech/api/fail  true; done
-    - sleep 60
+    #- for i in $(seq 1 20); do curl -s -o /dev/null -w "%{http_code}\n" https://std-ext-013-24.k8s.praktikum-services.tech/api/fail  true; done
+    #- sleep 60
 
-    - echo "=== ТЕСТ 3 Медленные запросы ==="
+    #- echo "=== ТЕСТ 3 Медленные запросы ==="
     # вызываем медленный endpoint, если он есть
-    - for i in $(seq 1 50); do curl -s -o /dev/null https://std-ext-013-24.k8s.praktikum-services.tech/api/orders/slow; done
-    - sleep 60
+    #- for i in $(seq 1 50); do curl -s -o /dev/null https://std-ext-013-24.k8s.praktikum-services.tech/api/orders/slow; done
+    #- sleep 60
 
-    - echo "=== ТЕСТ 4 Ошибки /actuator/prometheus ==="
+    #- echo "=== ТЕСТ 4 Ошибки /actuator/prometheus ==="
     # Запрашиваем прометей endpoint неверным способом
-    - for i in $(seq 1 10); do curl -s -o /dev/null -w "%{http_code}\n" https://std-ext-013-24.k8s.praktikum-services.tech/actuator/prometheuss  true; done
-    - sleep 60
+    #- for i in $(seq 1 10); do curl -s -o /dev/null -w "%{http_code}\n" https://std-ext-013-24.k8s.praktikum-services.tech/actuator/prometheuss  true; done
+    #- sleep 60
 
     - echo "=== Восстанавливаем backend ==="
     - kubectl scale deployment backend -n std-ext-013-24 --replicas=1
