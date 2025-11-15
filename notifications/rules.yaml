@@ -3,7 +3,7 @@ groups:
   - name: Sausage store rules
     rules:
     - alert: BackendDown
-      expr: up{app="backend"} == 0
+      expr: absent(up{app="backend"})
       for: 1m
       labels:
         severity: critical
