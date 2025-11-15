@@ -104,7 +104,6 @@ helm_lint:
     - helm template $CHART_DIR 
     #- helm uninstall sausage-store -n std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml || true
     # Установка пакета
-    - echo "Установка пакета"
     #- helm install sausage-store ./sausage-store-chart -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml --set backend.image="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}" --set backend-report.image="${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}" --set frontend.image="${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}" --wait --timeout 200s --debug
     #- helm upgrade -n std-ext-013-24 --install sausage-store ./sausage-store-chart --kubeconfig /root/.kube/kubeconfig.yaml 
     #- helm install sausage-store ./sausage-store-chart -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml --wait --timeout 200s --debug
@@ -113,27 +112,6 @@ helm_lint:
     
   allow_failure: false
 
-
-#helm_publish:
-#  stage: helm
-#  image: alpine/helm:3.14.2
-#  script:
-#    - cd sausage-store-chart
-#    - helm package .
-#    - curl -u $NEXUS_REPO_USER:$NEXUS_REPO_PASS --upload-file sausage-store-0.2.0.tgz https://nexus.praktikum-services.tech/repository/std-ext-013-24-helm/  
-#    - set -e
-#    - echo "=== Сборка Helm-чарта ==="
-#    - helm package .
-#    - echo "===  Проверка содержимого каталога ==="
-#    - ls -l
-#    - echo "===  Публикация чарта в Nexus ==="
-#    - |
-#      curl -v -u $NEXUS_REPO_USER:$NEXUS_REPO_PASS \
-#        --upload-file sausage-store-0.2.0.tgz \
-#        https://nexus.praktikum-services.tech/repository/std-ext-013-24-helm/
-#    - echo "✅ Helm-чарт успешно опубликован!"
-#  when: on_success
-#  allow_failure: false
 
 helm_monitor:
   stage: helm
@@ -168,7 +146,7 @@ helm_monitor:
     - cd monitoring-tools 
     #- kubectl get secrets -n std-ext-013-24 || true
     #- helm upgrade -n std-ext-013-24 --install grafana grafana
-    #- helm upgrade -n std-ext-013-24 --install prometheus prometheus
+    - helm upgrade -n std-ext-013-24 --install prometheus prometheus --debug
     #- kubectl delete configmap alertmanager -n std-ext-013-24 || true
     - helm upgrade -n std-ext-013-24 --install alertmanager alertmanager --debug
     #- kubectl logs alertmanager-699fdf5c89-rtwhk -n std-ext-013-24
@@ -176,8 +154,8 @@ helm_monitor:
     #- kubectl logs -l app=alertmanager -n std-ext-013-24 --tail=50 || true
     #- kubectl describe pods alertmanager-699fdf5c89-hn2ld | tail -n 50 || true
     #- kubectl logs -l alertmanager-699fdf5c89-hn2ld --tail=50 || true
-    - kubectl get pods -n std-ext-013-24 -o wide || true
-    - kubectl logs -l app=alertmanager -n std-ext-013-24 --tail=50 || true
+    #- kubectl get pods -n std-ext-013-24 -o wide || true
+    #- kubectl logs -l app=alertmanager -n std-ext-013-24 --tail=50 || true
     #- kubectl get all -n std-ext-013-24 | grep alertmanager
     #- helm uninstall prometheus -n std-ext-013-24 || true
     #- helm uninstall grafana -n std-ext-013-24 || true
