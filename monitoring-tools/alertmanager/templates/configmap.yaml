@@ -28,4 +28,4 @@ data:
          - send_resolved: true
            bot_token: "{{ .Values.bot_token }}"
            chat_id: "{{ .Values.chat_id }}"
-           message: "Alerts: {{ \"{{ ".CommonAnnotations.description }}\" }}"
+           message: "{{ range .Alerts }}{{ .Annotations.description }}\n{{ end }}"
