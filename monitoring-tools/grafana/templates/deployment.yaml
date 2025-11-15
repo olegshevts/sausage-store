@@ -46,6 +46,9 @@ spec:
             requests:
               cpu: 50m
               memory: 256Mi
+            limits:
+              cpu: 250m
+              memory: 512Mi
           volumeMounts:
             - mountPath: /var/lib/grafana
               name: grafana-pv
