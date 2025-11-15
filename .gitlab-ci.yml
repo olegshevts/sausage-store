@@ -112,7 +112,7 @@ helm_lint:
   script:
     - helm lint $CHART_DIR 
     - helm template $CHART_DIR 
-    - helm template .sausage-store-chart | grep -B2 -A10 docker-config-secret
+    - helm template ./sausage-store-chart | grep -B2 -A10 docker-config-secret
     - helm uninstall sausage-store -n std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml || true
     # Установка пакета
     - echo "Установка пакета"
