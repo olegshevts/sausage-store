@@ -60,19 +60,17 @@ deploy_k8s:
     # Pod's chacke
     - echo "=== Pod's check... ==="
     - kubectl get pods -n std-ext-013-24 -o wide || true
-    - kubectl describe quota  mem-cpu-quota-std-ext-013-24 -n std-ext-013-24 || true
-    - kubectl delete configmap alertmanager -n std-ext-013-24 || true
-    - kubectl delete configmap backend-report-config -n std-ext-013-24 || true
-    - kubectl delete configmap sausage-backend-report-config -n std-ext-013-24 || true
-    - kubectl delete configmap nginx-conf -n std-ext-013-24 || true
-    - kubectl get configmaps -n std-ext-013-24 || true
-    - kubectl delete deploy sausage-backend-report -n std-ext-013-24 || true
-    - kubectl delete secret sh.helm.release.v1.alertmanager.v1 -n std-ext-013-24 || true
-    - kubectl delete secret sh.helm.release.v1.alertmanager.v2 -n std-ext-013-24 || true
-    - kubectl delete secret sh.helm.release.v1.grafana.v1 -n std-ext-013-24 || true
-    - kubectl delete secret sh.helm.release.v1.grafana.v2 -n std-ext-013-24 || true
-    - kubectl delete secret sh.helm.release.v1.prometheus.v1 -n std-ext-013-24 || true
-    - kubectl delete secret sh.helm.release.v1.prometheus.v2 -n std-ext-013-24 || true  
+    #- kubectl describe quota  mem-cpu-quota-std-ext-013-24 -n std-ext-013-24 || true
+    #- kubectl delete configmap alertmanager -n std-ext-013-24 || true
+    #- kubectl delete configmap backend-report-config -n std-ext-013-24 || true
+    #- kubectl delete configmap sausage-backend-report-config -n std-ext-013-24 || true
+    #- kubectl delete configmap nginx-conf -n std-ext-013-24 || true
+    #- kubectl get configmaps -n std-ext-013-24 || true
+    #- kubectl delete deploy sausage-backend-report -n std-ext-013-24 || true
+    - kubectl delete secret sh.helm.release.v1.alertmanager.v3 -n std-ext-013-24 || true
+    - kubectl delete secret sh.helm.release.v1.alertmanager.v4 -n std-ext-013-24 || true
+    - kubectl delete secret sh.helm.release.v1.grafana.v3 -n std-ext-013-24 || true
+    - kubectl delete secret sh.helm.release.v1.prometheus.v3 -n std-ext-013-24 || true
     - kubectl get secrets -n std-ext-013-24 || true 
     - kubectl get pods -n std-ext-013-24 -o wide || true
     #- kubectl get ingress/prometheus -n std-ext-013-24 -o wide || true
@@ -175,9 +173,10 @@ helm_monitor:
   script:
     - cd monitoring-tools 
     #- kubectl get secrets -n std-ext-013-24 || true
-    - helm upgrade -n std-ext-013-24 --install grafana grafana
-    - helm upgrade -n std-ext-013-24 --install prometheus prometheus
-    - helm upgrade -n std-ext-013-24 --install alertmanager alertmanager
+    #- helm upgrade -n std-ext-013-24 --install grafana grafana
+    #- helm upgrade -n std-ext-013-24 --install prometheus prometheus
+    #- helm upgrade -n std-ext-013-24 --install alertmanager alertmanager
+    - helm uninstall alertmanager -n std-ext-013-24 || true
     #- kubectl get pods -n std-ext-013-24 -o wide || true
     #- kubectl get all -n std-ext-013-24 | grep alertmanager
     #- helm uninstall prometheus -n std-ext-013-24 || true
@@ -185,7 +184,6 @@ helm_monitor:
     #- kubectl delete secret -n std-ext-013-24 sh.helm.release.v1.grafana.v1 || true
     #- kubectl delete secret -n std-ext-013-24 sh.helm.release.v1.prometheus.v1 || true
     # Устанавливаем prometheus
-    - echo "=== Устанавливаем prometheus... ==="
     #- helm upgrade -n std-ext-013-24 --timeout 10m0s --debug --wait --install prometheus prometheus
   after_script:
     - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
