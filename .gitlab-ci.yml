@@ -145,7 +145,7 @@ helm_monitor:
     #    -n std-ext-013-24
   script:
     - cd monitoring-tools 
-    - kubectl delete pod -l app=prometheus -n std-ext-013-24
+    #- kubectl delete pod -l app=prometheus -n std-ext-013-24
     #- kubectl get secrets -n std-ext-013-24 || true
     #- helm upgrade -n std-ext-013-24 --install grafana grafana
     #- helm upgrade -n std-ext-013-24 --install prometheus prometheus --debug
