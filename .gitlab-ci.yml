@@ -65,12 +65,7 @@ deploy_k8s:
     - kubectl get configmaps -n std-ext-013-24 || true
     #- kubectl delete deploy sausage-backend-report -n std-ext-013-24 || true
     #- kubectl delete pods alertmanager-5dbd8fd878-wjwnm -n std-ext-013-24 || true
-    - kubectl delete secret sh.helm.release.v1.alertmanager.v1 -n std-ext-013-24 || true
-    - kubectl delete secret sh.helm.release.v1.alertmanager.v2 -n std-ext-013-24 || true
-    - kubectl delete secret sh.helm.release.v1.alertmanager.v3 -n std-ext-013-24 || true
-    - kubectl delete secret sh.helm.release.v1.alertmanager.v4 -n std-ext-013-24 || true
-    - kubectl delete secret sh.helm.release.v1.alertmanager.v5 -n std-ext-013-24 || true
-    - kubectl delete secret sh.helm.release.v1.alertmanager.v6 -n std-ext-013-24 || true
+    #- kubectl delete secret sh.helm.release.v1.alertmanager.v1 -n std-ext-013-24 || true
     - kubectl get pods -n std-ext-013-24 -o wide || true
     - kubectl get secrets -n std-ext-013-24 || true
   after_script:
@@ -150,16 +145,17 @@ helm_monitor:
     #    -n std-ext-013-24
   script:
     - cd monitoring-tools 
+    - kubectl delete pod -l app=prometheus -n std-ext-013-24
     #- kubectl get secrets -n std-ext-013-24 || true
     #- helm upgrade -n std-ext-013-24 --install grafana grafana
-    - helm upgrade -n std-ext-013-24 --install prometheus prometheus --debug
-    - helm upgrade -n std-ext-013-24 --install alertmanager alertmanager --debug
+    #- helm upgrade -n std-ext-013-24 --install prometheus prometheus --debug
+    #- helm upgrade -n std-ext-013-24 --install alertmanager alertmanager --debug
     # === Проверка Алертов Для backend_down ===
-
+    #- kubectl scale deploy backend --replicas=0 -n std-ext-013-24
     # === Проверка Алертов Для 500 ошибок ===
 
     # === Проверка Алертов Для /actuator/prometheus ошибок ===
-
+    #- kubectl port-forward backend-pod 9000:8080
   after_script:
     - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
   allow_failure: false

@@ -12,7 +12,6 @@ groups:
       annotations:
         summary: "std-ext-013-24 Backend service is down"
         description: "Backend (job=backend) is not responding for more than 1 minute."
-
     - alert: Http500Errors
       expr: increase(http_server_requests_seconds_count{status="500"}[2m]) > 0
       for: 30s
@@ -20,8 +19,7 @@ groups:
         severity: critical
       annotations:
         summary: "std-ext-013-24 HTTP 500 errors detected"
-        description: "Requests returned HTTP 500 within last 2 minutes."
-        
+        description: "Requests returned HTTP 500 within last 2 minutes."   
     - alert: HighLatencyOrdersP95
       expr: |
         histogram_quantile(
@@ -35,7 +33,6 @@ groups:
       annotations:
         summary: "std-ext-013-24 High 95th percentile latency on POST /api/orders"
         description: "POST /api/orders latency p95 is higher than 100ms for 5 minutes."
-
     - alert: PrometheusEndpointErrors
       expr: increase(http_server_requests_seconds_count{uri="/actuator/prometheus", status!~"2.."}[2m]) > 0
       for: 30s
