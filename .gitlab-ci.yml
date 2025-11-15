@@ -74,7 +74,7 @@ deploy_k8s:
     - kubectl delete secret docker-config-secret -n std-ext-013-24 || true
     #- kubectl delete deploy alertmanager -n std-ext-013-24 || true
     #- kubectl delete pods alertmanager-5dbd8fd878-wjwnm -n std-ext-013-24 || true
-    - kubectl get secret -n std-ext-013-24 || true 
+    - kubectl get secret --all-namespaces | grep docker-config-secret 
     - kubectl get pods -n std-ext-013-24 -o wide || true
     #- kubectl get ingress/prometheus -n std-ext-013-24 -o wide || true
     #- kubectl port-forward deployment/backend -n std-ext-013-24 8080:8080 || true
