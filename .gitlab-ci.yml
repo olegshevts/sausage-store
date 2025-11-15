@@ -118,7 +118,7 @@ helm_lint:
     # Установка пакета
     - echo "Установка пакета"
     #- helm install sausage-store ./sausage-store-chart -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml --set backend.image="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}" --set backend-report.image="${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}" --set frontend.image="${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}" --wait --timeout 200s --debug
-    #- helm install sausage-store ./sausage-store-chart -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml --wait --timeout 200s --debug
+    - helm install sausage-store ./sausage-store-chart -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml --wait --timeout 200s --debug
     # Проверки контейнеров.>>
     - kubectl logs -l app=frontend -n std-ext-013-24 --tail=50 || true
     - kubectl logs -l app=backend -n std-ext-013-24 --tail=50 || true
@@ -126,6 +126,7 @@ helm_lint:
     - kubectl describe pods -l app=frontend -n std-ext-013-24 | tail -n 50 || true
     - kubectl describe pods -l app=backend -n std-ext-013-24 | tail -n 50 || true
     - kubectl describe pods -l app=backend-report -n std-ext-013-24 | tail -n 50 || true
+    - kubectl get pods -n std-ext-013-24 || true
   after_script:
     - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
     
