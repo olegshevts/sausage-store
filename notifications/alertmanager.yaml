@@ -1,3 +1,4 @@
+---
 global:
   resolve_timeout: 1m
 
@@ -16,6 +17,6 @@ receivers:
   - name: "telegram"
     telegram_configs:
       - send_resolved: true
-        bot_token: "{{ .Values.bot_token }}"
-        chat_id: {{ .Values.chat_id | quote }}
-        message: {{ "{{ range .Alerts }}{{ .Annotations.description }}\\n{{ end }}" | quote }}
+        bot_token: '5933756043:AAG6cdxMAdOtN3-NQ9sfS4CdpGuS8ilASwA'
+        chat_id: '-1002676216568'
+        message: "{{ range .Alerts }}{{ .Annotations.description }}\\n{{ end }}"

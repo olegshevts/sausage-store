@@ -2,7 +2,6 @@
 groups:
   - name: Sausage store rules
     rules:
-    
     - alert: BackendDown
       expr: up{app="backend"} == 0
       for: 1m
@@ -11,7 +10,7 @@ groups:
         project: "sausage_store"
         component: "Backend"
       annotations:
-        summary: "Backend service is down"
+        summary: "std-ext-013-24 Backend service is down"
         description: "Backend (job=backend) is not responding for more than 1 minute."
 
     - alert: Http500Errors
@@ -20,7 +19,7 @@ groups:
       labels:
         severity: critical
       annotations:
-        summary: "HTTP 500 errors detected"
+        summary: "std-ext-013-24 HTTP 500 errors detected"
         description: "Requests returned HTTP 500 within last 2 minutes."
         
     - alert: HighLatencyOrdersP95
@@ -34,7 +33,7 @@ groups:
       labels:
         severity: critical
       annotations:
-        summary: "High 95th percentile latency on POST /api/orders"
+        summary: "std-ext-013-24 High 95th percentile latency on POST /api/orders"
         description: "POST /api/orders latency p95 is higher than 100ms for 5 minutes."
 
     - alert: PrometheusEndpointErrors
@@ -43,5 +42,5 @@ groups:
       labels:
         severity: critical
       annotations:
-        summary: "Prometheus scrape endpoint returns non-2xx"
+        summary: "std-ext-013-24 Prometheus scrape endpoint returns non-2xx"
         description: "/actuator/prometheus returned an error within the last 2 minutes."
