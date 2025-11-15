@@ -108,6 +108,7 @@ helm_lint:
     - helm uninstall sausage-store -n std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml || true
     # Установка пакета
     - echo "Установка пакета"
+    - helm uninstall sausage-store ./sausage-store-chart -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml --wait --timeout 200s --debug
     #- helm install sausage-store ./sausage-store-chart -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml --set backend.image="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}" --set backend-report.image="${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}" --set frontend.image="${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}" --wait --timeout 200s --debug
     - helm upgrade -n std-ext-013-24 --install sausage-store ./sausage-store-chart --kubeconfig /root/.kube/kubeconfig.yaml 
     #- helm install sausage-store ./sausage-store-chart -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml --wait --timeout 200s --debug
