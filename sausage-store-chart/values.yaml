@@ -42,7 +42,7 @@ backend:
 
 
 backend-report:
-  image: "gitlab.praktikum-services.ru:5050/std-ext-013-24/sausage-store/sausage-backend-report:0.1.1"
+  image: "gitlab.praktikum-services.ru:5050/std-ext-013-24/sausage-store/sausage-backend-report:0.1.0"
   replicas: 1
   revisionHistoryLimit: 12
   containerPort: 8080
