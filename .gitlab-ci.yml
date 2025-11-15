@@ -46,6 +46,8 @@ deploy_k8s:
     - kubectl config use-context std-ext-013-24@yc-managed-k8s --kubeconfig=/root/.kube/kubeconfig.yaml
     - kubectl config set-context --current --namespace=std-ext-013-24 --kubeconfig=/root/.kube/kubeconfig.yaml
     - kubectl config get-contexts --kubeconfig=/root/.kube/kubeconfig.yaml
+    - kubectl describe pods -l app=backend-report -n std-ext-013-24 | tail -n 50 || true
+    - kubectl describe pods sausage-backend-report-6cc889c8c5-sstlf -n std-ext-013-24 | tail -n 50 || true
     # 5. docker-config-secret
     #- echo "Recreating docker-config-secret..."
     #- |
@@ -58,26 +60,15 @@ deploy_k8s:
     #    -n std-ext-013-24
   script:
     # Pod's chacke
-    - echo "=== Pod's check... ==="
     - kubectl get pods -n std-ext-013-24 -o wide || true
     - kubectl describe quota  mem-cpu-quota-std-ext-013-24 -n std-ext-013-24 || true
     #- kubectl delete configmap alertmanager -n std-ext-013-24 || true
-    #- kubectl delete configmap backend-report-config -n std-ext-013-24 || true
-    #- kubectl delete configmap sausage-backend-report-config -n std-ext-013-24 || true
-    #- kubectl delete configmap nginx-conf -n std-ext-013-24 || true
     - kubectl get configmaps -n std-ext-013-24 || true
     #- kubectl delete deploy sausage-backend-report -n std-ext-013-24 || true
     #- kubectl delete secret sh.helm.release.v1.alertmanager.v3 -n std-ext-013-24 || true
-    #- kubectl delete secret sh.helm.release.v1.alertmanager.v4 -n std-ext-013-24 || true
-    #- kubectl delete secret sh.helm.release.v1.grafana.v3 -n std-ext-013-24 || true
-    #- kubectl delete secret sh.helm.release.v1.prometheus.v3 -n std-ext-013-24 || true
-    #- kubectl delete secret docker-config-secret -n std-ext-013-24 || true
-    #- kubectl delete deploy alertmanager -n std-ext-013-24 || true
     #- kubectl delete pods alertmanager-5dbd8fd878-wjwnm -n std-ext-013-24 || true
     - kubectl get pods -n std-ext-013-24 -o wide || true
     - kubectl get secrets -n std-ext-013-24 || true
-    #- kubectl get ingress/prometheus -n std-ext-013-24 -o wide || true
-    #- kubectl port-forward deployment/backend -n std-ext-013-24 8080:8080 || true
   after_script:
       - shred -u /root/.kube/kubeconfig.yaml || rm -f /root/.kube/kubeconfig.yaml
 
@@ -118,7 +109,8 @@ helm_lint:
     # Установка пакета
     - echo "Установка пакета"
     #- helm install sausage-store ./sausage-store-chart -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml --set backend.image="${CI_REGISTRY_IMAGE}/sausage-backend:${VERSION}" --set backend-report.image="${CI_REGISTRY_IMAGE}/sausage-backend-report:${VERSION}" --set frontend.image="${CI_REGISTRY_IMAGE}/sausage-frontend:${VERSION}" --wait --timeout 200s --debug
-    - helm install sausage-store ./sausage-store-chart -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml --wait --timeout 200s --debug
+    - helm upgrade -n std-ext-013-24 --install sausage-store ./sausage-store-chart --kubeconfig /root/.kube/kubeconfig.yaml 
+    #- helm install sausage-store ./sausage-store-chart -n std-ext-013-24 --kubeconfig /root/.kube/kubeconfig.yaml --wait --timeout 200s --debug
     # Проверки контейнеров.>>
     - kubectl logs -l app=frontend -n std-ext-013-24 --tail=50 || true
     - kubectl logs -l app=backend -n std-ext-013-24 --tail=50 || true
@@ -133,26 +125,26 @@ helm_lint:
   allow_failure: false
 
 
-helm_publish:
-  stage: helm
-  image: alpine/helm:3.14.2
-  script:
-    - cd sausage-store-chart
-    - helm package .
-    - curl -u $NEXUS_REPO_USER:$NEXUS_REPO_PASS --upload-file sausage-store-0.1.9.tgz https://nexus.praktikum-services.tech/repository/std-ext-013-24-helm/  
-    - set -e
-    - echo "=== Сборка Helm-чарта ==="
-    - helm package .
-    - echo "===  Проверка содержимого каталога ==="
-    - ls -l
-    - echo "===  Публикация чарта в Nexus ==="
-    - |
-      curl -v -u $NEXUS_REPO_USER:$NEXUS_REPO_PASS \
-        --upload-file sausage-store-0.1.9.tgz \
-        https://nexus.praktikum-services.tech/repository/std-ext-013-24-helm/
-    - echo "✅ Helm-чарт успешно опубликован!"
-  when: on_success
-  allow_failure: false
+#helm_publish:
+#  stage: helm
+#  image: alpine/helm:3.14.2
+#  script:
+#    - cd sausage-store-chart
+#    - helm package .
+#    - curl -u $NEXUS_REPO_USER:$NEXUS_REPO_PASS --upload-file sausage-store-0.1.9.tgz https://nexus.praktikum-services.tech/repository/std-ext-013-24-helm/  
+#    - set -e
+#    - echo "=== Сборка Helm-чарта ==="
+#    - helm package .
+#    - echo "===  Проверка содержимого каталога ==="
+#    - ls -l
+#    - echo "===  Публикация чарта в Nexus ==="
+#    - |
+#      curl -v -u $NEXUS_REPO_USER:$NEXUS_REPO_PASS \
+#        --upload-file sausage-store-0.1.9.tgz \
+#        https://nexus.praktikum-services.tech/repository/std-ext-013-24-helm/
+#    - echo "✅ Helm-чарт успешно опубликован!"
+#  when: on_success
+#  allow_failure: false
 
 helm_monitor:
   stage: helm
@@ -188,9 +180,9 @@ helm_monitor:
     #- kubectl get secrets -n std-ext-013-24 || true
     #- helm upgrade -n std-ext-013-24 --install grafana grafana
     #- helm upgrade -n std-ext-013-24 --install prometheus prometheus
-    #- helm upgrade -n std-ext-013-24 --install alertmanager alertmanager
+    - helm upgrade -n std-ext-013-24 --install alertmanager alertmanager
     #- helm uninstall alertmanager -n std-ext-013-24 || true
-    #- kubectl get pods -n std-ext-013-24 -o wide || true
+    - kubectl get pods -n std-ext-013-24 -o wide || true
     #- kubectl get all -n std-ext-013-24 | grep alertmanager
     #- helm uninstall prometheus -n std-ext-013-24 || true
     #- helm uninstall grafana -n std-ext-013-24 || true
