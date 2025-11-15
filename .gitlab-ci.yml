@@ -180,7 +180,7 @@ helm_monitor:
     #- kubectl get secrets -n std-ext-013-24 || true
     #- helm upgrade -n std-ext-013-24 --install grafana grafana
     #- helm upgrade -n std-ext-013-24 --install prometheus prometheus
-    - helm upgrade -n std-ext-013-24 --install alertmanager alertmanager
+    #- helm upgrade -n std-ext-013-24 --install alertmanager alertmanager
     #- helm uninstall alertmanager -n std-ext-013-24 || true
     - kubectl get pods -n std-ext-013-24 -o wide || true
     #- kubectl get all -n std-ext-013-24 | grep alertmanager
