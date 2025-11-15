@@ -10,7 +10,6 @@ data:
   alertmanager.yml: |
     global:
       resolve_timeout: 1m
-
     route:
        group_wait: 10s
        group_interval: 30s
@@ -25,7 +24,7 @@ data:
     receivers:
      - name: "telegram"
        telegram_configs:
-         - send_resolved: true
-           bot_token: '{{ .Values.bot_token }}'
-           chat_id: {{ .Values.chat_id | quote }}
-           message: {{ "{{ range .Alerts }}{{ .Annotations.description }}\\n{{ end }}" | quote }}
+        - send_resolved: true
+          bot_token: '{{ .Values.bot_token }}'
+          chat_id: {{ .Values.chat_id | int}}
+          message: {{ "{{ range .Alerts }}{{ .Annotations.description }}\\n{{ end }}" | quote }}
