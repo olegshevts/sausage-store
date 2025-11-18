@@ -27,12 +27,12 @@ public class BusinessMetricsService {
     }
 
     public void initOrderCounters() {
-        munchOrderCounter = this.meterRegistry.counter("sausage.orders", "type", "Мюнхенская");
-        rusOrderCounter = this.meterRegistry.counter("sausage.orders", "type", "Русская");
-        nurnOrderCounter = this.meterRegistry.counter("sausage.orders", "type", "Нюренбергская");
-        creamyOrderCounter = this.meterRegistry.counter("sausage.orders", "type", "Сливочная");
-        milkOrderCounter = this.meterRegistry.counter("sausage.orders", "type", "Молочная");
-        osobOrderCounter = this.meterRegistry.counter("sausage.orders", "type", "Особая");
+        munchOrderCounter = this.meterRegistry.counter("sausage_orders_total", "type", "Мюнхенская");
+        rusOrderCounter = this.meterRegistry.counter("sausage_orders_total", "type", "Русская");
+        nurnOrderCounter = this.meterRegistry.counter("sausage_orders_total", "type", "Нюренбергская");
+        creamyOrderCounter = this.meterRegistry.counter("sausage_orders_total", "type", "Сливочная");
+        milkOrderCounter = this.meterRegistry.counter("sausage_orders_total", "type", "Молочная");
+        osobOrderCounter = this.meterRegistry.counter("sausage_orders_total", "type", "Особая");
     }
 
     public void orderSausage(Order order) {
