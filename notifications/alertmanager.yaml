@@ -1,0 +1,22 @@
+---
+global:
+  resolve_timeout: 1m
+
+route:
+  group_wait: 10s
+  group_interval: 30s
+  repeat_interval: 30m
+  receiver: "telegram"
+  routes:
+    - match_re:
+        severity: critical|warning
+      receiver: "telegram"
+      group_wait: 10s
+      continue: true      
+receivers:
+  - name: "telegram"
+    telegram_configs:
+      - send_resolved: true
+        bot_token: '5933756043:AAG6cdxMAdOtN3-NQ9sfS4CdpGuS8ilASwA'
+        chat_id: -1002676216568
+        message: "{{ range .Alerts }}{{ .Annotations.description }}\\n{{ end }}"
