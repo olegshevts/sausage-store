@@ -28,9 +28,12 @@ spec:
           - '--config.file=/etc/alertmanager/alertmanager.yml'
           - '--storage.path=/alertmanager'
         resources:
-          limits:
-            cpu: 0.5
+          requests:
+            cpu: 200m
             memory: 256Mi
+          limits:
+            cpu: 1000m
+            memory: 512Mi
         volumeMounts:
         - name: config-volume
           mountPath: /etc/alertmanager
